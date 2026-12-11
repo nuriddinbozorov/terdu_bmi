@@ -1,0 +1,462 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+
+import '../data/app_state.dart';
+import '../data/models.dart';
+import '../theme/app_theme.dart';
+import '../theme/palette.dart';
+import '../ui/format.dart';
+import '../widgets/common.dart';
+import '../widgets/sti_chart.dart';
+
+const _models = {
+  'rf': ('Random Forest', Palette.terracotta),
+  'linear': ('Chiziqli regressiya', Palette.water),
+  'persistence': ("Persistence (o'zgarishsiz)", Palette.ink),
+  'climatology': ("Ko'p yillik o'rtacha", Palette.ochre),
+};
+
+class MethodScreen extends StatelessWidget {
+  const MethodScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final data = AppScope.of(context).data;
+    final m = data.meta;
+    final rs = data.retroSummary;
+    final wide = isWide(context);
+    final gain = (1 - rs.maeRf / rs.maePersistence) * 100;
+
+    Widget two(Widget a, Widget b) => wide
+        ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: a),
+            const SizedBox(width: 20),
+            Expanded(child: b),
+          ])
+        : Column(crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [a, const SizedBox(height: 20), b]);
+
+    return ListView(padding: const EdgeInsets.only(top: 28, bottom: 32), children: [
+      const Centered(
+        child: SectionTitle(
+          eyebrow: 'Metodika',
+          title: "Ma'lumotdan prognozgacha",
+          subtitle: "Tizim qanday ishlaydi: ochiq ma'lumotlar, suv balansi indeksi, mashinali "
+              "o'qitish modeli va uning tekshiruvi.",
+        ),
+      ),
+      Centered(child: _Pipeline(wide: wide)),
+      const SizedBox(height: 20),
+      Centered(
+        child: two(
+          const _Formulas(),
+          Panel(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const SectionTitle(eyebrow: "Ma'lumotlar", title: 'Manbalar va davr'),
+              _kv('Iqlim', 'NASA POWER (MERRA-2 reanalizi), oylik'),
+              _kv('Davr', '${m.dataFrom} — ${m.dataTo}'),
+              _kv('Hududlar', "14: 12 viloyat, Qoraqalpog'iston, Toshkent sh."),
+              _kv("Me'yor davri", '${m.basePeriod} (WMO tavsiyasi)'),
+              _kv("Jonli ma'lumot", 'Open-Meteo: kunlik yog\'in, ET0 (FAO-56)'),
+              _kv('Xarita', 'geoBoundaries, © OpenStreetMap (ODbL)'),
+              _kv('Yangilanish', 'Har oy avtomatik (GitHub Actions)'),
+            ]),
+          ),
+        ),
+      ),
+      const SizedBox(height: 20),
+      Centered(
+        child: Panel(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SectionTitle(
+              eyebrow: 'Modellarni baholash · test davri ${m.testPeriod}',
+              title: 'Prognoz aniqligi muddatga qarab',
+              subtitle: "R² — determinatsiya koeffitsiyenti (1 — mukammal prognoz). Modellar test "
+                  "davri ma'lumotlarini o'qitishda ko'rmagan; giperparametrlar 1981–2005 / "
+                  "2006–2015 bo'linishida tanlangan.",
+            ),
+            _R2Chart(metrics: data.metrics),
+            const SizedBox(height: 10),
+            Wrap(spacing: 16, runSpacing: 4, children: [
+              for (final e in _models.values) LegendItem(color: e.$2, label: e.$1, line: true),
+            ]),
+            const SizedBox(height: 16),
+            _MetricTable(metrics: data.metrics),
+            const SizedBox(height: 14),
+            const Text(
+              "Xulosa: 1–2 oylik muddatda Random Forest va chiziqli regressiya bir xil darajada "
+              "aniq (R² ≈ 0,89 va 0,77) va oddiy taxminlardan ustun. Muddat oshgani sari "
+              "aniqlik kamayadi; 3 oydan uzoq muddatda chiziqli regressiya biroz ustun — bu suv "
+              "tanqisligi jarayoni asosan chiziqli inersiyaga ega ekanini ko'rsatadi.",
+            ),
+          ]),
+        ),
+      ),
+      const SizedBox(height: 20),
+      Centered(
+        child: two(
+          Panel(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const SectionTitle(
+                eyebrow: 'Real tekshiruv',
+                title: "2026-yil: model ko'rmagan ma'lumotlar",
+                subtitle: "Model 2025-yilgacha o'qitildi va dekabr 2025 holatidan yanvar–iyun "
+                    "2026 ni prognoz qildi. So'ng haqiqiy qiymatlar bilan solishtirildi.",
+              ),
+              Wrap(spacing: 28, runSpacing: 20, children: [
+                StatBlock(label: 'Random Forest xatosi', value: fmt(rs.maeRf), note: 'MAE',
+                    width: 140),
+                StatBlock(label: 'Persistence xatosi', value: fmt(rs.maePersistence),
+                    note: 'MAE', width: 140),
+                StatBlock(label: 'Xato kamaydi', value: fmt(gain, 0), unit: '%',
+                    color: Palette.water, width: 140),
+                StatBlock(label: "Oraliqqa tushdi", value: fmt(rs.coverage, 0), unit: '%',
+                    note: "10–90% prognoz oralig'i", width: 140),
+              ]),
+            ]),
+          ),
+          Panel(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const SectionTitle(
+                eyebrow: 'Model talqini',
+                title: 'Qaysi omillar muhim?',
+                subtitle: "Permutatsiya usuli (3 oylik prognoz): belgi tasodifiy aralashtirilganda "
+                    "aniqlik qanchalik pasayadi",
+              ),
+              _ImportanceBars(items: data.importance.take(7).toList()),
+            ]),
+          ),
+        ),
+      ),
+      const SizedBox(height: 20),
+      const Centered(
+        child: Panel(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SectionTitle(eyebrow: 'Halollik', title: 'Cheklovlar'),
+            _Bullet("Har bir hudud uchun uning markazidagi bitta nuqta ma'lumoti olingan; katta "
+                "hududlar ichidagi farqlar hisobga olinmaydi."),
+            _Bullet("Satellit va reanaliz ma'lumotlari meteostansiyalardan farq qilishi mumkin "
+                "(masalan, Toshkent yog'ini kamroq baholanadi)."),
+            _Bullet("Daryo oqimi, suv omborlari va sug'orish uchun suv olish hajmi hisobga "
+                "olinmagan — indeks iqlim omillariga asoslanadi."),
+            _Bullet("Tornthveyt formulasi quruq iqlimda bug'lanishni kamroq baholaydi va "
+                "haroratga sezgir."),
+            _Bullet("Ob-havo anomaliyalarini 3 oydan uzoqqa ishonchli bashorat qilib "
+                "bo'lmaydi — shuning uchun 4–6 oylik prognozlar \"taxminiy\" deb belgilangan."),
+          ]),
+        ),
+      ),
+      const SizedBox(height: 20),
+      const Centered(
+        child: Text(
+          "Bitiruv malakaviy ishi: «O'zbekistonda suv tanqisligi muammosini mashinali o'qitish "
+          "orqali tahlil qilish va prognozlash»",
+          textAlign: TextAlign.center,
+          style: TextStyle(fontFamily: serif, fontSize: 15, color: Palette.muted),
+        ),
+      ),
+    ]);
+  }
+
+  static Widget _kv(String k, String v) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        decoration: const BoxDecoration(border: Border(top: BorderSide(color: Palette.line))),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+              width: 120,
+              child: Text(k, style: const TextStyle(fontSize: 13, color: Palette.muted))),
+          Expanded(
+              child: Text(v, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+        ]),
+      );
+}
+
+class _Pipeline extends StatelessWidget {
+  const _Pipeline({required this.wide});
+
+  final bool wide;
+
+  static const _steps = [
+    ('01', "Ma'lumot yig'ish", "NASA POWER API: 14 hudud, 1981-yildan oylik yog'in, harorat, "
+        "namlik, shamol, tuproq namligi"),
+    ('02', 'Suv balansi', "Potensial bug'lanish (Tornthveyt) va suv balansi: yog'in − "
+        "bug'lanish"),
+    ('03', 'STI-12 indeksi', "12 oylik yig'ma balansning 1981–2010 me'yoridan standart "
+        "chetlanishi"),
+    ('04', 'Random Forest', "Har bir muddat (1–6 oy) uchun alohida model; STI-12 o'zgarishi "
+        "prognoz qilinadi"),
+    ('05', 'Tekshiruv', "2016–2025 test davri, 2026 retro-tekshiruv va prognoz oralig'i"),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    Widget step((String, String, String) s, {bool last = false}) => Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Palette.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Palette.line),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(s.$1,
+                style: const TextStyle(
+                    fontFamily: serif,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w600,
+                    color: Palette.water)),
+            const SizedBox(height: 6),
+            Text(s.$2, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+            const SizedBox(height: 4),
+            Text(s.$3, style: const TextStyle(fontSize: 12, color: Palette.muted, height: 1.45)),
+          ]),
+        );
+    if (!wide) {
+      return Column(children: [
+        for (final s in _steps)
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: step(s)),
+      ]);
+    }
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (var i = 0; i < _steps.length; i++) ...[
+          Expanded(child: step(_steps[i])),
+          if (i < _steps.length - 1)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: Center(child: Icon(Icons.arrow_forward, size: 16, color: Palette.muted)),
+            ),
+        ],
+      ]),
+    );
+  }
+}
+
+class _Formulas extends StatelessWidget {
+  const _Formulas();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget f(String title, String formula, String note) => Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration:
+              const BoxDecoration(border: Border(top: BorderSide(color: Palette.line))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            const SizedBox(height: 6),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Palette.paper,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(formula,
+                  style: const TextStyle(
+                      fontFamily: serif, fontSize: 16, fontStyle: FontStyle.italic,
+                      color: Palette.ink)),
+            ),
+            const SizedBox(height: 6),
+            Text(note, style: const TextStyle(fontSize: 12, color: Palette.muted)),
+          ]),
+        );
+    return Panel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const SectionTitle(eyebrow: 'Formulalar', title: 'Hisoblash asoslari'),
+        f("Potensial bug'lanish (Tornthveyt)", 'PET = 16 · (L/12) · (N/30) · (10T / I)ᵃ',
+            "T — oylik harorat, I — yillik issiqlik indeksi, L — kun uzunligi, N — oydagi kunlar"),
+        f('Suv balansi', 'WB = P − PET', "P — oylik yog'in, mm"),
+        f('Suv tanqisligi indeksi', 'STI-12 = (ΣWB₁₂ − μ) / σ',
+            "μ, σ — shu hudud va oy uchun 1981–2010 o'rtachasi va standart chetlanishi"),
+        f('Random Forest prognozi', 'ŷ = STI₁₂(t) + (1/B) · Σ Tᵦ(x)',
+            "B = 300 daraxt; har bir daraxt STI-12 ning h oydagi o'zgarishini bashorat qiladi"),
+      ]),
+    );
+  }
+}
+
+class _R2Chart extends StatelessWidget {
+  const _R2Chart({required this.metrics});
+
+  final List<Metric> metrics;
+
+  @override
+  Widget build(BuildContext context) {
+    final bars = [
+      for (final e in _models.entries)
+        LineChartBarData(
+          spots: [
+            for (final m in metrics.where((m) => m.model == e.key))
+              FlSpot(m.h.toDouble(), m.r2 ?? 0),
+          ],
+          color: e.value.$2,
+          barWidth: e.key == 'rf' ? 3 : 2,
+          dotData: FlDotData(
+            show: true,
+            getDotPainter: (_, _, _, _) => FlDotCirclePainter(
+                radius: 3.5, color: Palette.surface, strokeColor: e.value.$2, strokeWidth: 2),
+          ),
+        ),
+    ];
+    return ChartBox(
+      aspectRatio: 2.3,
+      maxHeight: 320,
+      child: LineChart(LineChartData(
+        minX: 1,
+        maxX: 6,
+        minY: -0.2,
+        maxY: 1,
+        borderData: FlBorderData(show: false),
+        gridData: grid(interval: 0.2),
+        extraLinesData: ExtraLinesData(horizontalLines: [
+          HorizontalLine(y: 0, color: Palette.muted.withValues(alpha: 0.5), strokeWidth: 1),
+        ]),
+        titlesData: FlTitlesData(
+          topTitles: const AxisTitles(),
+          rightTitles: const AxisTitles(),
+          leftTitles: leftAxis(interval: 0.2, reserved: 34, f: (v) => fmt(v, 1)),
+          bottomTitles: AxisTitles(
+            axisNameWidget: const Text('Prognoz muddati, oy',
+                style: TextStyle(fontSize: 11.5, color: Palette.muted)),
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 22,
+              interval: 1,
+              getTitlesWidget: (v, _) => axisLabel('${v.toInt()}'),
+            ),
+          ),
+        ),
+        lineTouchData: LineTouchData(
+          touchTooltipData: tooltip((spots) => [
+                for (final s in spots)
+                  LineTooltipItem(
+                    '${_models.values.elementAt(s.barIndex).$1}: ${fmt(s.y)}',
+                    const TextStyle(color: Colors.white, fontSize: 12),
+                  ),
+              ]),
+        ),
+        lineBarsData: bars,
+      )),
+    );
+  }
+}
+
+class _MetricTable extends StatelessWidget {
+  const _MetricTable({required this.metrics});
+
+  final List<Metric> metrics;
+
+  @override
+  Widget build(BuildContext context) {
+    const hs = [1, 2, 3, 6];
+    const head = TextStyle(fontSize: 11, color: Palette.muted, fontWeight: FontWeight.w700);
+    Metric? get(String model, int h) =>
+        metrics.where((m) => m.model == model && m.h == h).firstOrNull;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 560),
+        child: Table(
+          columnWidths: const {0: FlexColumnWidth(2)},
+          children: [
+            TableRow(children: [
+              const Padding(padding: EdgeInsets.all(6), child: Text('MODEL', style: head)),
+              for (final h in hs)
+                Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Text('$h OY: R² / MAE', style: head, textAlign: TextAlign.right),
+                ),
+            ]),
+            for (final e in _models.entries)
+              TableRow(
+                decoration:
+                    const BoxDecoration(border: Border(top: BorderSide(color: Palette.line))),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Text(e.value.$1,
+                        style: TextStyle(fontWeight: FontWeight.w700, color: e.value.$2)),
+                  ),
+                  for (final h in hs)
+                    Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Text(
+                        '${fmt(get(e.key, h)?.r2 ?? 0)} / ${fmt(get(e.key, h)?.mae ?? 0)}',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(
+                            fontFeatures: tabular,
+                            fontSize: 13,
+                            fontWeight: e.key == 'rf' ? FontWeight.w700 : FontWeight.w500),
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ImportanceBars extends StatelessWidget {
+  const _ImportanceBars({required this.items});
+
+  final List<Importance> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxV = items.first.value;
+    return Column(children: [
+      for (final i in items)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(children: [
+            SizedBox(
+                width: 150,
+                child: Text(i.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12.5))),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, c) => Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    height: 12,
+                    width: c.maxWidth * (i.value / maxV).clamp(0.0, 1.0),
+                    decoration: BoxDecoration(
+                        color: Palette.water, borderRadius: BorderRadius.circular(2)),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(
+              width: 50,
+              child: Text(fmt(i.value, 3),
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(fontSize: 12, fontFeatures: tabular)),
+            ),
+          ]),
+        ),
+    ]);
+  }
+}
+
+class _Bullet extends StatelessWidget {
+  const _Bullet(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            margin: const EdgeInsets.only(top: 8, right: 10),
+            width: 5,
+            height: 5,
+            decoration: const BoxDecoration(color: Palette.ochre, shape: BoxShape.circle),
+          ),
+          Expanded(child: Text(text)),
+        ]),
+      );
+}

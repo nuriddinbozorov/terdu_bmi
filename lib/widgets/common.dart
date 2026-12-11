@@ -1,103 +1,311 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../theme/app_theme.dart';
+import '../theme/palette.dart';
 import '../ui/format.dart';
 
-class LevelChip extends StatelessWidget {
-  const LevelChip(this.level, {super.key, this.dense = false});
+/// Asosiy blok: oq fon, ingichka chegara, yumshoq soya.
+class Panel extends StatelessWidget {
+  const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(20),
+      this.color = Palette.surface});
 
-  final DeficitLevel level;
-  final bool dense;
+  final Widget child;
+  final EdgeInsets padding;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Palette.line),
+          boxShadow: [
+            BoxShadow(
+                color: Palette.ink.withValues(alpha: 0.04),
+                blurRadius: 18,
+                offset: const Offset(0, 6)),
+          ],
+        ),
+        child: child,
+      );
+}
+
+/// Kichik bosh harfli izoh ("eyebrow") — bo'lim ustidagi yorliq.
+class Eyebrow extends StatelessWidget {
+  const Eyebrow(this.text, {super.key, this.color});
+
+  final String text;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Text(text.toUpperCase(),
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color));
+}
+
+/// Bo'lim sarlavhasi: yorliq + serifli sarlavha + izoh.
+class SectionTitle extends StatelessWidget {
+  const SectionTitle({super.key, this.eyebrow, required this.title, this.subtitle, this.trailing});
+
+  final String? eyebrow;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final c = levelColor(level);
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 10, vertical: dense ? 2 : 4),
-      decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: c.withValues(alpha: 0.5)),
-      ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(levelIcon(level), size: dense ? 14 : 16, color: c),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(levelLabel(level),
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: c, fontWeight: FontWeight.w600, fontSize: dense ? 12 : 13)),
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (eyebrow != null) ...[Eyebrow(eyebrow!), const SizedBox(height: 4)],
+            Text(title, style: t.headlineSmall),
+            if (subtitle != null) ...[
+              const SizedBox(height: 4),
+              Text(subtitle!, style: t.bodySmall),
+            ],
+          ]),
         ),
+        ?trailing,
       ]),
     );
   }
 }
 
-class SectionCard extends StatelessWidget {
-  const SectionCard({super.key, required this.title, this.subtitle, required this.child});
+class LevelBadge extends StatelessWidget {
+  const LevelBadge(this.level, {super.key, this.onDark = false});
 
-  final String title;
-  final String? subtitle;
-  final Widget child;
+  final DeficitLevel level;
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-          if (subtitle != null) ...[
-            const SizedBox(height: 4),
-            Text(subtitle!, style: t.bodySmall),
-          ],
-          const SizedBox(height: 12),
-          child,
-        ]),
+    final c = levelColor(level);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: onDark ? c : c.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        levelLabel(level),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+            color: onDark ? Colors.white : c,
+            fontWeight: FontWeight.w700,
+            fontSize: 11.5,
+            letterSpacing: 0.2),
       ),
     );
   }
 }
 
-class LegendDot extends StatelessWidget {
-  const LegendDot({super.key, required this.color, required this.label, this.dashed = false});
+/// Katta raqam + izoh.
+class StatBlock extends StatelessWidget {
+  const StatBlock({super.key, required this.label, required this.value, this.unit, this.note,
+      this.color, this.onDark = false, this.width = 180});
+
+  final String label, value;
+  final String? unit, note;
+  final Color? color;
+  final bool onDark;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = onDark ? Colors.white : Palette.ink;
+    final sub = onDark ? Colors.white70 : Palette.muted;
+    return SizedBox(
+      width: width,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label.toUpperCase(),
+            style: TextStyle(
+                fontSize: 10.5, letterSpacing: 1.1, fontWeight: FontWeight.w700, color: sub)),
+        const SizedBox(height: 6),
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(
+                text: value,
+                style: TextStyle(
+                    fontFamily: serif,
+                    fontSize: 34,
+                    height: 1,
+                    fontWeight: FontWeight.w600,
+                    color: color ?? fg)),
+            if (unit != null)
+              TextSpan(
+                  text: ' $unit',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sub)),
+          ]),
+        ),
+        if (note != null) ...[
+          const SizedBox(height: 6),
+          Text(note!, style: TextStyle(fontSize: 12, color: sub, height: 1.35)),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Mini grafik: so'nggi oylar STI-12, nol chizig'i va oxirgi nuqta.
+class Sparkline extends StatelessWidget {
+  const Sparkline(this.values, {super.key, this.height = 34, this.color});
+
+  final List<double> values;
+  final double height;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: height,
+        child: CustomPaint(
+            painter: _SparkPainter(values, color ?? Palette.ink), size: Size.infinite),
+      );
+}
+
+class _SparkPainter extends CustomPainter {
+  _SparkPainter(this.v, this.color);
+
+  final List<double> v;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (v.length < 2) return;
+    final lo = math.min(-1.6, v.reduce(math.min)), hi = math.max(1.0, v.reduce(math.max));
+    double y(double x) => size.height - (x - lo) / (hi - lo) * size.height;
+    final dx = size.width / (v.length - 1);
+    // tanqislik zonasi (STI ≤ −1)
+    canvas.drawRect(Rect.fromLTRB(0, y(-1), size.width, size.height),
+        Paint()..color = Palette.ochre.withValues(alpha: 0.10));
+    canvas.drawLine(Offset(0, y(0)), Offset(size.width, y(0)),
+        Paint()..color = Palette.line..strokeWidth = 1);
+    final p = Path()..moveTo(0, y(v.first));
+    for (var i = 1; i < v.length; i++) {
+      p.lineTo(i * dx, y(v[i]));
+    }
+    canvas.drawPath(
+        p,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..strokeJoin = StrokeJoin.round);
+    canvas.drawCircle(Offset(size.width, y(v.last)), 3, Paint()..color = stiColor(v.last));
+    canvas.drawCircle(Offset(size.width, y(v.last)), 3,
+        Paint()..color = color..style = PaintingStyle.stroke..strokeWidth = 1.2);
+  }
+
+  @override
+  bool shouldRepaint(_SparkPainter old) => old.v != v;
+}
+
+/// STI-12 rang shkalasi izohi.
+class StiLegend extends StatelessWidget {
+  const StiLegend({super.key, this.onDark = false, this.width = 260});
+
+  final bool onDark;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = onDark ? Colors.white70 : Palette.muted;
+    final style = TextStyle(fontSize: 11, color: c, fontFeatures: tabular);
+    return SizedBox(
+      width: width,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(
+          height: 10,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(2),
+            gradient: LinearGradient(colors: [
+              for (var i = 0; i <= 20; i++) stiColor(-2.5 + i * 0.25),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Row(children: [
+          Expanded(child: Text('−2,5 quruq', style: style, maxLines: 1)),
+          Text("0 me'yor", style: style, maxLines: 1),
+          Expanded(
+              child: Text('nam +2,5', style: style, maxLines: 1, textAlign: TextAlign.right)),
+        ]),
+      ]),
+    );
+  }
+}
+
+class LegendItem extends StatelessWidget {
+  const LegendItem({super.key, required this.color, required this.label, this.line = false});
 
   final Color color;
   final String label;
-  final bool dashed;
+  final bool line;
 
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         Container(
-          width: 16,
-          height: dashed ? 2 : 10,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(dashed ? 0 : 3),
-          ),
-        ),
+            width: line ? 18 : 10,
+            height: line ? 2.5 : 10,
+            decoration: BoxDecoration(
+                color: color, borderRadius: BorderRadius.circular(line ? 0 : 2))),
         const SizedBox(width: 6),
-        Flexible(child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+        Flexible(
+            child: Text(label, style: const TextStyle(fontSize: 12, color: Palette.muted))),
       ]);
 }
 
-/// Ekran kengligini cheklaydi: keng ekranda (veb) matn va grafiklar cho'zilib ketmaydi.
-class PageBody extends StatelessWidget {
-  const PageBody({super.key, required this.children});
+/// Grafik konteyneri: kenglikka mos balandlik, keng ekranda [maxHeight] dan oshmaydi.
+class ChartBox extends StatelessWidget {
+  const ChartBox({super.key, required this.aspectRatio, required this.child, this.maxHeight = 320});
 
-  final List<Widget> children;
+  final double aspectRatio, maxHeight;
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) => ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1000),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-            ),
-          ),
-        ],
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, c) => SizedBox(
+          height: math.min(maxHeight, c.maxWidth / aspectRatio),
+          child: child,
+        ),
+      );
+}
+
+/// Markaziy ustun: keng ekranda kontent [maxWidth] dan oshmaydi.
+class Centered extends StatelessWidget {
+  const Centered({super.key, required this.child, this.maxWidth = 1180,
+      this.padding = const EdgeInsets.symmetric(horizontal: 20)});
+
+  final Widget child;
+  final double maxWidth;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: Padding(padding: padding, child: child),
+        ),
+      );
+}
+
+bool isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= 900;
+
+/// Ma'lumot manbasi va litsenziyasi uchun pastki izoh.
+class SourceNote extends StatelessWidget {
+  const SourceNote(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Text(text, style: const TextStyle(fontSize: 11, color: Palette.muted)),
       );
 }

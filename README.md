@@ -1,17 +1,45 @@
-# water_problem
+# Suv tanqisligi monitoringi
 
-Oʻzbekistonda suv tanqisligini tahlil qilish va prognozlash.
+Bitiruv malakaviy ishi: **«O'zbekistonda suv tanqisligi muammosini mashinali o'qitish orqali
+tahlil qilish va prognozlash»**.
 
-## Getting Started
+Veb-sayt va Android ilova (Flutter) O'zbekistonning 14 hududi bo'yicha suv tanqisligi
+indeksini (STI-12) ko'rsatadi va Random Forest modeli bilan 6 oy oldinga prognoz qiladi.
 
-This project is a starting point for a Flutter application.
+## Imkoniyatlar
 
-A few resources to get you started if this is your first Flutter project:
+- **Monitoring** — xarita, 1981-yildan bugungacha "vaqt mashinasi", jonli ob-havo
+  (so'nggi 30 kunlik yog'in va bug'lanish), eng quruq hududlar, o'n yillik o'zgarish.
+- **Hududlar** — 14 hudud kartasi, 4 tagacha hududni solishtirish, har bir hudud sahifasi:
+  tarix va prognoz grafigi, qurg'oqchilik kalendari, suv balansi, 2026-yil retro-tekshiruvi.
+- **Ssenariylar** — harorat (+0…3 °C) va yog'in (−30…+20 %) o'zgarishining ta'siri xaritada.
+- **Metodika** — formulalar, modellarni baholash (R², MAE), omillar ahamiyati, cheklovlar.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Tuzilma
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Papka | Mazmuni |
+|---|---|
+| `ml/` | Python: ma'lumot yuklash (NASA POWER), STI hisoblash, model o'qitish, eksport |
+| `assets/data/app_data.json` | Ilova uchun tayyor natijalar |
+| `lib/` | Flutter ilova (veb + Android) |
+| `docs/` | BMI rejasi |
+
+## Ishga tushirish
+
+```bash
+# Ma'lumot va model (Python 3.11+)
+cd ml && pip install -r requirements.txt
+python 01_fetch_data.py && python 02_prepare.py && python 03_train.py && python 04_export.py
+
+# Ilova
+flutter pub get
+flutter run -d chrome        # veb
+flutter build apk --release  # Android
+flutter test
+```
+
+## Ma'lumot manbalari (bepul)
+
+- NASA POWER (MERRA-2) — oylik iqlim ma'lumotlari, 1981-yildan
+- Open-Meteo — jonli kunlik yog'in va bug'lanish (ET0), ob-havo prognozi
+- geoBoundaries — hudud chegaralari, © OpenStreetMap contributors, ODbL 1.0

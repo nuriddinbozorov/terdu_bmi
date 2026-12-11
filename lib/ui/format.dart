@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 import '../data/models.dart';
 
 const monthNames = [
@@ -7,27 +5,28 @@ const monthNames = [
   'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr',
 ];
 
+const monthShort = [
+  'Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn', 'Iyl', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek',
+];
+
 String monthYear(int year, int month) => '${monthNames[month - 1]} $year';
 
-/// Son formati: o'zbek tilida o'nli kasr vergul bilan yoziladi.
-String fmt(double v, [int digits = 2]) => v.toStringAsFixed(digits).replaceAll('.', ',');
+/// Son formati: o'zbek tilida o'nli kasr vergul bilan, minus belgisi — haqiqiy minus.
+String fmt(double v, [int digits = 2]) =>
+    v.toStringAsFixed(digits).replaceAll('.', ',').replaceAll('-', '−');
 
 String fmtSigned(double v, [int digits = 2]) => '${v > 0 ? '+' : ''}${fmt(v, digits)}';
 
 String levelLabel(DeficitLevel l) => switch (l) {
-      DeficitLevel.normal => 'Normal',
+      DeficitLevel.normal => 'Me\'yorda',
       DeficitLevel.moderate => "O'rtacha tanqislik",
       DeficitLevel.severe => 'Kuchli tanqislik',
     };
 
-Color levelColor(DeficitLevel l) => switch (l) {
-      DeficitLevel.normal => const Color(0xFF2E7D32),
-      DeficitLevel.moderate => const Color(0xFFEF6C00),
-      DeficitLevel.severe => const Color(0xFFC62828),
-    };
+/// Hudud nomining qisqa shakli ("Andijon viloyati" -> "Andijon").
+String shortName(String name) => name
+    .replaceAll(' viloyati', '')
+    .replaceAll(' Respublikasi', '');
 
-IconData levelIcon(DeficitLevel l) => switch (l) {
-      DeficitLevel.normal => Icons.check_circle,
-      DeficitLevel.moderate => Icons.warning_amber_rounded,
-      DeficitLevel.severe => Icons.error,
-    };
+String dateShort(DateTime d) =>
+    '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';

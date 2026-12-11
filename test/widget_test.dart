@@ -3,15 +3,21 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:water_problem/data/analytics.dart';
+import 'package:water_problem/data/app_state.dart';
+import 'package:water_problem/data/geo.dart';
 import 'package:water_problem/data/models.dart';
+import 'package:water_problem/data/repository.dart';
 import 'package:water_problem/main.dart';
 
 AppData _load() => AppData.fromJson(
     jsonDecode(File('assets/data/app_data.json').readAsStringSync()) as Map<String, dynamic>);
 
+UzGeo _geo() => UzGeo.parse(File('assets/geo/uz_regions.json').readAsStringSync());
+
 void main() {
   group('Tanqislik darajasi', () {
-    test('chegaralar to\'g\'ri', () {
+    test("chegaralar to'g'ri", () {
       expect(levelFromSti(0.3), DeficitLevel.normal);
       expect(levelFromSti(-0.99), DeficitLevel.normal);
       expect(levelFromSti(-1.0), DeficitLevel.moderate);
@@ -24,7 +30,7 @@ void main() {
   group("JSON ma'lumotlari", () {
     final data = _load();
 
-    test('14 hudud va to\'liq bo\'limlar', () {
+    test("14 hudud va to'liq bo'limlar", () {
       expect(data.regions, hasLength(14));
       for (final r in data.regions) {
         expect(r.forecast, hasLength(6), reason: r.name);
@@ -36,7 +42,7 @@ void main() {
       }
     });
 
-    test('prognoz oralig\'i prognozni o\'z ichiga oladi', () {
+    test("prognoz oralig'i prognozni o'z ichiga oladi", () {
       for (final r in data.regions) {
         for (final f in r.forecast) {
           expect(f.p10, lessThanOrEqualTo(f.sti));
@@ -56,17 +62,30 @@ void main() {
       }
     });
 
-    test('tarix oxiri hozirgi holat bilan bir xil', () {
+    test('vaqt shkalasi: barcha hududlarda tarix bir xil uzunlikda, oxirida 6 oy prognoz', () {
+      final n = data.regions.first.history.length;
       for (final r in data.regions) {
-        final last = r.history.last;
-        expect((last.year, last.month), (r.current.year, r.current.month));
+        expect(r.history.length, n, reason: r.name);
       }
+      final t = data.timeline;
+      expect(t.length, n + 6);
+      expect(t.where((p) => p.isForecast), hasLength(6));
+      expect(data.nationalSeries, hasLength(t.length));
     });
+  });
+
+  test("xarita: 14 hudud chegarasi, ID lar ma'lumot bilan mos", () {
+    final geo = _geo();
+    final ids = _load().regions.map((r) => r.id).toSet();
+    expect(geo.rings.keys.toSet(), ids);
+    for (final id in ids) {
+      expect(geo.rings[id], isNotEmpty, reason: id);
+    }
   });
 
   // Kompyuter (veb) va telefon o'lchamlarida: ekranlar ochiladi, element chiqib ketmaydi
   for (final (name, size) in [
-    ('kompyuter', const Size(1280, 2400)),
+    ('kompyuter', const Size(1366, 2600)),
     ('telefon', const Size(390, 844)),
   ]) {
     testWidgets('ilova ochiladi va ekranlar almashadi ($name)', (tester) async {
@@ -74,30 +93,43 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      final data = _load();
-      await tester.pumpWidget(WaterApp(loader: () async => data));
+      final state = AppState(LoadedData(_load(), DataSource.bundled), _geo(), fetchLive: false);
+      await tester.pumpWidget(WaterApp(loader: () async => state));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Hozirgi holat'), findsOneWidget);
-      expect(find.text('Namangan viloyati'), findsWidgets);
+      expect(find.text('VAQT MASHINASI · 1981 → BUGUN → PROGNOZ'), findsOneWidget);
+      if (size.width > 900) expect(find.text('Eng quruq 5 hudud'), findsOneWidget);
 
-      // Hudud sahifasi
-      // .last — hudud kartasi (.first — ogohlantirish kartasidagi matn)
-      await tester.tap(find.text('Namangan viloyati').last);
-      await tester.pumpAndSettle();
-      expect(find.text('Prognoz jadvali'), findsOneWidget);
-      await tester.drag(find.byType(ListView).last, const Offset(0, -3000));
-      await tester.pumpAndSettle();
-      await tester.pageBack();
+      // Monitoring sahifasini oxirigacha aylantirish
+      await tester.drag(find.byType(ListView).first, const Offset(0, -4000));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Ssenariy'));
+      // Hududlar
+      await tester.tap(find.text('Hududlar').last);
       await tester.pumpAndSettle();
-      expect(find.text('Tanqislik oylari ulushi'), findsOneWidget);
+      expect(find.text('Hududlar kesimida tahlil'), findsOneWidget);
+      await tester.tap(find.text('Namangan viloyati'));
+      await tester.pumpAndSettle();
+      expect(find.text('STI-12 dinamikasi'), findsOneWidget);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -6000));
+      await tester.pumpAndSettle();
+      expect(find.text('Hudud pasporti'), findsOneWidget);
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Model'));
+      // Ssenariylar
+      await tester.tap(find.text('Ssenariylar').last);
       await tester.pumpAndSettle();
-      expect(find.text('Qaysi omillar muhim?'), findsOneWidget);
+      if (size.width > 900) expect(find.text('Barcha ssenariylar'), findsOneWidget);
+      await tester.tap(find.text("Og'ir ssenariy"));
+      await tester.pumpAndSettle();
+
+      // Metodika
+      await tester.tap(find.text('Metodika').last);
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).last, const Offset(0, -8000));
+      await tester.pumpAndSettle();
+      expect(find.text('Cheklovlar'), findsOneWidget);
     });
   }
 }
