@@ -6,7 +6,7 @@ h,model,MAE,RMSE,R2,Daraja_aniqligi
 2,Persistence,0.469,0.7561,0.7454,0.8953
 2,Klimatologiya,1.0161,1.5718,-0.1002,0.8929
 2,Chiziqli regressiya,0.4398,0.7048,0.7788,0.9013
-2,Random Forest,0.4356,0.7192,0.7697,0.9056
+2,Random Forest,0.4356,0.7191,0.7697,0.9062
 3,Persistence,0.6199,0.9701,0.5831,0.8755
 3,Klimatologiya,1.0211,1.5777,-0.1026,0.8932
 3,Chiziqli regressiya,0.5581,0.8607,0.6718,0.8962
