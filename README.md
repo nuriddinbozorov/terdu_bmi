@@ -43,3 +43,14 @@ flutter test
 - NASA POWER (MERRA-2) — oylik iqlim ma'lumotlari, 1981-yildan
 - Open-Meteo — jonli kunlik yog'in va bug'lanish (ET0), ob-havo prognozi
 - geoBoundaries — hudud chegaralari, © OpenStreetMap contributors, ODbL 1.0
+
+## Avtomatik yangilanish (server)
+
+Alohida server yo'q — hammasi bepul GitHub xizmatlarida ishlaydi:
+
+- `.github/workflows/update.yml` har oyning 12-kuni NASA POWER'dan yangi ma'lumotni oladi,
+  STI-12 ni va 6 oylik prognozni qayta hisoblaydi, natijani repozitoriyga commit qiladi.
+- So'ng veb-ilova yig'ilib, GitHub Pages'ga joylanadi:
+  https://nuriddinbozorov.github.io/terdu_bmi/
+- Veb va Android ilova ochilganda eng yangi `data/app_data.json` ni shu saytdan yuklaydi
+  (internet bo'lmasa — ilova ichidagi nusxa), jonli ob-havoni esa Open-Meteo'dan oladi.

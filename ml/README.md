@@ -4,7 +4,7 @@ Barcha skriptlar bepul vositalarda ishlaydi (lokal Python yoki Google Colab).
 
 ```
 pip install -r requirements.txt
-python 01_fetch_data.py   # NASA POWER'dan 14 hudud, 1981–2026 (okt.) oylik iqlim ma'lumotlari
+python 01_fetch_data.py   # NASA POWER'dan 14 hudud, 1981-yildan joriy oygacha (--refresh — keshni yangilash)
 python 02_prepare.py      # PET (Tornthveyt), suv balansi, tanqislik indekslari, grafiklar
 python 03_train.py        # Random Forest va solishtirish modellari, 2026 retro-tekshiruv, prognoz
 python 04_export.py       # ssenariy tahlili + ilova uchun ../assets/data/app_data.json

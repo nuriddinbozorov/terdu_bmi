@@ -1,10 +1,14 @@
 """1-qadam: NASA POWER'dan hududlar bo'yicha oylik iqlim ma'lumotlarini yuklab olish.
 
 Natija: data/climate_monthly.csv (har qator: hudud, yil, oy va ko'rsatkichlar).
-Ishga tushirish:  python 01_fetch_data.py
+Ishga tushirish:  python 01_fetch_data.py            (keshdan foydalanadi)
+                  python 01_fetch_data.py --refresh  (hammasini qayta yuklaydi — har oylik
+                                                      avtomatik yangilanishda shu ishlatiladi)
 """
 import json
+import sys
 import time
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -12,7 +16,8 @@ import requests
 
 from regions import REGIONS
 
-START_YEAR, END_YEAR = 1981, 2026  # 2026 — mavjud oylar (retro-tekshiruv uchun)
+START_YEAR = 1981
+END_YEAR = date.today().year  # joriy yilning e'lon qilingan oylari ham olinadi
 PARAMS = {
     "PRECTOTCORR": "precip_mm_day",   # yog'in, mm/kun (oylik o'rtacha)
     "T2M": "t_mean",                  # o'rtacha harorat, °C
@@ -29,23 +34,37 @@ RAW = ROOT / "data" / "raw"
 
 
 def fetch(lat, lon):
-    r = requests.get(URL, params={
-        "parameters": ",".join(PARAMS),
-        "community": "AG",
-        "latitude": lat, "longitude": lon,
-        "start": START_YEAR, "end": END_YEAR,
-        "format": "JSON",
-    }, timeout=120)
-    r.raise_for_status()
-    return r.json()
+    # Yil boshida joriy yil uchun hali ma'lumot bo'lmasligi mumkin — unda bir yil oldingacha
+    for end in (END_YEAR, END_YEAR - 1):
+        for attempt in range(3):
+            try:
+                r = requests.get(URL, params={
+                    "parameters": ",".join(PARAMS),
+                    "community": "AG",
+                    "latitude": lat, "longitude": lon,
+                    "start": START_YEAR, "end": end,
+                    "format": "JSON",
+                }, timeout=120)
+            except requests.RequestException:
+                time.sleep(10 * (attempt + 1))
+                continue
+            if r.status_code == 422:  # so'ralgan davr mavjud emas
+                break
+            if r.status_code >= 500:
+                time.sleep(10 * (attempt + 1))
+                continue
+            r.raise_for_status()
+            return r.json()
+    raise RuntimeError(f"NASA POWER javob bermadi: {lat}, {lon}")
 
 
 def main():
     RAW.mkdir(parents=True, exist_ok=True)
+    refresh = "--refresh" in sys.argv
     rows = []
     for rid, name, lat, lon in REGIONS:
         cache = RAW / f"{rid}.json"
-        if cache.exists():
+        if cache.exists() and not refresh:
             data = json.loads(cache.read_text(encoding="utf-8"))
         else:
             print(f"Yuklanmoqda: {name} ...")
