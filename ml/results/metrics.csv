@@ -1,0 +1,25 @@
+h,model,MAE,RMSE,R2,Daraja_aniqligi
+1,Persistence,0.3022,0.517,0.8802,0.9178
+1,Klimatologiya,1.0099,1.5656,-0.0986,0.8938
+1,Chiziqli regressiya,0.2963,0.5038,0.8863,0.9244
+1,Random Forest,0.2904,0.5045,0.8859,0.9256
+2,Persistence,0.469,0.7561,0.7454,0.8953
+2,Klimatologiya,1.0161,1.5718,-0.1002,0.8929
+2,Chiziqli regressiya,0.4398,0.7048,0.7788,0.9013
+2,Random Forest,0.4356,0.7192,0.7697,0.9056
+3,Persistence,0.6199,0.9701,0.5831,0.8755
+3,Klimatologiya,1.0211,1.5777,-0.1026,0.8932
+3,Chiziqli regressiya,0.5581,0.8607,0.6718,0.8962
+3,Random Forest,0.5692,0.9122,0.6314,0.8974
+4,Persistence,0.7503,1.1639,0.4029,0.8615
+4,Klimatologiya,1.0254,1.5831,-0.1047,0.8941
+4,Chiziqli regressiya,0.6555,0.9971,0.5618,0.8849
+4,Random Forest,0.6835,1.0793,0.4865,0.8892
+5,Persistence,0.8654,1.3359,0.2182,0.8596
+5,Klimatologiya,1.0301,1.5888,-0.1059,0.8944
+5,Chiziqli regressiya,0.7212,1.1129,0.4574,0.8944
+5,Random Forest,0.7622,1.2182,0.3498,0.8925
+6,Persistence,0.9816,1.5096,0.0084,0.8509
+6,Klimatologiya,1.0339,1.5944,-0.1061,0.8941
+6,Chiziqli regressiya,0.795,1.2372,0.334,0.8979
+6,Random Forest,0.8506,1.359,0.1963,0.8904
