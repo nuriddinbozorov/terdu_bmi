@@ -27,7 +27,7 @@ let cache = { at: 0, text: null };
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
-    if (request.method === "GET") return json({ ok: true, model: env.MODEL });
+    if (request.method === "GET") return json({ ok: true, models: env.MODELS });
     if (request.method !== "POST") return json({ error: "POST kerak" }, 405);
 
     let body;
@@ -46,11 +46,11 @@ export default {
     try {
       const context = await dataContext();
       const live = typeof body.live === "string" ? body.live.slice(0, 4000) : "";
-      const answer = await askGemini(env, context, live, messages);
+      const { text: answer, model } = await askGemini(env, context, live, messages);
       if (answer.includes(OFF_TOPIC_TOKEN)) {
-        return json({ answer: OFF_TOPIC_ANSWER, offTopic: true });
+        return json({ answer: OFF_TOPIC_ANSWER, offTopic: true, model });
       }
-      return json({ answer });
+      return json({ answer, model });
     } catch (e) {
       return json({ error: String(e.message || e) }, 502);
     }
@@ -66,11 +66,12 @@ function json(obj, status = 200) {
 
 async function askGemini(env, context, live, messages) {
   // Asosiy model limitga urilsa (429) yoki vaqtincha ishlamasa — zaxira modelga o'tiladi
-  const models = [env.MODEL || "gemini-3.5-flash", env.FALLBACK_MODEL].filter(Boolean);
+  const models = (env.MODELS || "gemini-3.5-flash-lite").split(",").map((m) => m.trim()).filter(Boolean);
   let lastError;
   for (const model of models) {
     try {
-      return await callGemini(env, model, context, live, messages);
+      const text = await callGemini(env, model, context, live, messages);
+      return { text, model };
     } catch (e) {
       lastError = e;
       if (!e.retryable) break;
@@ -92,10 +93,13 @@ async function callGemini(env, model, context, live, messages) {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents: messages.map((m) => ({
+      ...(model.startsWith("gemma") ? {} : { systemInstruction: { parts: [{ text: system }] } }),
+      contents: messages.map((m, i) => ({
         role: m.role === "user" ? "user" : "model",
-        parts: [{ text: String(m.text).slice(0, 4000) }],
+        parts: [{
+          text: (model.startsWith("gemma") && i === 0 ? system + "\n\n=== SAVOL ===\n" : "") +
+            String(m.text).slice(0, 4000),
+        }],
       })),
       generationConfig: { temperature: 0.2, maxOutputTokens: 1500 },
     }),
