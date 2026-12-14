@@ -1,0 +1,6 @@
+name = "terdu-bmi-ai"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+MODEL = "gemini-3.5-flash"

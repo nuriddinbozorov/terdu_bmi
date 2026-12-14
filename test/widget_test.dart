@@ -130,6 +130,12 @@ void main() {
       await tester.drag(find.byType(ListView).last, const Offset(0, -8000));
       await tester.pumpAndSettle();
       expect(find.text('Cheklovlar'), findsOneWidget);
+
+      // AI tahlilchi (internetsiz — faqat ekran va tavsiya savollari)
+      await tester.tap(find.text('AI tahlil').last);
+      await tester.pumpAndSettle();
+      expect(find.text("Ma'lumotlardan so'rang"), findsOneWidget);
+      expect(find.byType(ActionChip), findsWidgets);
     });
   }
 }

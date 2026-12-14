@@ -53,3 +53,8 @@ __pycache__/
 .venv/
 ml/models/
 ml/data/raw/
+
+# Cloudflare Worker
+worker/node_modules/
+worker/.wrangler/
+.dev.vars

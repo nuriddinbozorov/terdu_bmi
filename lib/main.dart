@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'data/app_state.dart';
 import 'data/geo.dart';
 import 'data/repository.dart';
+import 'screens/ai_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/method_screen.dart';
 import 'screens/regions_screen.dart';
@@ -89,6 +90,7 @@ class _HomeShellState extends State<HomeShell> {
     (Icons.grid_view_rounded, 'Hududlar'),
     (Icons.tune_rounded, 'Ssenariylar'),
     (Icons.science_outlined, 'Metodika'),
+    (Icons.auto_awesome_outlined, 'AI tahlil'),
   ];
 
   @override
@@ -99,6 +101,7 @@ class _HomeShellState extends State<HomeShell> {
       const RegionsScreen(),
       const ScenarioScreen(),
       const MethodScreen(),
+      const AiScreen(),
     ];
     return Scaffold(
       body: Column(children: [

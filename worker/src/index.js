@@ -1,0 +1,194 @@
+// AI tahlilchi — Cloudflare Worker (bepul tarif).
+//
+// Ilova savolni shu yerga yuboradi. Worker loyiha natijalarini (app_data.json, GitHub Pages)
+// ixcham matnga aylantiradi, savol bilan birga Gemini API'ga yuboradi va javobni qaytaradi.
+// Gemini kaliti faqat shu yerda, Cloudflare "secret" sifatida saqlanadi (GEMINI_API_KEY).
+
+const DATA_URL = "https://nuriddinbozorov.github.io/terdu_bmi/data/app_data.json";
+const MAX_QUESTION = 1000;   // belgi
+const MAX_HISTORY = 8;       // oldingi xabarlar soni
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
+
+let cache = { at: 0, text: null };
+
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
+    if (request.method === "GET") return json({ ok: true, model: env.MODEL });
+    if (request.method !== "POST") return json({ error: "POST kerak" }, 405);
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "Noto'g'ri so'rov" }, 400);
+    }
+    const messages = Array.isArray(body.messages) ? body.messages.slice(-MAX_HISTORY) : [];
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== "user" || typeof last.text !== "string" || !last.text.trim()) {
+      return json({ error: "Savol bo'sh" }, 400);
+    }
+    if (last.text.length > MAX_QUESTION) return json({ error: "Savol juda uzun" }, 400);
+
+    try {
+      const context = await dataContext();
+      const live = typeof body.live === "string" ? body.live.slice(0, 4000) : "";
+      const answer = await askGemini(env, context, live, messages);
+      return json({ answer });
+    } catch (e) {
+      return json({ error: String(e.message || e) }, 502);
+    }
+  },
+};
+
+function json(obj, status = 200) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" },
+  });
+}
+
+async function askGemini(env, context, live, messages) {
+  const model = env.MODEL || "gemini-2.5-flash";
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const system = [
+    SYSTEM_PROMPT,
+    "=== LOYIHA MA'LUMOTLARI ===",
+    context,
+    live ? "=== JONLI MA'LUMOT (Open-Meteo, so'nggi 30 kun) ===\n" + live : "",
+  ].join("\n\n");
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: messages.map((m) => ({
+        role: m.role === "user" ? "user" : "model",
+        parts: [{ text: String(m.text).slice(0, 4000) }],
+      })),
+      generationConfig: { temperature: 0.3, maxOutputTokens: 1500 },
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    const msg = data?.error?.message || res.statusText;
+    if (res.status === 429) throw new Error("AI xizmati band (bepul limit). Birozdan so'ng qayta urinib ko'ring.");
+    throw new Error("AI xatosi: " + msg);
+  }
+  const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+  if (!text) throw new Error("AI javob qaytarmadi");
+  return text.trim();
+}
+
+const SYSTEM_PROMPT = `Sen "Suv tanqisligi monitoringi" tizimining AI tahlilchisisan. Tizim bitiruv
+malakaviy ishi doirasida yaratilgan: O'zbekistonning 14 hududi bo'yicha suv tanqisligini
+mashinali o'qitish (Random Forest) yordamida tahlil qiladi va prognozlaydi.
+
+Qoidalar:
+- Faqat o'zbek tilida (lotin yozuvida) javob ber.
+- Raqamlarni FAQAT quyida berilgan loyiha ma'lumotlaridan ol. Ma'lumotda yo'q narsani
+  to'qima; agar savolga ma'lumot yetmasa, buni ochiq ayt va nimani aniqlash mumkinligini tushuntir.
+- Javob aniq va qisqa bo'lsin (odatda 3–8 jumla yoki qisqa ro'yxat). Kerakli raqamlarni keltir.
+- Prognozlar haqida gapirganda noaniqlikni ham ayt: 1–3 oylik prognoz ishonchli, 4–6 oylik
+  taxminiy; 10–90% oraliqni eslat.
+- Ssenariylar ML emas, fizik suv balansi formulasi bilan hisoblanganini yodda tut.
+- Mavzudan tashqari savollarga muloyimlik bilan suv tanqisligi mavzusiga qaytar.
+- Formatlash: oddiy matn; ro'yxat uchun "- " bilan boshlanadigan qatorlar; muhim raqamni
+  **qalin** qilish mumkin. Jadval va sarlavha (#) ishlatma.
+
+Atamalar:
+- STI-12 — 12 oylik suv tanqisligi indeksi: 12 oylik (yog'in − potensial bug'lanish)
+  yig'indisining 1981–2010 me'yoridan standart chetlanishi. 0 — me'yor; manfiy — quruq.
+- Darajalar: STI > −1 me'yorda; −1…−1,5 o'rtacha tanqislik; ≤ −1,5 kuchli tanqislik.
+- "Tanqislik oylari ulushi" — STI-12 ≤ −1 bo'lgan oylar foizi.`;
+
+// ---------- Loyiha ma'lumotlarini ixcham matnga aylantirish ----------
+
+async function dataContext() {
+  if (cache.text && Date.now() - cache.at < 3600_000) return cache.text;
+  const res = await fetch(DATA_URL, { cf: { cacheTtl: 3600 } });
+  if (!res.ok) throw new Error("Ma'lumot fayli yuklanmadi");
+  const d = await res.json();
+  cache = { at: Date.now(), text: buildContext(d) };
+  return cache.text;
+}
+
+const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust",
+  "sentabr", "oktabr", "noyabr", "dekabr"];
+const f2 = (v) => (v == null ? "—" : Number(v).toFixed(2));
+const f0 = (v) => (v == null ? "—" : Math.round(v).toString());
+const level = (s) => (s <= -1.5 ? "kuchli tanqislik" : s <= -1 ? "o'rtacha tanqislik" : "me'yorda");
+
+function series(r) {
+  const h = r.history;
+  return h.sti.map((v, i) => {
+    const k = h.start_year * 12 + (h.start_month - 1) + i;
+    return { y: Math.floor(k / 12), m: (k % 12) + 1, v };
+  });
+}
+
+function share(s, y0, y1) {
+  const xs = s.filter((p) => p.y >= y0 && p.y <= y1 && p.v != null);
+  return xs.length ? (100 * xs.filter((p) => p.v <= -1).length) / xs.length : null;
+}
+
+function buildContext(d) {
+  const m = d.meta;
+  const out = [];
+  out.push(`Ma'lumot manbasi: ${m.source}. Davr: ${m.data_from} — ${m.data_to}. ` +
+    `Me'yor davri: ${m.base_period}. Test davri: ${m.test_period}. Hisoblangan: ${m.generated}.`);
+
+  // Mamlakat bo'yicha
+  const cur = d.regions.map((r) => r.current.sti);
+  const avg = cur.reduce((a, b) => a + b, 0) / cur.length;
+  out.push(`Mamlakat o'rtacha STI-12 (${m.data_to}): ${f2(avg)}. ` +
+    `Tanqislikdagi hududlar: ${d.regions.filter((r) => r.current.sti <= -1).map((r) => r.name).join(", ") || "yo'q"}.`);
+
+  // Hududlar
+  for (const r of d.regions) {
+    const s = series(r);
+    const last12 = s.slice(-12).map((p) => f2(p.v)).join(", ");
+    const driest = s.reduce((a, b) => (b.v < a.v ? b : a));
+    const ann = r.annual.filter((a) => a.year >= 1982 && a.year <= 2025);
+    const mean = (k) => ann.reduce((a, b) => a + b[k], 0) / ann.length;
+    const t1 = ann.filter((a) => a.year <= 1990), t2 = ann.filter((a) => a.year >= 2016);
+    const tm = (xs) => xs.reduce((a, b) => a + b.t, 0) / xs.length;
+    const fc = r.forecast.map((f) =>
+      `${MONTHS[f.month - 1]} ${f.year}: ${f2(f.sti)} [${f2(f.p10)}…${f2(f.p90)}]${f.reliable ? "" : " (taxminiy)"}`
+    ).join("; ");
+    const sc = (dt, dp) => r.scenarios.find((x) => x.dt === dt && x.dp === dp);
+    const scen = [[0, 0], [1, 0], [2, 0], [3, 0], [2, -10], [2, -20]]
+      .map(([dt, dp]) => `+${dt}°C/${dp}%: ${f0(sc(dt, dp)?.deficit_share)}%`).join(", ");
+    const retro = r.retro.map((x) => `${MONTHS[x.month - 1]}: prognoz ${f2(x.pred)}, haqiqiy ${f2(x.actual)}`).join("; ");
+
+    out.push([
+      `## ${r.name} (${r.lat}° sh.k., ${r.lon}° sh.u.)`,
+      `Hozir (${r.current.year}-${String(r.current.month).padStart(2, "0")}): STI-12 = ${f2(r.current.sti)} — ${level(r.current.sti)}.`,
+      `So'nggi 12 oy STI-12: ${last12}.`,
+      `Prognoz (STI-12 [10–90% oraliq]): ${fc}.`,
+      `Tanqislik oylari ulushi: 1991–2000 — ${f0(share(s, 1991, 2000))}%, 2001–2010 — ${f0(share(s, 2001, 2010))}%, ` +
+      `2011–2020 — ${f0(share(s, 2011, 2020))}%, 2016–2025 — ${f0(share(s, 2016, 2025))}%.`,
+      `Eng quruq oy (1981-yildan): ${MONTHS[driest.m - 1]} ${driest.y}, STI-12 = ${f2(driest.v)}.`,
+      `O'rtacha yillik yog'in ${f0(mean("precip"))} mm, potensial bug'lanish ${f0(mean("pet"))} mm. ` +
+      `O'rtacha harorat: 1982–1990 — ${tm(t1).toFixed(1)}°C, 2016–2025 — ${tm(t2).toFixed(1)}°C.`,
+      `Ssenariy (2016–2025 asosida, tanqislik oylari ulushi): ${scen}.`,
+      `2026 retro-tekshiruv: ${retro}.`,
+    ].join("\n"));
+  }
+
+  // Model
+  const met = d.metrics.filter((x) => [1, 2, 3, 6].includes(x.h))
+    .map((x) => `h=${x.h} ${x.model}: R²=${f2(x.r2)}, MAE=${f2(x.mae)}`).join("; ");
+  out.push(`## Model\nRandom Forest (300 daraxt), har bir muddat (1–6 oy) uchun alohida; STI-12 o'zgarishini prognoz qiladi. ` +
+    `Test natijalari: ${met}.\n` +
+    `2026 retro-tekshiruv: RF MAE ${d.retro_summary.mae_rf}, persistence MAE ${d.retro_summary.mae_persistence}, ` +
+    `haqiqiy qiymatlarning ${f0(d.retro_summary.coverage)}% i prognoz oralig'iga tushgan.\n` +
+    `Eng muhim belgilar: ${d.importance.slice(0, 6).map((i) => `${i.name} (${i.value})`).join(", ")}.`);
+  return out.join("\n\n");
+}
