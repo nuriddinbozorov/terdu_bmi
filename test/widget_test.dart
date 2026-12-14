@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:water_problem/data/ai_client.dart';
 import 'package:water_problem/data/analytics.dart';
 import 'package:water_problem/data/app_state.dart';
 import 'package:water_problem/data/geo.dart';
@@ -81,6 +84,29 @@ void main() {
     for (final id in ids) {
       expect(geo.rings[id], isNotEmpty, reason: id);
     }
+  });
+
+  group('AI tahlilchi', () {
+    http.Client mock(Map<String, Object> body, {int status = 200}) => MockClient(
+        (_) async => http.Response(jsonEncode(body), status,
+            headers: {'content-type': 'application/json; charset=utf-8'}));
+
+    test("mavzudan tashqari javob belgilanadi, tarixga qo'shilmaydi", () async {
+      final r = await askAi([ChatMessage(true, 'Palov retsepti?')], '',
+          client: mock({'answer': 'Faqat BMI mavzusida...', 'offTopic': true}));
+      expect(r.offTopic, isTrue);
+      final h = [ChatMessage(false, r.text, offTopic: r.offTopic)];
+      expect(h.where((m) => !m.offTopic), isEmpty);
+    });
+
+    test("oddiy javob va server xatosi", () async {
+      final ok = await askAi([ChatMessage(true, 'STI-12 nima?')], '',
+          client: mock({'answer': "STI-12 — ..."}));
+      expect(ok.offTopic, isFalse);
+      expect(
+          askAi([ChatMessage(true, 'x')], '', client: mock({'error': 'band'}, status: 502)),
+          throwsA(isA<AiException>()));
+    });
   });
 
   // Kompyuter (veb) va telefon o'lchamlarida: ekranlar ochiladi, element chiqib ketmaydi

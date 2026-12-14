@@ -52,9 +52,9 @@ class _AiScreenState extends State<AiScreen> {
     });
     _toBottom();
     try {
-      final answer = await askAi(_messages, liveSummary(st.data.regions, st.live));
+      final reply = await askAi(_messages, liveSummary(st.data.regions, st.live));
       if (!mounted) return;
-      setState(() => _messages.add(ChatMessage(false, answer)));
+      setState(() => _messages.add(ChatMessage(false, reply.text, offTopic: reply.offTopic)));
     } on AiException catch (e) {
       if (!mounted) return;
       setState(() => _messages.add(ChatMessage(false, e.message, error: true)));
@@ -224,6 +224,7 @@ class _Bubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (message.offTopic) return _OffTopicNotice(message.text);
     final user = message.fromUser;
     final bg = user
         ? Palette.ink
@@ -338,4 +339,42 @@ class _Typing extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Mavzudan tashqari savolga javob: alohida ogohlantirish kartasi.
+class _OffTopicNotice extends StatelessWidget {
+  const _OffTopicNotice(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Palette.amber.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Palette.amber.withValues(alpha: 0.45)),
+              ),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(LucideIcons.shieldAlert, size: 20, color: Palette.ochre),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('Savol loyiha mavzusidan tashqarida',
+                        style: TextStyle(fontWeight: FontWeight.w800, color: Palette.text)),
+                    const SizedBox(height: 4),
+                    Text(text, style: const TextStyle(height: 1.5, color: Palette.text)),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
 }
