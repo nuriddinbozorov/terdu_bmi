@@ -12,10 +12,10 @@ DeficitLevel levelFromSti(double sti) {
 }
 
 DeficitLevel _levelFromString(String s) => switch (s) {
-      'kuchli' => DeficitLevel.severe,
-      "o'rtacha" => DeficitLevel.moderate,
-      _ => DeficitLevel.normal,
-    };
+  'kuchli' => DeficitLevel.severe,
+  "o'rtacha" => DeficitLevel.moderate,
+  _ => DeficitLevel.normal,
+};
 
 class AppData {
   AppData({
@@ -27,12 +27,12 @@ class AppData {
   });
 
   factory AppData.fromJson(Map<String, dynamic> j) => AppData(
-        meta: Meta.fromJson(j['meta']),
-        metrics: [for (final m in j['metrics']) Metric.fromJson(m)],
-        retroSummary: RetroSummary.fromJson(j['retro_summary']),
-        importance: [for (final i in j['importance']) Importance.fromJson(i)],
-        regions: [for (final r in j['regions']) Region.fromJson(r)],
-      );
+    meta: Meta.fromJson(j['meta']),
+    metrics: [for (final m in j['metrics']) Metric.fromJson(m)],
+    retroSummary: RetroSummary.fromJson(j['retro_summary']),
+    importance: [for (final i in j['importance']) Importance.fromJson(i)],
+    regions: [for (final r in j['regions']) Region.fromJson(r)],
+  );
 
   final Meta meta;
   final List<Metric> metrics;
@@ -55,16 +55,16 @@ class Meta {
   });
 
   factory Meta.fromJson(Map<String, dynamic> j) => Meta(
-        generated: j['generated'],
-        source: j['source'],
-        dataFrom: j['data_from'],
-        dataTo: j['data_to'],
-        basePeriod: j['base_period'],
-        testPeriod: j['test_period'],
-        scenarioPeriod: j['scenario_period'],
-        scenarioDt: [for (final v in j['scenario_dt']) (v as num).toDouble()],
-        scenarioDp: [for (final v in j['scenario_dp']) (v as num).toInt()],
-      );
+    generated: j['generated'],
+    source: j['source'],
+    dataFrom: j['data_from'],
+    dataTo: j['data_to'],
+    basePeriod: j['base_period'],
+    testPeriod: j['test_period'],
+    scenarioPeriod: j['scenario_period'],
+    scenarioDt: [for (final v in j['scenario_dt']) (v as num).toDouble()],
+    scenarioDp: [for (final v in j['scenario_dp']) (v as num).toInt()],
+  );
 
   final String generated, source, dataFrom, dataTo, basePeriod, testPeriod, scenarioPeriod;
   final List<double> scenarioDt;
@@ -75,12 +75,12 @@ class Metric {
   Metric({required this.h, required this.model, this.r2, this.mae, this.levelAcc});
 
   factory Metric.fromJson(Map<String, dynamic> j) => Metric(
-        h: j['h'],
-        model: j['model'],
-        r2: _d(j['r2']),
-        mae: _d(j['mae']),
-        levelAcc: _d(j['level_acc']),
-      );
+    h: j['h'],
+    model: j['model'],
+    r2: _d(j['r2']),
+    mae: _d(j['mae']),
+    levelAcc: _d(j['level_acc']),
+  );
 
   final int h;
   final String model; // persistence | climatology | linear | rf
@@ -91,10 +91,10 @@ class RetroSummary {
   RetroSummary({required this.maeRf, required this.maePersistence, required this.coverage});
 
   factory RetroSummary.fromJson(Map<String, dynamic> j) => RetroSummary(
-        maeRf: _d(j['mae_rf'])!,
-        maePersistence: _d(j['mae_persistence'])!,
-        coverage: _d(j['coverage'])!,
-      );
+    maeRf: _d(j['mae_rf'])!,
+    maePersistence: _d(j['mae_persistence'])!,
+    coverage: _d(j['coverage'])!,
+  );
 
   final double maeRf, maePersistence, coverage;
 }
@@ -165,8 +165,7 @@ class Region {
 
   DeficitLevel get level => levelFromSti(current.sti);
 
-  Scenario scenario(double dt, int dp) =>
-      scenarios.firstWhere((s) => s.dt == dt && s.dp == dp);
+  Scenario scenario(double dt, int dp) => scenarios.firstWhere((s) => s.dt == dt && s.dp == dp);
 }
 
 class MonthValue {
@@ -182,12 +181,8 @@ class MonthValue {
 class AnnualValue {
   AnnualValue({required this.year, required this.precip, required this.pet, required this.t});
 
-  factory AnnualValue.fromJson(Map<String, dynamic> j) => AnnualValue(
-        year: j['year'],
-        precip: _d(j['precip'])!,
-        pet: _d(j['pet'])!,
-        t: _d(j['t'])!,
-      );
+  factory AnnualValue.fromJson(Map<String, dynamic> j) =>
+      AnnualValue(year: j['year'], precip: _d(j['precip'])!, pet: _d(j['pet'])!, t: _d(j['t'])!);
 
   final int year;
   final double precip, pet, t;
@@ -206,15 +201,15 @@ class ForecastPoint {
   });
 
   factory ForecastPoint.fromJson(Map<String, dynamic> j) => ForecastPoint(
-        h: j['h'],
-        year: j['year'],
-        month: j['month'],
-        sti: _d(j['sti'])!,
-        p10: _d(j['p10'])!,
-        p90: _d(j['p90'])!,
-        level: _levelFromString(j['level']),
-        reliable: j['reliable'],
-      );
+    h: j['h'],
+    year: j['year'],
+    month: j['month'],
+    sti: _d(j['sti'])!,
+    p10: _d(j['p10'])!,
+    p90: _d(j['p90'])!,
+    level: _levelFromString(j['level']),
+    reliable: j['reliable'],
+  );
 
   final int h, year, month;
   final double sti, p10, p90;
@@ -234,12 +229,12 @@ class RetroPoint {
   });
 
   factory RetroPoint.fromJson(Map<String, dynamic> j) => RetroPoint(
-        month: j['month'],
-        pred: _d(j['pred'])!,
-        p10: _d(j['p10'])!,
-        p90: _d(j['p90'])!,
-        actual: _d(j['actual'])!,
-      );
+    month: j['month'],
+    pred: _d(j['pred'])!,
+    p10: _d(j['p10'])!,
+    p90: _d(j['p90'])!,
+    actual: _d(j['actual'])!,
+  );
 
   final int month;
   final double pred, p10, p90, actual;
@@ -257,14 +252,14 @@ class Scenario {
   });
 
   factory Scenario.fromJson(Map<String, dynamic> j) => Scenario(
-        dt: _d(j['dt'])!,
-        dp: (j['dp'] as num).toInt(),
-        sti: _d(j['sti'])!,
-        deficitShare: _d(j['deficit_share'])!,
-        severeShare: _d(j['severe_share'])!,
-        precip: _d(j['precip'])!,
-        pet: _d(j['pet'])!,
-      );
+    dt: _d(j['dt'])!,
+    dp: (j['dp'] as num).toInt(),
+    sti: _d(j['sti'])!,
+    deficitShare: _d(j['deficit_share'])!,
+    severeShare: _d(j['severe_share'])!,
+    precip: _d(j['precip'])!,
+    pet: _d(j['pet'])!,
+  );
 
   final double dt;
   final int dp;

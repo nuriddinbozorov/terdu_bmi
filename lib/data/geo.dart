@@ -46,8 +46,10 @@ class UzGeo {
   /// Berilgan o'lchamga sig'diruvchi o'zgartirish (masshtab va siljish).
   (double scale, Offset offset) fit(Size size, {double padding = 8, Rect? focus}) {
     final b = focus ?? bounds;
-    final s = math.min((size.width - 2 * padding) / b.width,
-        (size.height - 2 * padding) / b.height);
+    final s = math.min(
+      (size.width - 2 * padding) / b.width,
+      (size.height - 2 * padding) / b.height,
+    );
     final off = Offset(
       (size.width - b.width * s) / 2 - b.left * s,
       (size.height - b.height * s) / 2 - b.top * s,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'data/app_state.dart';
 import 'data/geo.dart';
@@ -36,23 +37,22 @@ class _WaterAppState extends State<WaterApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Suv tanqisligi monitoringi',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        // AppScope navigatordan yuqorida turadi — ochilgan sahifalar ham ma'lumotni ko'radi
-        builder: (context, child) => FutureBuilder<AppState>(
-          future: _state,
-          builder: (context, snap) {
-            if (snap.hasError) {
-              return Scaffold(
-                  body: Center(child: Text("Ma'lumotlarni yuklashda xato: ${snap.error}")));
-            }
-            if (!snap.hasData) return const _Splash();
-            return AppScope(state: snap.data!, child: child!);
-          },
-        ),
-        home: const HomeShell(),
-      );
+    title: 'Suv tanqisligi monitoringi',
+    debugShowCheckedModeBanner: false,
+    theme: buildTheme(),
+    // AppScope navigatordan yuqorida turadi — ochilgan sahifalar ham ma'lumotni ko'radi
+    builder: (context, child) => FutureBuilder<AppState>(
+      future: _state,
+      builder: (context, snap) {
+        if (snap.hasError) {
+          return Scaffold(body: Center(child: Text("Ma'lumotlarni yuklashda xato: ${snap.error}")));
+        }
+        if (!snap.hasData) return const _Splash();
+        return AppScope(state: snap.data!, child: child!);
+      },
+    ),
+    home: const HomeShell(),
+  );
 }
 
 class _Splash extends StatelessWidget {
@@ -60,19 +60,25 @@ class _Splash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Scaffold(
-        backgroundColor: Palette.ink,
-        body: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            LogoMark(size: 56, light: true),
-            SizedBox(height: 20),
-            SizedBox(
-              width: 120,
-              child: LinearProgressIndicator(
-                  color: Palette.sky, backgroundColor: Colors.white12, minHeight: 2),
+    backgroundColor: Palette.ink,
+    body: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppLogo(size: 72),
+          SizedBox(height: 20),
+          SizedBox(
+            width: 120,
+            child: LinearProgressIndicator(
+              color: Palette.sky,
+              backgroundColor: Colors.white12,
+              minHeight: 2,
             ),
-          ]),
-        ),
-      );
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class HomeShell extends StatefulWidget {
@@ -82,61 +88,300 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
+typedef _Tab = (IconData, IconData, String, String);
+
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
-  static const _tabs = [
-    (Icons.public, 'Monitoring'),
-    (Icons.grid_view_rounded, 'Hududlar'),
-    (Icons.tune_rounded, 'Ssenariylar'),
-    (Icons.science_outlined, 'Metodika'),
-    (Icons.auto_awesome_outlined, 'AI tahlil'),
+  static const List<_Tab> _tabs = [
+    (
+      LucideIcons.earth,
+      LucideIcons.earth,
+      'Monitoring',
+      'Umumiy holat va xarita',
+    ),
+    (
+      LucideIcons.layoutGrid,
+      LucideIcons.layoutGrid,
+      'Hududlar',
+      '14 hudud, solishtirish',
+    ),
+    (
+      LucideIcons.thermometerSun,
+      LucideIcons.thermometerSun,
+      'Ssenariylar',
+      "Iqlim o'zgarishi ta'siri",
+    ),
+    (LucideIcons.flaskConical, LucideIcons.flaskConical, 'Metodika', 'Model va aniqlik'),
+    (
+      LucideIcons.sparkles,
+      LucideIcons.sparkles,
+      'AI tahlil',
+      "Ma'lumotlardan so'rang",
+    ),
   ];
+
+  void _select(int i) => setState(() => _index = i);
 
   @override
   Widget build(BuildContext context) {
     final wide = isWide(context);
-    final pages = [
-      DashboardScreen(onOpenTab: (i) => setState(() => _index = i)),
-      const RegionsScreen(),
-      const ScenarioScreen(),
-      const MethodScreen(),
-      const AiScreen(),
-    ];
-    return Scaffold(
-      body: Column(children: [
-        _TopBar(
-          wide: wide,
-          index: _index,
-          tabs: _tabs,
-          onSelect: (i) => setState(() => _index = i),
+    final pages = IndexedStack(
+      index: _index,
+      children: [
+        DashboardScreen(onOpenTab: _select),
+        const RegionsScreen(),
+        const ScenarioScreen(),
+        const MethodScreen(),
+        const AiScreen(),
+      ],
+    );
+    if (wide) {
+      return Scaffold(
+        body: Row(
+          children: [
+            _Sidebar(tabs: _tabs, index: _index, onSelect: _select),
+            Expanded(child: pages),
+          ],
         ),
-        Expanded(child: IndexedStack(index: _index, children: pages)),
-      ]),
-      bottomNavigationBar: wide
-          ? null
-          : NavigationBar(
-              height: 64,
-              backgroundColor: Palette.surface,
-              indicatorColor: Palette.waterLight,
-              selectedIndex: _index,
-              onDestinationSelected: (i) => setState(() => _index = i),
-              destinations: [
-                for (final t in _tabs) NavigationDestination(icon: Icon(t.$1), label: t.$2),
-              ],
+      );
+    }
+    return Scaffold(
+      body: Column(
+        children: [
+          const _MobileBar(),
+          Expanded(child: pages),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        height: 66,
+        backgroundColor: Palette.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: Palette.waterLight,
+        selectedIndex: _index,
+        onDestinationSelected: _select,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        destinations: [
+          for (final t in _tabs)
+            NavigationDestination(
+              icon: Icon(t.$1, color: Palette.muted),
+              selectedIcon: Icon(t.$2, color: Palette.water),
+              label: t.$3,
             ),
+        ],
+      ),
     );
   }
 }
 
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.wide, required this.index, required this.tabs,
-      required this.onSelect});
+/// Kompyuter/veb: chap yon panel.
+class _Sidebar extends StatelessWidget {
+  const _Sidebar({required this.tabs, required this.index, required this.onSelect});
 
-  final bool wide;
+  final List<_Tab> tabs;
   final int index;
-  final List<(IconData, String)> tabs;
   final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 252,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Palette.ink, Color(0xFF0A2A40)],
+        ),
+      ),
+      child: SafeArea(
+        right: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 24, 16, 28),
+              child: Row(
+                children: [
+                  AppLogo(size: 40),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Suv tanqisligi',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                        Text(
+                          'monitoring tizimi',
+                          style: TextStyle(color: Colors.white54, fontSize: 12.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 0, 0, 10),
+              child: Text(
+                'BO\'LIMLAR',
+                style: TextStyle(
+                  color: Colors.white38,
+                  fontSize: 10.5,
+                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            for (var i = 0; i < tabs.length; i++)
+              _SideItem(tab: tabs[i], active: i == index, onTap: () => onSelect(i)),
+            const Spacer(),
+            const Padding(padding: EdgeInsets.all(16), child: _StatusCard()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SideItem extends StatelessWidget {
+  const _SideItem({required this.tab, required this.active, required this.onTap});
+
+  final _Tab tab;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+    child: Material(
+      color: active ? Colors.white.withValues(alpha: 0.09) : Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        hoverColor: Colors.white.withValues(alpha: 0.05),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: active ? Palette.sky : Colors.white.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  active ? tab.$2 : tab.$1,
+                  size: 19,
+                  color: active ? Palette.ink : Colors.white70,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tab.$3,
+                      style: TextStyle(
+                        color: active ? Colors.white : Colors.white.withValues(alpha: 0.85),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
+                    Text(
+                      tab.$4,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white38, fontSize: 11.5),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Ma'lumot manbasi holati: onlayn (GitHub Pages) yoki ilova ichidagi nusxa.
+class _StatusCard extends StatelessWidget {
+  const _StatusCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final st = AppScope.of(context);
+    final online = st.loaded.source == DataSource.online;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _Dot(online: online),
+              const SizedBox(width: 8),
+              Text(
+                online ? "Onlayn ma'lumot" : "Oflayn nusxa",
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Oxirgi oy: ${st.data.meta.dataTo}\nHar oy avtomatik yangilanadi',
+            style: const TextStyle(color: Colors.white54, fontSize: 11.5, height: 1.45),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Dot extends StatelessWidget {
+  const _Dot({required this.online});
+
+  final bool online;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 8,
+    height: 8,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: online ? const Color(0xFF4ADE80) : Palette.amber,
+      boxShadow: [
+        BoxShadow(
+          color: (online ? const Color(0xFF4ADE80) : Palette.amber).withValues(alpha: 0.5),
+          blurRadius: 6,
+        ),
+      ],
+    ),
+  );
+}
+
+/// Telefon: ixcham yuqori panel.
+class _MobileBar extends StatelessWidget {
+  const _MobileBar();
 
   @override
   Widget build(BuildContext context) {
@@ -146,102 +391,37 @@ class _TopBar extends StatelessWidget {
       color: Palette.ink,
       child: SafeArea(
         bottom: false,
-        child: Container(
-          height: 60,
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: Colors.white10)),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(children: [
-            const LogoMark(size: 26, light: true),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Suv tanqisligi monitoringi',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontFamily: serif,
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600)),
-                  if (wide)
-                    const Text("O'zbekiston · 14 hudud · mashinali o'qitish asosida prognoz",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.white54, fontSize: 11)),
-                ],
-              ),
-            ),
-            if (wide) ...[
-              const Spacer(),
-              for (var i = 0; i < tabs.length; i++)
-                _NavLink(label: tabs[i].$2, active: i == index, onTap: () => onSelect(i)),
-            ],
-            const SizedBox(width: 16),
-            Tooltip(
-              message: online
-                  ? "Ma'lumotlar internetdan olindi (har oy yangilanadi)"
-                  : "Internetga ulanib bo'lmadi — ilova ichidagi nusxa ishlatilmoqda",
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.07),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: online ? const Color(0xFF6FD3A6) : Palette.ochre,
+        child: SizedBox(
+          height: 56,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                const AppLogo(size: 30),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text(
+                    'Suv tanqisligi monitoringi',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15.5,
                     ),
                   ),
-                  const SizedBox(width: 7),
-                  Text(
-                    wide
-                        ? '${online ? 'Onlayn' : 'Oflayn'} · ${st.data.meta.dataTo}'
-                        : (online ? 'Onlayn' : 'Oflayn'),
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
-                  ),
-                ]),
-              ),
+                ),
+                _Dot(online: online),
+                const SizedBox(width: 6),
+                Text(
+                  online ? 'Onlayn' : 'Oflayn',
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ],
             ),
-          ]),
+          ),
         ),
       ),
     );
   }
-}
-
-class _NavLink extends StatelessWidget {
-  const _NavLink({required this.label, required this.active, required this.onTap});
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        child: Container(
-          height: 60,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(color: active ? Palette.sky : Colors.transparent, width: 2.5),
-            ),
-          ),
-          child: Text(label,
-              style: TextStyle(
-                  color: active ? Colors.white : Colors.white60,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14)),
-        ),
-      );
 }

@@ -58,3 +58,4 @@ ml/data/raw/
 worker/node_modules/
 worker/.wrangler/
 .dev.vars
+design/images_src/

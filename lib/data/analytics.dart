@@ -24,16 +24,14 @@ extension AppDataAnalytics on AppData {
   double nationalAt(int i) =>
       regions.map((r) => r.valueAt(i)).reduce((a, b) => a + b) / regions.length;
 
-  List<double> get nationalSeries =>
-      [for (var i = 0; i < timeline.length; i++) nationalAt(i)];
+  List<double> get nationalSeries => [for (var i = 0; i < timeline.length; i++) nationalAt(i)];
 
   Region region(String id) => regions.firstWhere((r) => r.id == id);
 }
 
 extension RegionAnalytics on Region {
   /// Vaqt shkalasi indeksi bo'yicha qiymat (tarix yoki prognoz).
-  double valueAt(int i) =>
-      i < history.length ? history[i].sti : forecast[i - history.length].sti;
+  double valueAt(int i) => i < history.length ? history[i].sti : forecast[i - history.length].sti;
 
   /// Berilgan yillar oralig'idagi o'rtacha STI-12.
   double meanSti(int fromYear, int toYear) {
@@ -53,6 +51,5 @@ extension RegionAnalytics on Region {
   /// Eng quruq oy (tarixdagi eng past STI-12).
   MonthValue get driest => history.reduce((a, b) => a.sti <= b.sti ? a : b);
 
-  List<double> lastMonths(int n) =>
-      [for (final m in history.sublist(history.length - n)) m.sti];
+  List<double> lastMonths(int n) => [for (final m in history.sublist(history.length - n)) m.sti];
 }

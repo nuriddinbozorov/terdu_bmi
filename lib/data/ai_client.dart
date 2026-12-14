@@ -25,11 +25,13 @@ String liveSummary(List<Region> regions, LiveWeather? live) {
   for (final r in regions) {
     final w = live.byRegion[r.id];
     if (w == null) continue;
-    b.writeln('${r.name}: hozir ${w.temp.toStringAsFixed(0)}°C, namlik '
-        '${w.humidity.toStringAsFixed(0)}%; 30 kunda yog\'in ${w.precip30.toStringAsFixed(0)} mm, '
-        'bug\'lanish (ET0) ${w.et030.toStringAsFixed(0)} mm, balans '
-        '${w.balance30.toStringAsFixed(0)} mm; keyingi 7 kunda yog\'in '
-        '${w.precipNext.toStringAsFixed(0)} mm');
+    b.writeln(
+      '${r.name}: hozir ${w.temp.toStringAsFixed(0)}°C, namlik '
+      '${w.humidity.toStringAsFixed(0)}%; 30 kunda yog\'in ${w.precip30.toStringAsFixed(0)} mm, '
+      'bug\'lanish (ET0) ${w.et030.toStringAsFixed(0)} mm, balans '
+      '${w.balance30.toStringAsFixed(0)} mm; keyingi 7 kunda yog\'in '
+      '${w.precipNext.toStringAsFixed(0)} mm',
+    );
   }
   return b.toString();
 }
@@ -45,12 +47,14 @@ Future<String> askAi(List<ChatMessage> history, String live, {http.Client? clien
   final c = client ?? http.Client();
   try {
     final res = await c
-        .post(Uri.parse(aiUrl),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({
-              'messages': [for (final m in history.where((m) => !m.error)) m.toJson()],
-              'live': live,
-            }))
+        .post(
+          Uri.parse(aiUrl),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'messages': [for (final m in history.where((m) => !m.error)) m.toJson()],
+            'live': live,
+          }),
+        )
         .timeout(const Duration(seconds: 60));
     final body = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
     if (res.statusCode != 200) {

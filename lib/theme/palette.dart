@@ -2,30 +2,37 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 
-/// "Suv va cho'l" palitrasi: Orol dengizining chuqur ko'ki, daryo suvi, cho'l qumi va
-/// qurg'oqchilikni bildiruvchi terrakota.
+/// "Orol" palitrasi: chuqur dengiz ko'ki, toza suvning firuza rangi, quyosh botishidagi
+/// qahrabo va qurg'oqchilikni bildiruvchi olovrang. Fon — sovuq, toza kulrang-ko'k.
 abstract final class Palette {
-  static const ink = Color(0xFF0B2A3C); // chuqur Orol ko'ki
-  static const inkSoft = Color(0xFF16405A);
-  static const water = Color(0xFF0E6E8C); // asosiy rang
-  static const waterLight = Color(0xFFD5EAF0);
-  static const sky = Color(0xFF7FB8CC);
+  static const ink = Color(0xFF071E2E); // eng to'q dengiz ko'ki (yon panel, sarlavhalar)
+  static const inkSoft = Color(0xFF0F3048);
+  static const water = Color(0xFF0B7FA8); // asosiy rang
+  static const waterLight = Color(0xFFE1F2F8);
+  static const sky = Color(0xFF55C6EE); // yorqin moviy (ikonkadagi suv)
+  static const amber = Color(0xFFF3A93C); // urg'u (ikonkadagi to'lqin chizig'i)
 
-  static const paper = Color(0xFFF5F0E6); // fon: issiq qog'oz rangi
-  static const surface = Color(0xFFFFFDF8);
-  static const line = Color(0xFFE4DACA);
-  static const sand = Color(0xFFE9D9B8);
+  static const paper = Color(0xFFF2F5F8); // sahifa foni
+  static const surface = Color(0xFFFFFFFF);
+  static const line = Color(0xFFE3E9EF);
+  static const sand = Color(0xFFF1E4CB);
 
-  static const text = Color(0xFF1C2B33);
-  static const muted = Color(0xFF5F6C71);
+  static const text = Color(0xFF16232D);
+  static const muted = Color(0xFF64748B);
 
-  static const ochre = Color(0xFFC98A2E); // o'rtacha tanqislik
-  static const terracotta = Color(0xFFAE3F27); // kuchli tanqislik
-  static const sage = Color(0xFF3F8C7C); // normal
+  static const ochre = Color(0xFFE39A2D); // o'rtacha tanqislik
+  static const terracotta = Color(0xFFD24E2B); // kuchli tanqislik
+  static const sage = Color(0xFF169C7F); // me'yor
 
-  static const precip = Color(0xFF2F7FA6);
-  static const evap = Color(0xFFD29B4C);
-  static const forecast = Color(0xFF6B4C9A);
+  static const precip = Color(0xFF1C8FC4);
+  static const evap = Color(0xFFF0A548);
+  static const forecast = Color(0xFF7A5AF8);
+
+  /// Kartalar soyasi
+  static List<BoxShadow> get shadow => [
+    BoxShadow(color: ink.withValues(alpha: 0.05), blurRadius: 24, offset: const Offset(0, 8)),
+    BoxShadow(color: ink.withValues(alpha: 0.04), blurRadius: 3, offset: const Offset(0, 1)),
+  ];
 }
 
 /// STI-12 uchun ikki tomonlama rang shkalasi: nam (ko'k) — me'yor (och) — quruq (terrakota).
@@ -61,11 +68,10 @@ Color shareColor(double pct) {
 }
 
 Color levelColor(DeficitLevel l) => switch (l) {
-      DeficitLevel.normal => Palette.sage,
-      DeficitLevel.moderate => Palette.ochre,
-      DeficitLevel.severe => Palette.terracotta,
-    };
+  DeficitLevel.normal => Palette.sage,
+  DeficitLevel.moderate => Palette.ochre,
+  DeficitLevel.severe => Palette.terracotta,
+};
 
 /// Fon rangiga qarab o'qiladigan matn rangi.
-Color onColor(Color bg) =>
-    bg.computeLuminance() > 0.45 ? Palette.text : Colors.white;
+Color onColor(Color bg) => bg.computeLuminance() > 0.45 ? Palette.text : Colors.white;

@@ -127,14 +127,17 @@ void main() {
       // Metodika
       await tester.tap(find.text('Metodika').last);
       await tester.pumpAndSettle();
-      await tester.drag(find.byType(ListView).last, const Offset(0, -8000));
+      final methodScroll = find.byWidget(tester.widget<Scrollable>(find
+          .ancestor(of: find.text("Ma'lumotdan prognozgacha"), matching: find.byType(Scrollable))
+          .first));
+      await tester.dragUntilVisible(find.text('Cheklovlar'), methodScroll, const Offset(0, -400));
       await tester.pumpAndSettle();
       expect(find.text('Cheklovlar'), findsOneWidget);
 
       // AI tahlilchi (internetsiz — faqat ekran va tavsiya savollari)
       await tester.tap(find.text('AI tahlil').last);
       await tester.pumpAndSettle();
-      expect(find.text("Ma'lumotlardan so'rang"), findsOneWidget);
+      expect(find.text("Ma'lumotlardan so'rang"), findsWidgets);
       expect(find.byType(ActionChip), findsWidgets);
     });
   }

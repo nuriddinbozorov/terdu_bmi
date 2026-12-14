@@ -46,11 +46,12 @@ class _DropPainter extends CustomPainter {
     canvas.drawPath(wave, Paint()..color = light ? Palette.sky : Palette.water);
     canvas.restore();
     canvas.drawPath(
-        drop,
-        Paint()
-          ..color = outline
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6);
+      drop,
+      Paint()
+        ..color = outline
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6,
+    );
   }
 
   @override
@@ -79,9 +80,7 @@ class _ContourPainter extends CustomPainter {
       final path = Path();
       final base = s.height * (k / 14) - 40;
       for (var x = 0.0; x <= s.width + 10; x += 8) {
-        final y = base +
-            math.sin(x / 210 + k * 0.7) * 22 +
-            math.sin(x / 83 + k * 1.3) * 7;
+        final y = base + math.sin(x / 210 + k * 0.7) * 22 + math.sin(x / 83 + k * 1.3) * 7;
         x == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
       }
       canvas.drawPath(path, p);
@@ -90,4 +89,190 @@ class _ContourPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ContourPainter old) => false;
+}
+
+/// Ilova logotipi: AI bilan yaratilgan ikonka (to'q fonli yumaloq kvadrat ichida tomchi).
+class AppLogo extends StatelessWidget {
+  const AppLogo({super.key, this.size = 36});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: const Color(0xFF05263B),
+      borderRadius: BorderRadius.circular(size * 0.28),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+    ),
+    child: Padding(
+      padding: EdgeInsets.all(size * 0.04),
+      child: Image.asset('assets/images/icon_fg.png', fit: BoxFit.contain),
+    ),
+  );
+}
+
+/// Fotosuratli sarlavha bloki: rasm ustida to'q gradient, ustida kontent.
+class PhotoHero extends StatelessWidget {
+  const PhotoHero({
+    super.key,
+    required this.image,
+    required this.child,
+    this.alignment = Alignment.center,
+    this.strength = 1,
+  });
+
+  final String image;
+  final Widget child;
+  final Alignment alignment;
+
+  /// Qoraytirish kuchi (0..1)
+  final double strength;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(
+        child: Image.asset(
+          image,
+          fit: BoxFit.cover,
+          alignment: alignment,
+          errorBuilder: (_, _, _) => const ColoredBox(color: Palette.ink),
+        ),
+      ),
+      Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                Palette.ink.withValues(alpha: 0.94 * strength),
+                Palette.ink.withValues(alpha: 0.78 * strength),
+                Palette.ink.withValues(alpha: 0.45 * strength),
+              ],
+              stops: const [0, 0.5, 1],
+            ),
+          ),
+        ),
+      ),
+      Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.transparent,
+                Palette.ink.withValues(alpha: 0.55 * strength),
+              ],
+            ),
+          ),
+        ),
+      ),
+      child,
+    ],
+  );
+}
+
+/// Sahifa boshidagi fotosuratli banner: ikonka, yorliq, sarlavha va izoh.
+class PageBanner extends StatelessWidget {
+  const PageBanner({
+    super.key,
+    required this.image,
+    required this.eyebrow,
+    required this.title,
+    this.subtitle,
+    this.icon,
+    this.alignment = Alignment.center,
+    this.trailing,
+  });
+
+  final String image, eyebrow, title;
+  final String? subtitle;
+  final IconData? icon;
+  final Alignment alignment;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: PhotoHero(
+        image: image,
+        alignment: alignment,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            wide ? 32 : 20,
+            wide ? 34 : 24,
+            wide ? 32 : 20,
+            wide ? 30 : 22,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        if (icon != null) ...[
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: Palette.sky.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: Icon(icon, size: 17, color: Palette.sky),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
+                        Flexible(
+                          child: Text(
+                            eyebrow.toUpperCase(),
+                            style: const TextStyle(
+                              color: Palette.sky,
+                              fontSize: 11.5,
+                              letterSpacing: 1.3,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: wide ? 34 : 25,
+                        height: 1.15,
+                        letterSpacing: -0.8,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 10),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 620),
+                        child: Text(
+                          subtitle!,
+                          style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.5),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (trailing != null) ...[const SizedBox(width: 16), trailing!],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -66,12 +66,14 @@ class _UzMapState extends State<UzMap> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final size = Size(c.maxWidth, c.maxHeight);
-        _build(size);
-        final tip = _hover == null ? null : widget.tooltipOf?.call(_hover!);
-        final interactive = widget.onTap != null || widget.tooltipOf != null;
-        Widget map = ClipRect(child: CustomPaint(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final size = Size(c.maxWidth, c.maxHeight);
+      _build(size);
+      final tip = _hover == null ? null : widget.tooltipOf?.call(_hover!);
+      final interactive = widget.onTap != null || widget.tooltipOf != null;
+      Widget map = ClipRect(
+        child: CustomPaint(
           size: size,
           painter: _MapPainter(
             paths: _paths,
@@ -80,28 +82,31 @@ class _UzMapState extends State<UzMap> {
             hover: _hover,
             border: widget.borderColor,
           ),
-        ));
-        if (interactive) {
-          map = MouseRegion(
-            cursor: _hover != null && widget.onTap != null
-                ? SystemMouseCursors.click
-                : MouseCursor.defer,
-            onHover: (e) => setState(() {
-              _pointer = e.localPosition;
-              _hover = _hit(e.localPosition);
-            }),
-            onExit: (_) => setState(() => _hover = null),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: (e) {
-                final id = _hit(e.localPosition);
-                if (id != null) widget.onTap?.call(id);
-              },
-              child: map,
-            ),
-          );
-        }
-        return Stack(clipBehavior: Clip.none, children: [
+        ),
+      );
+      if (interactive) {
+        map = MouseRegion(
+          cursor: _hover != null && widget.onTap != null
+              ? SystemMouseCursors.click
+              : MouseCursor.defer,
+          onHover: (e) => setState(() {
+            _pointer = e.localPosition;
+            _hover = _hit(e.localPosition);
+          }),
+          onExit: (_) => setState(() => _hover = null),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: (e) {
+              final id = _hit(e.localPosition);
+              if (id != null) widget.onTap?.call(id);
+            },
+            child: map,
+          ),
+        );
+      }
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
           map,
           if (tip != null)
             Positioned(
@@ -116,13 +121,17 @@ class _UzMapState extends State<UzMap> {
                     borderRadius: BorderRadius.circular(6),
                     boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
                   ),
-                  child: Text(tip,
-                      style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4)),
+                  child: Text(
+                    tip,
+                    style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4),
+                  ),
                 ),
               ),
             ),
-        ]);
-      });
+        ],
+      );
+    },
+  );
 }
 
 class _MapPainter extends CustomPainter {
@@ -147,22 +156,24 @@ class _MapPainter extends CustomPainter {
     for (final id in order) {
       canvas.drawPath(paths[id]!, Paint()..color = colorOf(id));
       canvas.drawPath(
-          paths[id]!,
-          Paint()
-            ..color = border
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.1
-            ..strokeJoin = StrokeJoin.round);
+        paths[id]!,
+        Paint()
+          ..color = border
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.1
+          ..strokeJoin = StrokeJoin.round,
+      );
     }
     for (final id in [hover, selected]) {
       if (id == null || !paths.containsKey(id)) continue;
       canvas.drawPath(
-          paths[id]!,
-          Paint()
-            ..color = Palette.ink
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = id == selected ? 2.4 : 1.6
-            ..strokeJoin = StrokeJoin.round);
+        paths[id]!,
+        Paint()
+          ..color = Palette.ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = id == selected ? 2.4 : 1.6
+          ..strokeJoin = StrokeJoin.round,
+      );
     }
   }
 

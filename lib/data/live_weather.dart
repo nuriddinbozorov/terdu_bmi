@@ -52,7 +52,8 @@ Future<LiveWeather> fetchLiveWeather(List<Region> regions, {http.Client? client}
       'latitude': regions.map((r) => r.lat).join(','),
       'longitude': regions.map((r) => r.lon).join(','),
       'current': 'temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code',
-      'daily': 'precipitation_sum,et0_fao_evapotranspiration,temperature_2m_max,'
+      'daily':
+          'precipitation_sum,et0_fao_evapotranspiration,temperature_2m_max,'
           'temperature_2m_min',
       'past_days': '$_pastDays',
       'forecast_days': '7',
@@ -98,15 +99,15 @@ RegionWeather _parse(Map<String, dynamic> j) {
 
 /// WMO ob-havo kodlari (qisqa o'zbekcha tavsif).
 String weatherText(int code) => switch (code) {
-      0 => 'Ochiq osmon',
-      1 || 2 => 'Qisman bulutli',
-      3 => 'Bulutli',
-      45 || 48 => 'Tuman',
-      >= 51 && <= 57 => 'Mayda yomg\'ir',
-      >= 61 && <= 67 => 'Yomg\'ir',
-      >= 71 && <= 77 => 'Qor',
-      >= 80 && <= 82 => 'Jala',
-      85 || 86 => 'Qor yog\'ishi',
-      >= 95 => 'Momaqaldiroq',
-      _ => '—',
-    };
+  0 => 'Ochiq osmon',
+  1 || 2 => 'Qisman bulutli',
+  3 => 'Bulutli',
+  45 || 48 => 'Tuman',
+  >= 51 && <= 57 => 'Mayda yomg\'ir',
+  >= 61 && <= 67 => 'Yomg\'ir',
+  >= 71 && <= 77 => 'Qor',
+  >= 80 && <= 82 => 'Jala',
+  85 || 86 => 'Qor yog\'ishi',
+  >= 95 => 'Momaqaldiroq',
+  _ => '—',
+};

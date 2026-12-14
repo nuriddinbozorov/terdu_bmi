@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../data/ai_client.dart';
 import '../data/app_state.dart';
 import '../theme/app_theme.dart';
@@ -64,85 +66,106 @@ class _AiScreenState extends State<AiScreen> {
   }
 
   void _toBottom() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) {
-          _scroll.animateTo(_scroll.position.maxScrollExtent,
-              duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
-        }
-      });
+    if (_scroll.hasClients) {
+      _scroll.animateTo(
+        _scroll.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      Expanded(
-        child: ListView(controller: _scroll, padding: const EdgeInsets.only(top: 28, bottom: 16), children: [
-          Centered(
-            maxWidth: 820,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SectionTitle(
-                eyebrow: 'AI tahlilchi · Gemini',
-                title: "Ma'lumotlardan so'rang",
-                subtitle: "Savolingizga sun'iy intellekt loyiha natijalari (STI-12, prognozlar, "
-                    "ssenariylar) va jonli ob-havo asosida javob beradi.",
-                trailing: _messages.isEmpty
-                    ? null
-                    : TextButton.icon(
-                        onPressed: _busy ? null : () => setState(_messages.clear),
-                        icon: const Icon(Icons.refresh, size: 18),
-                        label: const Text('Yangi suhbat'),
-                      ),
-              ),
-              if (_messages.isEmpty) _Intro(onPick: _send),
-              for (final m in _messages) _Bubble(message: m),
-              if (_busy) const _Typing(),
-            ]),
-          ),
-        ]),
-      ),
-      Container(
-        decoration: const BoxDecoration(
-          color: Palette.surface,
-          border: Border(top: BorderSide(color: Palette.line)),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Centered(
-          maxWidth: 820,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Expanded(
-              child: TextField(
-                controller: _input,
-                focusNode: _focus,
-                minLines: 1,
-                maxLines: 5,
-                maxLength: 1000,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => _send(),
-                decoration: InputDecoration(
-                  hintText: 'Savolingizni yozing…',
-                  counterText: '',
-                  filled: true,
-                  fillColor: Palette.paper,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            controller: _scroll,
+            padding: const EdgeInsets.only(top: 28, bottom: 16),
+            children: [
+              Centered(
+                maxWidth: 820,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PageBanner(
+                      image: 'assets/images/ai.jpg',
+                      alignment: const Alignment(0, -0.1),
+                      icon: LucideIcons.sparkles,
+                      eyebrow: 'AI tahlilchi · Gemini',
+                      title: "Ma'lumotlardan so'rang",
+                      subtitle:
+                          "Savolingizga sun'iy intellekt loyiha natijalari (STI-12, prognozlar, "
+                          "ssenariylar) va jonli ob-havo asosida javob beradi.",
+                      trailing: _messages.isEmpty
+                          ? null
+                          : TextButton.icon(
+                              style: TextButton.styleFrom(foregroundColor: Colors.white),
+                              onPressed: _busy ? null : () => setState(_messages.clear),
+                              icon: const Icon(LucideIcons.refreshCw, size: 18),
+                              label: const Text('Yangi suhbat'),
+                            ),
+                    ),
+                    const SizedBox(height: 18),
+                    if (_messages.isEmpty) _Intro(onPick: _send),
+                    for (final m in _messages) _Bubble(message: m),
+                    if (_busy) const _Typing(),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(width: 10),
-            IconButton.filled(
-              onPressed: _busy ? null : _send,
-              style: IconButton.styleFrom(
-                backgroundColor: Palette.ink,
-                fixedSize: const Size(48, 48),
-              ),
-              icon: const Icon(Icons.arrow_upward_rounded, color: Colors.white),
-              tooltip: 'Yuborish',
-            ),
-          ]),
+            ],
+          ),
         ),
-      ),
-    ]);
+        Container(
+          decoration: const BoxDecoration(
+            color: Palette.surface,
+            border: Border(top: BorderSide(color: Palette.line)),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Centered(
+            maxWidth: 820,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _input,
+                    focusNode: _focus,
+                    minLines: 1,
+                    maxLines: 5,
+                    maxLength: 1000,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => _send(),
+                    decoration: InputDecoration(
+                      hintText: 'Savolingizni yozing…',
+                      counterText: '',
+                      filled: true,
+                      fillColor: Palette.paper,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                IconButton.filled(
+                  onPressed: _busy ? null : _send,
+                  style: IconButton.styleFrom(
+                    backgroundColor: Palette.ink,
+                    fixedSize: const Size(48, 48),
+                  ),
+                  icon: const Icon(LucideIcons.sendHorizontal, color: Colors.white),
+                  tooltip: 'Yuborish',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -153,34 +176,44 @@ class _Intro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Panel(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const LogoMark(size: 36),
-          const SizedBox(width: 14),
-          const Expanded(
-            child: Text(
-              "Men 14 hudud bo'yicha 1981-yildan beri hisoblangan suv tanqisligi indeksi, Random "
-              "Forest prognozlari, iqlim ssenariylari va so'nggi 30 kunlik ob-havo ma'lumotlarini "
-              "bilaman. Raqamlarni faqat shu ma'lumotlardan olaman.",
-              style: TextStyle(height: 1.5),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Panel(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const AppLogo(size: 42),
+              const SizedBox(width: 14),
+              const Expanded(
+                child: Text(
+                  "Men 14 hudud bo'yicha 1981-yildan beri hisoblangan suv tanqisligi indeksi, Random "
+                  "Forest prognozlari, iqlim ssenariylari va so'nggi 30 kunlik ob-havo ma'lumotlarini "
+                  "bilaman. Raqamlarni faqat shu ma'lumotlardan olaman.",
+                  style: TextStyle(height: 1.5),
+                ),
+              ),
+            ],
           ),
-        ]),
-      ),
-      const SizedBox(height: 18),
-      const Eyebrow('Masalan'),
-      const SizedBox(height: 10),
-      Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final s in _AiScreenState._suggestions)
-          ActionChip(
-            label: Text(s),
-            onPressed: () => onPick(s),
-            backgroundColor: Palette.surface,
-            side: const BorderSide(color: Palette.line),
-          ),
-      ]),
-    ]);
+        ),
+        const SizedBox(height: 18),
+        const Eyebrow('Masalan'),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final s in _AiScreenState._suggestions)
+              ActionChip(
+                label: Text(s),
+                onPressed: () => onPick(s),
+                backgroundColor: Palette.surface,
+                side: const BorderSide(color: Palette.line),
+              ),
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -236,9 +269,12 @@ class _RichAnswer extends StatelessWidget {
     final parts = line.split('**');
     for (var i = 0; i < parts.length; i++) {
       if (parts[i].isEmpty) continue;
-      out.add(TextSpan(
+      out.add(
+        TextSpan(
           text: parts[i],
-          style: i.isOdd ? const TextStyle(fontWeight: FontWeight.w700, color: Palette.ink) : null));
+          style: i.isOdd ? const TextStyle(fontWeight: FontWeight.w700, color: Palette.ink) : null,
+        ),
+      );
     }
     return out;
   }
@@ -247,30 +283,41 @@ class _RichAnswer extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TextStyle(color: color, height: 1.5, fontSize: 14.5);
     final lines = text.replaceAll('\r', '').split('\n');
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      for (final raw in lines)
-        if (raw.trim().isEmpty)
-          const SizedBox(height: 6)
-        else if (RegExp(r'^\s*[-*•]\s+').hasMatch(raw))
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 3),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                margin: const EdgeInsets.only(top: 9, right: 9),
-                width: 5,
-                height: 5,
-                decoration: const BoxDecoration(color: Palette.water, shape: BoxShape.circle),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final raw in lines)
+          if (raw.trim().isEmpty)
+            const SizedBox(height: 6)
+          else if (RegExp(r'^\s*[-*•]\s+').hasMatch(raw))
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 3),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    margin: const EdgeInsets.only(top: 9, right: 9),
+                    width: 5,
+                    height: 5,
+                    decoration: const BoxDecoration(color: Palette.water, shape: BoxShape.circle),
+                  ),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        style: style,
+                        children: _spans(raw.replaceFirst(RegExp(r'^\s*[-*•]\s+'), '')),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              Expanded(
-                child: Text.rich(
-                    TextSpan(style: style,
-                        children: _spans(raw.replaceFirst(RegExp(r'^\s*[-*•]\s+'), '')))),
-              ),
-            ]),
-          )
-        else
-          Text.rich(TextSpan(style: style, children: _spans(raw.replaceAll(RegExp(r'^#+\s*'), '')))),
-    ]);
+            )
+          else
+            Text.rich(
+              TextSpan(style: style, children: _spans(raw.replaceAll(RegExp(r'^#+\s*'), ''))),
+            ),
+      ],
+    );
   }
 }
 
@@ -279,12 +326,16 @@ class _Typing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Padding(
-        padding: EdgeInsets.only(top: 14),
-        child: Row(children: [
-          SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-          SizedBox(width: 10),
-          Text("Ma'lumotlar tahlil qilinmoqda…",
-              style: TextStyle(color: Palette.muted, fontFamily: sans)),
-        ]),
-      );
+    padding: EdgeInsets.only(top: 14),
+    child: Row(
+      children: [
+        SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+        SizedBox(width: 10),
+        Text(
+          "Ma'lumotlar tahlil qilinmoqda…",
+          style: TextStyle(color: Palette.muted, fontFamily: sans),
+        ),
+      ],
+    ),
+  );
 }

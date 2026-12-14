@@ -24,10 +24,13 @@ class StripesTimeline extends StatelessWidget {
   final bool onDark;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final w = c.maxWidth;
-        int at(double x) => (x / w * values.length).floor().clamp(0, values.length - 1);
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final w = c.maxWidth;
+      int at(double x) => (x / w * values.length).floor().clamp(0, values.length - 1);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           MouseRegion(
             cursor: SystemMouseCursors.resizeLeftRight,
             child: GestureDetector(
@@ -48,8 +51,10 @@ class StripesTimeline extends StatelessWidget {
               painter: _YearsPainter(timeline, onDark ? Colors.white60 : Palette.muted),
             ),
           ),
-        ]);
-      });
+        ],
+      );
+    },
+  );
 }
 
 class _StripesPainter extends CustomPainter {
@@ -65,23 +70,36 @@ class _StripesPainter extends CustomPainter {
     final dx = s.width / v.length;
     for (var i = 0; i < v.length; i++) {
       final f = t[i].isForecast;
-      final r = Rect.fromLTWH(i * dx, f ? s.height * 0.18 : 0, dx + 0.6,
-          f ? s.height * 0.64 : s.height);
+      final r = Rect.fromLTWH(
+        i * dx,
+        f ? s.height * 0.18 : 0,
+        dx + 0.6,
+        f ? s.height * 0.64 : s.height,
+      );
       canvas.drawRect(r, Paint()..color = stiColor(v[i]).withValues(alpha: f ? 0.75 : 1));
     }
     // prognoz qismi chegarasi
     final firstF = t.indexWhere((p) => p.isForecast);
     if (firstF > 0) {
       final x = firstF * dx;
-      canvas.drawLine(Offset(x, -4), Offset(x, s.height + 4),
-          Paint()
-            ..color = onDark ? Colors.white54 : Palette.muted
-            ..strokeWidth = 1);
+      canvas.drawLine(
+        Offset(x, -4),
+        Offset(x, s.height + 4),
+        Paint()
+          ..color = onDark ? Colors.white54 : Palette.muted
+          ..strokeWidth = 1,
+      );
     }
     // tanlangan oy belgisi
     final x = (index + 0.5) * dx;
     final c = onDark ? Colors.white : Palette.ink;
-    canvas.drawLine(Offset(x, -6), Offset(x, s.height + 6), Paint()..color = c..strokeWidth = 2);
+    canvas.drawLine(
+      Offset(x, -6),
+      Offset(x, s.height + 6),
+      Paint()
+        ..color = c
+        ..strokeWidth = 2,
+    );
     final tri = Path()
       ..moveTo(x - 6, -10)
       ..lineTo(x + 6, -10)
@@ -107,7 +125,10 @@ class _YearsPainter extends CustomPainter {
     for (var i = 0; i < t.length; i++) {
       if (t[i].month != 1 || t[i].year % step != 0) continue;
       final tp = TextPainter(
-        text: TextSpan(text: '${t[i].year}', style: TextStyle(fontSize: 10.5, color: color)),
+        text: TextSpan(
+          text: '${t[i].year}',
+          style: TextStyle(fontSize: 10.5, color: color),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       final x = (i * dx - tp.width / 2).clamp(0.0, s.width - tp.width);
