@@ -449,7 +449,7 @@ class _SkyHero extends StatelessWidget {
 
     final metrics = <(Duo, String, String)>[
       (Ico.humidity, 'Namlik', '${fmt(w.humidity, 0)}%'),
-      (Ico.wind, 'Shamol', '${fmt(w.wind, 0)} km/s, ${windDirText(w.windDir)}'),
+      (Ico.wind, 'Shamol', '${fmt(w.wind, 0)} km/soat, ${windDirText(w.windDir)}'),
       (
         Ico.umbrella,
         "Yog'in ehtimoli",

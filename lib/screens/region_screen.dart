@@ -282,7 +282,7 @@ class _Hero extends StatelessWidget {
                 value: '${fmt(w.temp, 0)}°',
                 note:
                     '${weatherText(w.code)} · namlik ${fmt(w.humidity, 0)}% · '
-                    'shamol ${fmt(w.wind, 0)} km/s',
+                    'shamol ${fmt(w.wind, 0)} km/soat',
                 onDark: true,
                 width: 190,
               ),

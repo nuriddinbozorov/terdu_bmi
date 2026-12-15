@@ -7,6 +7,7 @@ import 'platform/web_splash.dart';
 import 'screens/ai_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/method_screen.dart';
+import 'screens/region_screen.dart';
 import 'screens/regions_screen.dart';
 import 'screens/scenario_screen.dart';
 import 'screens/weather_screen.dart';
@@ -142,6 +143,36 @@ typedef _Tab = (Duo, String, String);
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+
+  /// Havola orqali bo'limni ochish: ?bolim=ob-havo, ?bolim=ai, ?hudud=namangan
+  static const _slugs = [
+    'monitoring',
+    'ob-havo',
+    'hududlar',
+    'ssenariylar',
+    'metodika',
+    'ai',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final q = Uri.base.queryParameters;
+    final i = _slugs.indexOf(q['bolim'] ?? '');
+    if (i >= 0) _index = i;
+    final hudud = q['hudud'];
+    if (hudud != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final st = AppScope.of(context);
+        if (st.data.regions.any((r) => r.id == hudud)) {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => RegionScreen(regionId: hudud)),
+          );
+        }
+      });
+    }
+  }
 
   static const List<_Tab> _tabs = [
     (Ico.monitoring, 'Monitoring', 'Umumiy holat va xarita'),
