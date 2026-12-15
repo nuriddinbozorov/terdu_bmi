@@ -44,7 +44,9 @@ class _UzMapState extends State<UzMap> {
     if (_size == size && _paths.isNotEmpty) return;
     _size = size;
     final g = widget.geo;
-    final focus = widget.focus == null ? null : g.regionBounds(widget.focus!).inflate(0.15);
+    final focus = widget.focus == null
+        ? null
+        : g.regionBounds(widget.focus!).inflate(0.15);
     final (s, off) = g.fit(size, padding: widget.padding, focus: focus);
     _paths = {for (final id in g.rings.keys) id: g.path(id, s, off)};
   }
@@ -52,7 +54,11 @@ class _UzMapState extends State<UzMap> {
   String? _hit(Offset p) {
     // Toshkent shahri Toshkent viloyati ichida — avval kichik hududlar tekshiriladi
     final ids = _paths.keys.toList()
-      ..sort((a, b) => _paths[a]!.getBounds().width.compareTo(_paths[b]!.getBounds().width));
+      ..sort(
+        (a, b) => _paths[a]!.getBounds().width.compareTo(
+          _paths[b]!.getBounds().width,
+        ),
+      );
     for (final id in ids) {
       if (_paths[id]!.contains(p)) return id;
     }
@@ -115,15 +121,24 @@ class _UzMapState extends State<UzMap> {
               child: IgnorePointer(
                 child: Container(
                   constraints: const BoxConstraints(maxWidth: 220),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: Palette.ink,
                     borderRadius: BorderRadius.circular(6),
-                    boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black26, blurRadius: 8),
+                    ],
                   ),
                   child: Text(
                     tip,
-                    style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      height: 1.4,
+                    ),
                   ),
                 ),
               ),
@@ -152,7 +167,10 @@ class _MapPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Toshkent shahri oxirida chiziladi (viloyat ustida ko'rinishi uchun)
     final order = paths.keys.toList()
-      ..sort((a, b) => paths[b]!.getBounds().width.compareTo(paths[a]!.getBounds().width));
+      ..sort(
+        (a, b) =>
+            paths[b]!.getBounds().width.compareTo(paths[a]!.getBounds().width),
+      );
     for (final id in order) {
       canvas.drawPath(paths[id]!, Paint()..color = colorOf(id));
       canvas.drawPath(

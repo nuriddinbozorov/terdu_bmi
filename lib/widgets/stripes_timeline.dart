@@ -27,7 +27,8 @@ class StripesTimeline extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
       final w = c.maxWidth;
-      int at(double x) => (x / w * values.length).floor().clamp(0, values.length - 1);
+      int at(double x) =>
+          (x / w * values.length).floor().clamp(0, values.length - 1);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -48,7 +49,10 @@ class StripesTimeline extends StatelessWidget {
             height: 14,
             child: CustomPaint(
               size: Size(w, 14),
-              painter: _YearsPainter(timeline, onDark ? Colors.white60 : Palette.muted),
+              painter: _YearsPainter(
+                timeline,
+                onDark ? Colors.white60 : Palette.muted,
+              ),
             ),
           ),
         ],
@@ -76,7 +80,10 @@ class _StripesPainter extends CustomPainter {
         dx + 0.6,
         f ? s.height * 0.64 : s.height,
       );
-      canvas.drawRect(r, Paint()..color = stiColor(v[i]).withValues(alpha: f ? 0.75 : 1));
+      canvas.drawRect(
+        r,
+        Paint()..color = stiColor(v[i]).withValues(alpha: f ? 0.75 : 1),
+      );
     }
     // prognoz qismi chegarasi
     final firstF = t.indexWhere((p) => p.isForecast);

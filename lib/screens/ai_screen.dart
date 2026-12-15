@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-
 import '../data/ai_client.dart';
 import '../data/app_state.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../widgets/brand.dart';
 import '../widgets/common.dart';
+import '../widgets/icons.dart';
 
 /// AI tahlilchi: foydalanuvchi savoliga loyiha ma'lumotlari asosida javob (Gemini, Worker orqali).
 class AiScreen extends StatefulWidget {
@@ -24,13 +23,43 @@ class _AiScreenState extends State<AiScreen> {
   final _focus = FocusNode();
   bool _busy = false;
 
-  static const _suggestions = [
-    'Hozir qaysi hududlarda suv tanqisligi eng kuchli?',
-    'Namangan viloyatida keyingi 3 oyda vaziyat qanday bo\'ladi?',
-    'Qaysi viloyatlarda 1990-yillarga nisbatan vaziyat yomonlashgan?',
-    'Harorat 2°C ko\'tarilsa Farg\'ona vodiysida nima o\'zgaradi?',
-    'So\'nggi 30 kunda qaysi hududlarda suv balansi manfiy?',
-    'Model prognozlari qanchalik ishonchli?',
+  static const _suggestions = <(Duo, Color, String, List<String>)>[
+    (
+      Ico.drop,
+      Palette.water,
+      'Suv tanqisligi',
+      [
+        'Hozir qaysi hududlarda suv tanqisligi eng kuchli?',
+        "Qaysi viloyatlarda 1990-yillarga nisbatan vaziyat yomonlashgan?",
+      ],
+    ),
+    (
+      Ico.weather,
+      Palette.amber,
+      'Ob-havo',
+      [
+        "Ertaga Samarqandda yog'in bo'ladimi?",
+        "Keyingi 2 haftada Xorazmda suv balansi qanday bo'ladi?",
+      ],
+    ),
+    (
+      Ico.chart,
+      Palette.forecast,
+      'Prognoz va ssenariy',
+      [
+        "Namangan viloyatida keyingi 3 oyda vaziyat qanday bo'ladi?",
+        "Harorat 2°C ko'tarilsa Farg'ona vodiysida nima o'zgaradi?",
+      ],
+    ),
+    (
+      Ico.method,
+      Palette.sage,
+      'Metodika',
+      [
+        'STI-12 indeksi qanday hisoblanadi?',
+        'Model prognozlari qanchalik ishonchli?',
+      ],
+    ),
   ];
 
   @override
@@ -52,9 +81,16 @@ class _AiScreenState extends State<AiScreen> {
     });
     _toBottom();
     try {
-      final reply = await askAi(_messages, liveSummary(st.data.regions, st.live));
+      final reply = await askAi(
+        _messages,
+        liveSummary(st.data.regions, st.live),
+      );
       if (!mounted) return;
-      setState(() => _messages.add(ChatMessage(false, reply.text, offTopic: reply.offTopic)));
+      setState(
+        () => _messages.add(
+          ChatMessage(false, reply.text, offTopic: reply.offTopic),
+        ),
+      );
     } on AiException catch (e) {
       if (!mounted) return;
       setState(() => _messages.add(ChatMessage(false, e.message, error: true)));
@@ -92,7 +128,7 @@ class _AiScreenState extends State<AiScreen> {
                     PageBanner(
                       image: 'assets/images/ai.jpg',
                       alignment: const Alignment(0, -0.1),
-                      icon: LucideIcons.sparkles,
+                      icon: Ico.ai,
                       eyebrow: 'AI tahlilchi · Gemini',
                       title: "Ma'lumotlardan so'rang",
                       subtitle:
@@ -101,9 +137,13 @@ class _AiScreenState extends State<AiScreen> {
                       trailing: _messages.isEmpty
                           ? null
                           : TextButton.icon(
-                              style: TextButton.styleFrom(foregroundColor: Colors.white),
-                              onPressed: _busy ? null : () => setState(_messages.clear),
-                              icon: const Icon(LucideIcons.refreshCw, size: 18),
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.white,
+                              ),
+                              onPressed: _busy
+                                  ? null
+                                  : () => setState(_messages.clear),
+                              icon: const DuoIcon(Ico.refresh, size: 18),
                               label: const Text('Yangi suhbat'),
                             ),
                     ),
@@ -142,7 +182,10 @@ class _AiScreenState extends State<AiScreen> {
                       counterText: '',
                       filled: true,
                       fillColor: Palette.paper,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide.none,
@@ -157,7 +200,7 @@ class _AiScreenState extends State<AiScreen> {
                     backgroundColor: Palette.ink,
                     fixedSize: const Size(48, 48),
                   ),
-                  icon: const Icon(LucideIcons.sendHorizontal, color: Colors.white),
+                  icon: const DuoIcon(Ico.send, color: Colors.white),
                   tooltip: 'Yuborish',
                 ),
               ],
@@ -188,8 +231,8 @@ class _Intro extends StatelessWidget {
               const Expanded(
                 child: Text(
                   "Men 14 hudud bo'yicha 1981-yildan beri hisoblangan suv tanqisligi indeksi, Random "
-                  "Forest prognozlari, iqlim ssenariylari va so'nggi 30 kunlik ob-havo ma'lumotlarini "
-                  "bilaman. Raqamlarni faqat shu ma'lumotlardan olaman.",
+                  "Forest prognozlari, iqlim ssenariylari hamda har bir hududning jonli ob-havosi va 16 kunlik "
+                  "prognozini bilaman. Raqamlarni faqat shu ma'lumotlardan olaman.",
                   style: TextStyle(height: 1.5),
                 ),
               ),
@@ -199,18 +242,79 @@ class _Intro extends StatelessWidget {
         const SizedBox(height: 18),
         const Eyebrow('Masalan'),
         const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final s in _AiScreenState._suggestions)
-              ActionChip(
-                label: Text(s),
-                onPressed: () => onPick(s),
-                backgroundColor: Palette.surface,
-                side: const BorderSide(color: Palette.line),
-              ),
-          ],
+        LayoutBuilder(
+          builder: (context, c) {
+            final cols = c.maxWidth >= 760 ? 2 : 1;
+            final w = (c.maxWidth - (cols - 1) * 12) / cols;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final g in _AiScreenState._suggestions)
+                  SizedBox(
+                    width: w,
+                    child: Panel(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              IconTile(g.$1, size: 34, color: g.$2, soft: true),
+                              const SizedBox(width: 10),
+                              Text(
+                                g.$3,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          for (final q in g.$4)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Material(
+                                color: Palette.paper,
+                                borderRadius: BorderRadius.circular(12),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: () => onPick(q),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 10,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            q,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        DuoIcon(
+                                          Ico.arrowRight,
+                                          size: 16,
+                                          color: g.$2,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -228,8 +332,12 @@ class _Bubble extends StatelessWidget {
     final user = message.fromUser;
     final bg = user
         ? Palette.ink
-        : (message.error ? Palette.terracotta.withValues(alpha: 0.08) : Palette.surface);
-    final fg = user ? Colors.white : (message.error ? Palette.terracotta : Palette.text);
+        : (message.error
+              ? Palette.terracotta.withValues(alpha: 0.08)
+              : Palette.surface);
+    final fg = user
+        ? Colors.white
+        : (message.error ? Palette.terracotta : Palette.text);
     return Padding(
       padding: const EdgeInsets.only(top: 14),
       child: Align(
@@ -273,7 +381,9 @@ class _RichAnswer extends StatelessWidget {
       out.add(
         TextSpan(
           text: parts[i],
-          style: i.isOdd ? const TextStyle(fontWeight: FontWeight.w700, color: Palette.ink) : null,
+          style: i.isOdd
+              ? const TextStyle(fontWeight: FontWeight.w700, color: Palette.ink)
+              : null,
         ),
       );
     }
@@ -300,13 +410,18 @@ class _RichAnswer extends StatelessWidget {
                     margin: const EdgeInsets.only(top: 9, right: 9),
                     width: 5,
                     height: 5,
-                    decoration: const BoxDecoration(color: Palette.water, shape: BoxShape.circle),
+                    decoration: const BoxDecoration(
+                      color: Palette.water,
+                      shape: BoxShape.circle,
+                    ),
                   ),
                   Expanded(
                     child: Text.rich(
                       TextSpan(
                         style: style,
-                        children: _spans(raw.replaceFirst(RegExp(r'^\s*[-*•]\s+'), '')),
+                        children: _spans(
+                          raw.replaceFirst(RegExp(r'^\s*[-*•]\s+'), ''),
+                        ),
                       ),
                     ),
                   ),
@@ -315,7 +430,10 @@ class _RichAnswer extends StatelessWidget {
             )
           else
             Text.rich(
-              TextSpan(style: style, children: _spans(raw.replaceAll(RegExp(r'^#+\s*'), ''))),
+              TextSpan(
+                style: style,
+                children: _spans(raw.replaceAll(RegExp(r'^#+\s*'), '')),
+              ),
             ),
       ],
     );
@@ -330,7 +448,11 @@ class _Typing extends StatelessWidget {
     padding: EdgeInsets.only(top: 14),
     child: Row(
       children: [
-        SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+        SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
         SizedBox(width: 10),
         Text(
           "Ma'lumotlar tahlil qilinmoqda…",
@@ -349,32 +471,46 @@ class _OffTopicNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 14),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Palette.amber.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Palette.amber.withValues(alpha: 0.45)),
-              ),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(LucideIcons.shieldAlert, size: 20, color: Palette.ochre),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Savol loyiha mavzusidan tashqarida',
-                        style: TextStyle(fontWeight: FontWeight.w800, color: Palette.text)),
+    padding: const EdgeInsets.only(top: 14),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Palette.amber.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Palette.amber.withValues(alpha: 0.45)),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const DuoIcon(Ico.shield, size: 20, color: Palette.ochre),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Savol loyiha mavzusidan tashqarida',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: Palette.text,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text(text, style: const TextStyle(height: 1.5, color: Palette.text)),
-                  ]),
+                    Text(
+                      text,
+                      style: const TextStyle(height: 1.5, color: Palette.text),
+                    ),
+                  ],
                 ),
-              ]),
-            ),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

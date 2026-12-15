@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/palette.dart';
+import 'icons.dart';
 
 /// Logotip: tomchi shakli, ichida pastga tushib borayotgan suv sathi va to'lqin.
 class LogoMark extends StatelessWidget {
@@ -27,11 +28,18 @@ class _DropPainter extends CustomPainter {
     final drop = Path()
       ..moveTo(w / 2, 0)
       ..cubicTo(w * 0.62, h * 0.22, w, h * 0.46, w, h * 0.66)
-      ..arcToPoint(Offset(0, h * 0.66), radius: Radius.circular(w / 2), clockwise: true)
+      ..arcToPoint(
+        Offset(0, h * 0.66),
+        radius: Radius.circular(w / 2),
+        clockwise: true,
+      )
       ..cubicTo(0, h * 0.46, w * 0.38, h * 0.22, w / 2, 0)
       ..close();
     final outline = light ? Colors.white : Palette.ink;
-    canvas.drawPath(drop, Paint()..color = light ? Colors.white12 : Palette.waterLight);
+    canvas.drawPath(
+      drop,
+      Paint()..color = light ? Colors.white12 : Palette.waterLight,
+    );
     canvas.save();
     canvas.clipPath(drop);
     // suv sathi to'lqini (yarmidan pastda — tanqislik ramzi)
@@ -65,7 +73,8 @@ class ContourBackground extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(painter: _ContourPainter(), child: child);
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _ContourPainter(), child: child);
 }
 
 class _ContourPainter extends CustomPainter {
@@ -80,7 +89,10 @@ class _ContourPainter extends CustomPainter {
       final path = Path();
       final base = s.height * (k / 14) - 40;
       for (var x = 0.0; x <= s.width + 10; x += 8) {
-        final y = base + math.sin(x / 210 + k * 0.7) * 22 + math.sin(x / 83 + k * 1.3) * 7;
+        final y =
+            base +
+            math.sin(x / 210 + k * 0.7) * 22 +
+            math.sin(x / 83 + k * 1.3) * 7;
         x == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
       }
       canvas.drawPath(path, p);
@@ -191,7 +203,7 @@ class PageBanner extends StatelessWidget {
 
   final String image, eyebrow, title;
   final String? subtitle;
-  final IconData? icon;
+  final Duo? icon;
   final Alignment alignment;
   final Widget? trailing;
 
@@ -220,16 +232,8 @@ class PageBanner extends StatelessWidget {
                     Row(
                       children: [
                         if (icon != null) ...[
-                          Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: Palette.sky.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                            child: Icon(icon, size: 17, color: Palette.sky),
-                          ),
-                          const SizedBox(width: 10),
+                          IconTile(icon!, size: 34, color: Palette.water),
+                          const SizedBox(width: 12),
                         ],
                         Flexible(
                           child: Text(
@@ -261,7 +265,11 @@ class PageBanner extends StatelessWidget {
                         constraints: const BoxConstraints(maxWidth: 620),
                         child: Text(
                           subtitle!,
-                          style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.5),
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 14,
+                            height: 1.5,
+                          ),
                         ),
                       ),
                     ],

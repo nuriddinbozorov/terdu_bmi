@@ -15,45 +15,68 @@ const stiClip = 3.0;
 
 double clipSti(double v) => v.clamp(-stiClip, stiClip);
 
-const _axis = TextStyle(fontSize: 11, color: Palette.muted, fontFeatures: tabular);
+const _axis = TextStyle(
+  fontSize: 11,
+  color: Palette.muted,
+  fontFeatures: tabular,
+);
 
 ExtraLinesData thresholdLines() => ExtraLinesData(
   horizontalLines: [
-    HorizontalLine(y: 0, color: Palette.muted.withValues(alpha: 0.5), strokeWidth: 1),
-    HorizontalLine(y: -1, color: Palette.ochre, strokeWidth: 1, dashArray: [5, 4]),
-    HorizontalLine(y: -1.5, color: Palette.terracotta, strokeWidth: 1, dashArray: [5, 4]),
+    HorizontalLine(
+      y: 0,
+      color: Palette.muted.withValues(alpha: 0.5),
+      strokeWidth: 1,
+    ),
+    HorizontalLine(
+      y: -1,
+      color: Palette.ochre,
+      strokeWidth: 1,
+      dashArray: [5, 4],
+    ),
+    HorizontalLine(
+      y: -1.5,
+      color: Palette.terracotta,
+      strokeWidth: 1,
+      dashArray: [5, 4],
+    ),
   ],
 );
 
 FlGridData grid({double interval = 1}) => FlGridData(
   drawVerticalLine: false,
   horizontalInterval: interval,
-  getDrawingHorizontalLine: (_) => const FlLine(color: Color(0x14000000), strokeWidth: 1),
+  getDrawingHorizontalLine: (_) =>
+      const FlLine(color: Color(0x14000000), strokeWidth: 1),
 );
 
-AxisTitles leftAxis({double interval = 1, double reserved = 30, String Function(double)? f}) =>
-    AxisTitles(
-      sideTitles: SideTitles(
-        showTitles: true,
-        reservedSize: reserved,
-        interval: interval,
-        getTitlesWidget: (v, meta) => v == meta.max && v % interval != 0
-            ? const SizedBox.shrink()
-            : Text(f?.call(v) ?? fmt(v, 0), style: _axis),
-      ),
-    );
+AxisTitles leftAxis({
+  double interval = 1,
+  double reserved = 30,
+  String Function(double)? f,
+}) => AxisTitles(
+  sideTitles: SideTitles(
+    showTitles: true,
+    reservedSize: reserved,
+    interval: interval,
+    getTitlesWidget: (v, meta) => v == meta.max && v % interval != 0
+        ? const SizedBox.shrink()
+        : Text(f?.call(v) ?? fmt(v, 0), style: _axis),
+  ),
+);
 
 Widget axisLabel(String text) => Padding(
   padding: const EdgeInsets.only(top: 5),
   child: Text(text, style: _axis),
 );
 
-LineTouchTooltipData tooltip(List<LineTooltipItem?> Function(List<LineBarSpot>) items) =>
-    LineTouchTooltipData(
-      getTooltipColor: (_) => Palette.ink,
-      tooltipBorderRadius: BorderRadius.circular(6),
-      getTooltipItems: items,
-    );
+LineTouchTooltipData tooltip(
+  List<LineTooltipItem?> Function(List<LineBarSpot>) items,
+) => LineTouchTooltipData(
+  getTooltipColor: (_) => Palette.ink,
+  tooltipBorderRadius: BorderRadius.circular(6),
+  getTooltipItems: items,
+);
 
 LineChartBarData _band(List<FlSpot> s) => LineChartBarData(
   spots: s,
@@ -89,9 +112,18 @@ class StiChart extends StatelessWidget {
         if (m.x >= fromX) FlSpot(m.x, clipSti(m.sti)),
     ];
     final start = FlSpot(last.x, clipSti(last.sti));
-    final fc = [start, for (final f in region.forecast) FlSpot(f.x, clipSti(f.sti))];
-    final lo = [start, for (final f in region.forecast) FlSpot(f.x, clipSti(f.p10))];
-    final hi = [start, for (final f in region.forecast) FlSpot(f.x, clipSti(f.p90))];
+    final fc = [
+      start,
+      for (final f in region.forecast) FlSpot(f.x, clipSti(f.sti)),
+    ];
+    final lo = [
+      start,
+      for (final f in region.forecast) FlSpot(f.x, clipSti(f.p10)),
+    ];
+    final hi = [
+      start,
+      for (final f in region.forecast) FlSpot(f.x, clipSti(f.p90)),
+    ];
     final (minY, maxY) = _yRange([...hist, ...lo, ...hi].map((s) => s.y));
     final span = fc.last.x - fromX;
     final xInterval = span > 30 ? 5.0 : (span > 12 ? 2.0 : 1.0);
@@ -140,7 +172,11 @@ class StiChart extends StatelessWidget {
                       ? LineTooltipItem(
                           '${_monthOfX(s.x)}\n${s.barIndex == 1 ? 'Prognoz' : 'STI-12'}: '
                           '${fmt(s.y)}',
-                          const TextStyle(color: Colors.white, fontSize: 12, fontFamily: sans),
+                          const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontFamily: sans,
+                          ),
                         )
                       : null,
               ],
@@ -210,23 +246,26 @@ class RetroChart extends StatelessWidget {
     final act = [for (final p in r) sp(p.month, p.actual)];
     final lo = [for (final p in r) sp(p.month, p.p10)];
     final hi = [for (final p in r) sp(p.month, p.p90)];
-    final (minY, maxY) = _yRange([...pred, ...act, ...lo, ...hi].map((s) => s.y));
-
-    LineChartBarData line(List<FlSpot> s, Color c, {bool dashed = false}) => LineChartBarData(
-      spots: s,
-      color: c,
-      barWidth: 2,
-      dashArray: dashed ? [5, 3] : null,
-      dotData: FlDotData(
-        show: true,
-        getDotPainter: (_, _, _, _) => FlDotCirclePainter(
-          radius: 3.2,
-          color: Palette.surface,
-          strokeColor: c,
-          strokeWidth: 1.8,
-        ),
-      ),
+    final (minY, maxY) = _yRange(
+      [...pred, ...act, ...lo, ...hi].map((s) => s.y),
     );
+
+    LineChartBarData line(List<FlSpot> s, Color c, {bool dashed = false}) =>
+        LineChartBarData(
+          spots: s,
+          color: c,
+          barWidth: 2,
+          dashArray: dashed ? [5, 3] : null,
+          dotData: FlDotData(
+            show: true,
+            getDotPainter: (_, _, _, _) => FlDotCirclePainter(
+              radius: 3.2,
+              color: Palette.surface,
+              strokeColor: c,
+              strokeWidth: 1.8,
+            ),
+          ),
+        );
 
     return ChartBox(
       aspectRatio: 2.2,
@@ -338,13 +377,17 @@ class AnnualChart extends StatelessWidget {
                     toY: a[i].precip,
                     color: Palette.precip,
                     width: 6,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(2),
+                    ),
                   ),
                   BarChartRodData(
                     toY: a[i].pet,
                     color: Palette.evap,
                     width: 6,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(2),
+                    ),
                   ),
                 ],
               ),
@@ -356,7 +399,12 @@ class AnnualChart extends StatelessWidget {
 }
 
 /// Bir nechta hududning STI-12 egri chiziqlarini solishtirish.
-const compareColors = [Palette.ink, Palette.terracotta, Palette.water, Palette.ochre];
+const compareColors = [
+  Palette.ink,
+  Palette.terracotta,
+  Palette.water,
+  Palette.ochre,
+];
 
 class CompareChart extends StatelessWidget {
   const CompareChart({super.key, required this.regions, this.years = 10});
@@ -415,7 +463,9 @@ class CompareChart extends StatelessWidget {
                   LineTooltipItem(
                     '${shortName(regions[s.barIndex].name)}: ${fmt(s.y)}',
                     TextStyle(
-                      color: s.barIndex == 0 ? Colors.white : compareColors[s.barIndex],
+                      color: s.barIndex == 0
+                          ? Colors.white
+                          : compareColors[s.barIndex],
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),

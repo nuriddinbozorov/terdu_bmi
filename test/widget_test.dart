@@ -8,15 +8,19 @@ import 'package:http/testing.dart';
 import 'package:water_problem/data/ai_client.dart';
 import 'package:water_problem/data/analytics.dart';
 import 'package:water_problem/data/app_state.dart';
+import 'package:water_problem/data/live_weather.dart';
 import 'package:water_problem/data/geo.dart';
 import 'package:water_problem/data/models.dart';
 import 'package:water_problem/data/repository.dart';
 import 'package:water_problem/main.dart';
 
 AppData _load() => AppData.fromJson(
-    jsonDecode(File('assets/data/app_data.json').readAsStringSync()) as Map<String, dynamic>);
+  jsonDecode(File('assets/data/app_data.json').readAsStringSync())
+      as Map<String, dynamic>,
+);
 
-UzGeo _geo() => UzGeo.parse(File('assets/geo/uz_regions.json').readAsStringSync());
+UzGeo _geo() =>
+    UzGeo.parse(File('assets/geo/uz_regions.json').readAsStringSync());
 
 void main() {
   group('Tanqislik darajasi', () {
@@ -39,9 +43,11 @@ void main() {
         expect(r.forecast, hasLength(6), reason: r.name);
         expect(r.retro, hasLength(6), reason: r.name);
         expect(r.history, isNotEmpty, reason: r.name);
-        expect(r.scenarios,
-            hasLength(data.meta.scenarioDt.length * data.meta.scenarioDp.length),
-            reason: r.name);
+        expect(
+          r.scenarios,
+          hasLength(data.meta.scenarioDt.length * data.meta.scenarioDp.length),
+          reason: r.name,
+        );
       }
     });
 
@@ -57,9 +63,16 @@ void main() {
     test('ssenariy: isish tanqislikni kamaytirmaydi', () {
       for (final r in data.regions) {
         for (final dp in data.meta.scenarioDp) {
-          final shares = [for (final dt in data.meta.scenarioDt) r.scenario(dt, dp).deficitShare];
+          final shares = [
+            for (final dt in data.meta.scenarioDt)
+              r.scenario(dt, dp).deficitShare,
+          ];
           for (var i = 1; i < shares.length; i++) {
-            expect(shares[i], greaterThanOrEqualTo(shares[i - 1]), reason: '${r.name} dp=$dp');
+            expect(
+              shares[i],
+              greaterThanOrEqualTo(shares[i - 1]),
+              reason: '${r.name} dp=$dp',
+            );
           }
         }
       }
@@ -87,25 +100,41 @@ void main() {
   });
 
   group('AI tahlilchi', () {
-    http.Client mock(Map<String, Object> body, {int status = 200}) => MockClient(
-        (_) async => http.Response(jsonEncode(body), status,
-            headers: {'content-type': 'application/json; charset=utf-8'}));
+    http.Client mock(Map<String, Object> body, {int status = 200}) =>
+        MockClient(
+          (_) async => http.Response(
+            jsonEncode(body),
+            status,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          ),
+        );
 
     test("mavzudan tashqari javob belgilanadi, tarixga qo'shilmaydi", () async {
-      final r = await askAi([ChatMessage(true, 'Palov retsepti?')], '',
-          client: mock({'answer': 'Faqat BMI mavzusida...', 'offTopic': true}));
+      final r = await askAi(
+        [ChatMessage(true, 'Palov retsepti?')],
+        '',
+        client: mock({'answer': 'Faqat BMI mavzusida...', 'offTopic': true}),
+      );
       expect(r.offTopic, isTrue);
       final h = [ChatMessage(false, r.text, offTopic: r.offTopic)];
       expect(h.where((m) => !m.offTopic), isEmpty);
     });
 
     test("oddiy javob va server xatosi", () async {
-      final ok = await askAi([ChatMessage(true, 'STI-12 nima?')], '',
-          client: mock({'answer': "STI-12 — ..."}));
+      final ok = await askAi(
+        [ChatMessage(true, 'STI-12 nima?')],
+        '',
+        client: mock({'answer': "STI-12 — ..."}),
+      );
       expect(ok.offTopic, isFalse);
       expect(
-          askAi([ChatMessage(true, 'x')], '', client: mock({'error': 'band'}, status: 502)),
-          throwsA(isA<AiException>()));
+        askAi(
+          [ChatMessage(true, 'x')],
+          '',
+          client: mock({'error': 'band'}, status: 502),
+        ),
+        throwsA(isA<AiException>()),
+      );
     });
   });
 
@@ -119,19 +148,53 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      final state = AppState(LoadedData(_load(), DataSource.bundled), _geo(), fetchLive: false);
+      final state = AppState(
+        LoadedData(_load(), DataSource.bundled),
+        _geo(),
+        fetchLive: false,
+      );
+      state.live = LiveWeather({
+        for (final r in state.data.regions) r.id: parseRegionWeather(_fakeWeather(r.lat)),
+      }, DateTime(2026, 12, 15, 9));
       await tester.pumpWidget(WaterApp(loader: () async => state));
       await tester.pumpAndSettle();
 
-      expect(find.text('VAQT MASHINASI · 1981 → BUGUN → PROGNOZ'), findsOneWidget);
-      if (size.width > 900) expect(find.text('Eng quruq 5 hudud'), findsOneWidget);
+      expect(
+        find.text('VAQT MASHINASI · 1981 → BUGUN → PROGNOZ'),
+        findsOneWidget,
+      );
+      if (size.width > 900)
+        expect(find.text('Eng quruq 5 hudud'), findsOneWidget);
 
       // Monitoring sahifasini oxirigacha aylantirish
       await tester.drag(find.byType(ListView).first, const Offset(0, -4000));
       await tester.pumpAndSettle();
 
+      // Ob-havo
+      await openTab(tester, 'Ob-havo');
+      await tester.pumpAndSettle();
+      expect(find.text('KEYINGI 24 SOAT'), findsOneWidget);
+      final weatherScroll = find.byWidget(
+        tester.widget<Scrollable>(
+          find
+              .ancestor(of: find.text('KEYINGI 24 SOAT'), matching: find.byType(Scrollable))
+              .last,
+        ),
+      );
+      await tester.dragUntilVisible(
+        find.text("O'zbekiston bo'ylab hozir"),
+        weatherScroll,
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("Yog'in 7 kun"));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Namangan').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Namangan viloyati'), findsWidgets);
+
       // Hududlar
-      await tester.tap(find.text('Hududlar').last);
+      await openTab(tester, 'Hududlar');
       await tester.pumpAndSettle();
       expect(find.text('Hududlar kesimida tahlil'), findsOneWidget);
       await tester.tap(find.text('Namangan viloyati'));
@@ -144,27 +207,89 @@ void main() {
       await tester.pumpAndSettle();
 
       // Ssenariylar
-      await tester.tap(find.text('Ssenariylar').last);
+      await openTab(tester, 'Ssenariylar');
       await tester.pumpAndSettle();
-      if (size.width > 900) expect(find.text('Barcha ssenariylar'), findsOneWidget);
+      if (size.width > 900)
+        expect(find.text('Barcha ssenariylar'), findsOneWidget);
       await tester.tap(find.text("Og'ir ssenariy"));
       await tester.pumpAndSettle();
 
       // Metodika
-      await tester.tap(find.text('Metodika').last);
+      await openTab(tester, 'Metodika');
       await tester.pumpAndSettle();
-      final methodScroll = find.byWidget(tester.widget<Scrollable>(find
-          .ancestor(of: find.text("Ma'lumotdan prognozgacha"), matching: find.byType(Scrollable))
-          .first));
-      await tester.dragUntilVisible(find.text('Cheklovlar'), methodScroll, const Offset(0, -400));
+      final methodScroll = find.byWidget(
+        tester.widget<Scrollable>(
+          find
+              .ancestor(
+                of: find.text("Ma'lumotdan prognozgacha"),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        ),
+      );
+      await tester.dragUntilVisible(
+        find.text('Cheklovlar'),
+        methodScroll,
+        const Offset(0, -400),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Cheklovlar'), findsOneWidget);
 
       // AI tahlilchi (internetsiz — faqat ekran va tavsiya savollari)
-      await tester.tap(find.text('AI tahlil').last);
+      await openTab(tester, 'AI tahlil');
       await tester.pumpAndSettle();
       expect(find.text("Ma'lumotlardan so'rang"), findsWidgets);
-      expect(find.byType(ActionChip), findsWidgets);
+      expect(find.text('Model prognozlari qanchalik ishonchli?'), findsOneWidget);
     });
   }
+}
+
+/// Open-Meteo javobiga o'xshash sun'iy ob-havo (30 kun ortga + 16 kun, 48 soat).
+Map<String, dynamic> _fakeWeather(double lat) {
+  final start = DateTime(2026, 11, 15);
+  final days = List.generate(46, (i) => start.add(Duration(days: i)));
+  String d(DateTime t) => t.toIso8601String().substring(0, 10);
+  return {
+    'current': {
+      'temperature_2m': 44 - lat,
+      'apparent_temperature': 40 - lat,
+      'relative_humidity_2m': 60,
+      'wind_speed_10m': 7.5,
+      'wind_direction_10m': 120,
+      'wind_gusts_10m': 15,
+      'weather_code': 2,
+      'is_day': 1,
+      'cloud_cover': 50,
+      'surface_pressure': 970.0,
+    },
+    'daily': {
+      'time': [for (final t in days) d(t)],
+      'weather_code': [for (var i = 0; i < 46; i++) [0, 2, 3, 61, 71][i % 5]],
+      'precipitation_sum': [for (var i = 0; i < 46; i++) i % 4 == 0 ? 2.5 : 0.0],
+      'precipitation_probability_max': [for (var i = 0; i < 46; i++) (i * 7) % 100],
+      'et0_fao_evapotranspiration': [for (var i = 0; i < 46; i++) 1.2],
+      'temperature_2m_max': [for (var i = 0; i < 46; i++) 8.0 + i % 6],
+      'temperature_2m_min': [for (var i = 0; i < 46; i++) -4.0 + i % 5],
+      'wind_speed_10m_max': [for (var i = 0; i < 46; i++) 10.0],
+      'uv_index_max': [for (var i = 0; i < 46; i++) 2.5],
+      'sunrise': [for (final t in days) '${d(t)}T07:50'],
+      'sunset': [for (final t in days) '${d(t)}T17:20'],
+    },
+    'hourly': {
+      'time': [
+        for (var h = 0; h < 48; h++)
+          DateTime(2026, 12, 15, 9 + h).toIso8601String().substring(0, 16),
+      ],
+      'temperature_2m': [for (var h = 0; h < 48; h++) -3.0 + (h % 24) / 3],
+      'precipitation_probability': [for (var h = 0; h < 48; h++) h % 5 * 10],
+      'precipitation': [for (var h = 0; h < 48; h++) 0.0],
+      'soil_moisture_3_to_9cm': [for (var h = 0; h < 48; h++) 0.31],
+    },
+  };
+}
+
+/// Bo'limni ochish: telefonda pastki menyu (yorliq yashirin bo'lishi mumkin), kompyuterda yon panel.
+Future<void> openTab(WidgetTester tester, String name) async {
+  final nav = find.widgetWithText(NavigationDestination, name);
+  await tester.tap(nav.evaluate().isNotEmpty ? nav : find.text(name).last);
 }

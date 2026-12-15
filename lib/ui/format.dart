@@ -36,7 +36,8 @@ String monthYear(int year, int month) => '${monthNames[month - 1]} $year';
 String fmt(double v, [int digits = 2]) =>
     v.toStringAsFixed(digits).replaceAll('.', ',').replaceAll('-', '−');
 
-String fmtSigned(double v, [int digits = 2]) => '${v > 0 ? '+' : ''}${fmt(v, digits)}';
+String fmtSigned(double v, [int digits = 2]) =>
+    '${v > 0 ? '+' : ''}${fmt(v, digits)}';
 
 String levelLabel(DeficitLevel l) => switch (l) {
   DeficitLevel.normal => 'Me\'yorda',
@@ -45,7 +46,8 @@ String levelLabel(DeficitLevel l) => switch (l) {
 };
 
 /// Hudud nomining qisqa shakli ("Andijon viloyati" -> "Andijon").
-String shortName(String name) => name.replaceAll(' viloyati', '').replaceAll(' Respublikasi', '');
+String shortName(String name) =>
+    name.replaceAll(' viloyati', '').replaceAll(' Respublikasi', '');
 
 String dateShort(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';

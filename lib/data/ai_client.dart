@@ -9,7 +9,12 @@ import 'models.dart';
 const aiUrl = 'https://terdu-bmi-ai.nuriddinbozorov.workers.dev';
 
 class ChatMessage {
-  ChatMessage(this.fromUser, this.text, {this.error = false, this.offTopic = false});
+  ChatMessage(
+    this.fromUser,
+    this.text, {
+    this.error = false,
+    this.offTopic = false,
+  });
 
   final bool fromUser;
   final String text;
@@ -18,13 +23,18 @@ class ChatMessage {
   /// Savol BMI mavzusidan tashqari — AI javob bermadi, ogohlantirish ko'rsatiladi.
   final bool offTopic;
 
-  Map<String, String> toJson() => {'role': fromUser ? 'user' : 'model', 'text': text};
+  Map<String, String> toJson() => {
+    'role': fromUser ? 'user' : 'model',
+    'text': text,
+  };
 }
 
 /// Jonli ob-havoni AI uchun qisqa matnga aylantiradi (so'nggi 30 kun va 7 kunlik prognoz).
 String liveSummary(List<Region> regions, LiveWeather? live) {
   if (live == null) return '';
-  final b = StringBuffer('Olingan vaqt: ${live.fetchedAt.toIso8601String().substring(0, 16)}\n');
+  final b = StringBuffer(
+    'Olingan vaqt: ${live.fetchedAt.toIso8601String().substring(0, 16)}\n',
+  );
   for (final r in regions) {
     final w = live.byRegion[r.id];
     if (w == null) continue;
@@ -52,7 +62,11 @@ class AiReply {
   final bool offTopic;
 }
 
-Future<AiReply> askAi(List<ChatMessage> history, String live, {http.Client? client}) async {
+Future<AiReply> askAi(
+  List<ChatMessage> history,
+  String live, {
+  http.Client? client,
+}) async {
   final c = client ?? http.Client();
   try {
     final res = await c
@@ -61,7 +75,8 @@ Future<AiReply> askAi(List<ChatMessage> history, String live, {http.Client? clie
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode({
             'messages': [
-              for (final m in history.where((m) => !m.error && !m.offTopic)) m.toJson(),
+              for (final m in history.where((m) => !m.error && !m.offTopic))
+                m.toJson(),
             ],
             'live': live,
           }),
@@ -69,13 +84,20 @@ Future<AiReply> askAi(List<ChatMessage> history, String live, {http.Client? clie
         .timeout(const Duration(seconds: 60));
     final body = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
     if (res.statusCode != 200) {
-      throw AiException(body['error'] as String? ?? 'Xatolik (${res.statusCode})');
+      throw AiException(
+        body['error'] as String? ?? 'Xatolik (${res.statusCode})',
+      );
     }
-    return AiReply(body['answer'] as String, offTopic: body['offTopic'] == true);
+    return AiReply(
+      body['answer'] as String,
+      offTopic: body['offTopic'] == true,
+    );
   } on AiException {
     rethrow;
   } catch (_) {
-    throw AiException("AI xizmatiga ulanib bo'lmadi. Internet aloqasini tekshiring.");
+    throw AiException(
+      "AI xizmatiga ulanib bo'lmadi. Internet aloqasini tekshiring.",
+    );
   } finally {
     if (client == null) c.close();
   }

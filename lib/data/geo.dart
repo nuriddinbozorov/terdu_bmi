@@ -40,11 +40,19 @@ class UzGeo {
         }
       }
     });
-    return UzGeo(rings, Rect.fromLTRB(minX, minY, maxX, maxY), j['source'] as String);
+    return UzGeo(
+      rings,
+      Rect.fromLTRB(minX, minY, maxX, maxY),
+      j['source'] as String,
+    );
   }
 
   /// Berilgan o'lchamga sig'diruvchi o'zgartirish (masshtab va siljish).
-  (double scale, Offset offset) fit(Size size, {double padding = 8, Rect? focus}) {
+  (double scale, Offset offset) fit(
+    Size size, {
+    double padding = 8,
+    Rect? focus,
+  }) {
     final b = focus ?? bounds;
     final s = math.min(
       (size.width - 2 * padding) / b.width,

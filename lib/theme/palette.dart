@@ -5,7 +5,9 @@ import '../data/models.dart';
 /// "Orol" palitrasi: chuqur dengiz ko'ki, toza suvning firuza rangi, quyosh botishidagi
 /// qahrabo va qurg'oqchilikni bildiruvchi olovrang. Fon — sovuq, toza kulrang-ko'k.
 abstract final class Palette {
-  static const ink = Color(0xFF071E2E); // eng to'q dengiz ko'ki (yon panel, sarlavhalar)
+  static const ink = Color(
+    0xFF071E2E,
+  ); // eng to'q dengiz ko'ki (yon panel, sarlavhalar)
   static const inkSoft = Color(0xFF0F3048);
   static const water = Color(0xFF0B7FA8); // asosiy rang
   static const waterLight = Color(0xFFE1F2F8);
@@ -30,8 +32,16 @@ abstract final class Palette {
 
   /// Kartalar soyasi
   static List<BoxShadow> get shadow => [
-    BoxShadow(color: ink.withValues(alpha: 0.05), blurRadius: 24, offset: const Offset(0, 8)),
-    BoxShadow(color: ink.withValues(alpha: 0.04), blurRadius: 3, offset: const Offset(0, 1)),
+    BoxShadow(
+      color: ink.withValues(alpha: 0.05),
+      blurRadius: 24,
+      offset: const Offset(0, 8),
+    ),
+    BoxShadow(
+      color: ink.withValues(alpha: 0.04),
+      blurRadius: 3,
+      offset: const Offset(0, 1),
+    ),
   ];
 }
 
@@ -64,7 +74,11 @@ Color shareColor(double pct) {
   final t = (pct / 100).clamp(0.0, 1.0);
   return t < 0.5
       ? Color.lerp(const Color(0xFFF1E8D2), const Color(0xFFDB9A4A), t * 2)!
-      : Color.lerp(const Color(0xFFDB9A4A), const Color(0xFF8E2F1F), (t - 0.5) * 2)!;
+      : Color.lerp(
+          const Color(0xFFDB9A4A),
+          const Color(0xFF8E2F1F),
+          (t - 0.5) * 2,
+        )!;
 }
 
 Color levelColor(DeficitLevel l) => switch (l) {
@@ -74,4 +88,5 @@ Color levelColor(DeficitLevel l) => switch (l) {
 };
 
 /// Fon rangiga qarab o'qiladigan matn rangi.
-Color onColor(Color bg) => bg.computeLuminance() > 0.45 ? Palette.text : Colors.white;
+Color onColor(Color bg) =>
+    bg.computeLuminance() > 0.45 ? Palette.text : Colors.white;

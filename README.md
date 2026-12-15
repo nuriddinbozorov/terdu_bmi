@@ -10,6 +10,10 @@ indeksini (STI-12) ko'rsatadi va Random Forest modeli bilan 6 oy oldinga prognoz
 
 - **Monitoring** — xarita, 1981-yildan bugungacha "vaqt mashinasi", jonli ob-havo
   (so'nggi 30 kunlik yog'in va bug'lanish), eng quruq hududlar, o'n yillik o'zgarish.
+- **Ob-havo** — har bir hudud uchun jonli holat, 24 soatlik va 16 kunlik prognoz (Open-Meteo),
+  yog'in − bug'lanish balansi (30 kun ortga + 16 kun oldinga), tuproq namligi, hududlar xaritasi.
+- **AI tahlil** — loyiha ma'lumotlari va jonli ob-havo asosida savollarga javob (Gemini, bepul tarif);
+  foydalanuvchilar uchun savollar qo'llanmasi: `docs/AI_savollar.md`.
 - **Hududlar** — 14 hudud kartasi, 4 tagacha hududni solishtirish, har bir hudud sahifasi:
   tarix va prognoz grafigi, qurg'oqchilik kalendari, suv balansi, 2026-yil retro-tekshiruvi.
 - **Ssenariylar** — harorat (+0…3 °C) va yog'in (−30…+20 %) o'zgarishining ta'siri xaritada.

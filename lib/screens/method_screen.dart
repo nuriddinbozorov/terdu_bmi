@@ -1,8 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-
 import '../widgets/brand.dart';
 import '../data/app_state.dart';
 import '../data/models.dart';
@@ -11,6 +9,7 @@ import '../theme/palette.dart';
 import '../ui/format.dart';
 import '../widgets/common.dart';
 import '../widgets/sti_chart.dart';
+import '../widgets/icons.dart';
 
 const _models = {
   'rf': ('Random Forest', Palette.terracotta),
@@ -51,7 +50,7 @@ class MethodScreen extends StatelessWidget {
           child: PageBanner(
             image: 'assets/images/fields.jpg',
             alignment: Alignment(0.6, 0),
-            icon: LucideIcons.flaskConical,
+            icon: Ico.method,
             eyebrow: 'Metodika',
             title: "Ma'lumotdan prognozgacha",
             subtitle:
@@ -70,15 +69,21 @@ class MethodScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SectionTitle(
-                    icon: LucideIcons.database,
+                    icon: Ico.database,
                     eyebrow: "Ma'lumotlar",
                     title: 'Manbalar va davr',
                   ),
                   _kv('Iqlim', 'NASA POWER (MERRA-2 reanalizi), oylik'),
                   _kv('Davr', '${m.dataFrom} — ${m.dataTo}'),
-                  _kv('Hududlar', "14: 12 viloyat, Qoraqalpog'iston, Toshkent sh."),
+                  _kv(
+                    'Hududlar',
+                    "14: 12 viloyat, Qoraqalpog'iston, Toshkent sh.",
+                  ),
                   _kv("Me'yor davri", '${m.basePeriod} (WMO tavsiyasi)'),
-                  _kv("Jonli ma'lumot", 'Open-Meteo: kunlik yog\'in, ET0 (FAO-56)'),
+                  _kv(
+                    "Jonli ma'lumot",
+                    'Open-Meteo: kunlik yog\'in, ET0 (FAO-56)',
+                  ),
                   _kv('Xarita', 'geoBoundaries, © OpenStreetMap (ODbL)'),
                   _kv('Yangilanish', 'Har oy avtomatik (GitHub Actions)'),
                 ],
@@ -93,7 +98,7 @@ class MethodScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SectionTitle(
-                  icon: LucideIcons.chartSpline,
+                  icon: Ico.chart,
                   eyebrow: 'Modellarni baholash · test davri ${m.testPeriod}',
                   title: 'Prognoz aniqligi muddatga qarab',
                   subtitle:
@@ -132,7 +137,7 @@ class MethodScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SectionTitle(
-                    icon: LucideIcons.circleCheck,
+                    icon: Ico.check,
                     eyebrow: 'Real tekshiruv',
                     title: "2026-yil: model ko'rmagan ma'lumotlar",
                     subtitle:
@@ -179,7 +184,7 @@ class MethodScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SectionTitle(
-                    icon: LucideIcons.brain,
+                    icon: Ico.model,
                     eyebrow: 'Model talqini',
                     title: 'Qaysi omillar muhim?',
                     subtitle:
@@ -199,7 +204,7 @@ class MethodScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SectionTitle(
-                  icon: LucideIcons.info,
+                  icon: Ico.info,
                   eyebrow: 'Halollik',
                   title: 'Cheklovlar',
                 ),
@@ -233,7 +238,11 @@ class MethodScreen extends StatelessWidget {
             "Bitiruv malakaviy ishi: «O'zbekistonda suv tanqisligi muammosini mashinali o'qitish "
             "orqali tahlil qilish va prognozlash»",
             textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: serif, fontSize: 15, color: Palette.muted),
+            style: TextStyle(
+              fontFamily: serif,
+              fontSize: 15,
+              color: Palette.muted,
+            ),
           ),
         ),
       ],
@@ -250,10 +259,16 @@ class MethodScreen extends StatelessWidget {
       children: [
         SizedBox(
           width: 120,
-          child: Text(k, style: const TextStyle(fontSize: 13, color: Palette.muted)),
+          child: Text(
+            k,
+            style: const TextStyle(fontSize: 13, color: Palette.muted),
+          ),
         ),
         Expanded(
-          child: Text(v, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          child: Text(
+            v,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
         ),
       ],
     ),
@@ -290,7 +305,11 @@ class _Pipeline extends StatelessWidget {
       "Har bir muddat (1–6 oy) uchun alohida model; STI-12 o'zgarishi "
           "prognoz qilinadi",
     ),
-    ('05', 'Tekshiruv', "2016–2025 test davri, 2026 retro-tekshiruv va prognoz oralig'i"),
+    (
+      '05',
+      'Tekshiruv',
+      "2016–2025 test davri, 2026 retro-tekshiruv va prognoz oralig'i",
+    ),
   ];
 
   @override
@@ -315,9 +334,19 @@ class _Pipeline extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(s.$2, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+          Text(
+            s.$2,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+          ),
           const SizedBox(height: 4),
-          Text(s.$3, style: const TextStyle(fontSize: 12, color: Palette.muted, height: 1.45)),
+          Text(
+            s.$3,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Palette.muted,
+              height: 1.45,
+            ),
+          ),
         ],
       ),
     );
@@ -339,7 +368,11 @@ class _Pipeline extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4),
                 child: Center(
-                  child: Icon(LucideIcons.arrowRight, size: 16, color: Palette.muted),
+                  child: DuoIcon(
+                    Ico.arrowRight,
+                    size: 16,
+                    color: Palette.muted,
+                  ),
                 ),
               ),
           ],
@@ -362,12 +395,18 @@ class _Formulas extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+          Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          ),
           const SizedBox(height: 6),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(color: Palette.paper, borderRadius: BorderRadius.circular(6)),
+            decoration: BoxDecoration(
+              color: Palette.paper,
+              borderRadius: BorderRadius.circular(6),
+            ),
             child: Text(
               formula,
               style: const TextStyle(
@@ -379,7 +418,10 @@ class _Formulas extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(note, style: const TextStyle(fontSize: 12, color: Palette.muted)),
+          Text(
+            note,
+            style: const TextStyle(fontSize: 12, color: Palette.muted),
+          ),
         ],
       ),
     );
@@ -388,7 +430,7 @@ class _Formulas extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionTitle(
-            icon: LucideIcons.sigma,
+            icon: Ico.formula,
             eyebrow: 'Formulalar',
             title: 'Hisoblash asoslari',
           ),
@@ -454,13 +496,21 @@ class _R2Chart extends StatelessWidget {
           gridData: grid(interval: 0.2),
           extraLinesData: ExtraLinesData(
             horizontalLines: [
-              HorizontalLine(y: 0, color: Palette.muted.withValues(alpha: 0.5), strokeWidth: 1),
+              HorizontalLine(
+                y: 0,
+                color: Palette.muted.withValues(alpha: 0.5),
+                strokeWidth: 1,
+              ),
             ],
           ),
           titlesData: FlTitlesData(
             topTitles: const AxisTitles(),
             rightTitles: const AxisTitles(),
-            leftTitles: leftAxis(interval: 0.2, reserved: 34, f: (v) => fmt(v, 1)),
+            leftTitles: leftAxis(
+              interval: 0.2,
+              reserved: 34,
+              f: (v) => fmt(v, 1),
+            ),
             bottomTitles: AxisTitles(
               axisNameWidget: const Text(
                 'Prognoz muddati, oy',
@@ -500,7 +550,11 @@ class _MetricTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const hs = [1, 2, 3, 6];
-    const head = TextStyle(fontSize: 11, color: Palette.muted, fontWeight: FontWeight.w700);
+    const head = TextStyle(
+      fontSize: 11,
+      color: Palette.muted,
+      fontWeight: FontWeight.w700,
+    );
     Metric? get(String model, int h) =>
         metrics.where((m) => m.model == model && m.h == h).firstOrNull;
     return SingleChildScrollView(
@@ -519,7 +573,11 @@ class _MetricTable extends StatelessWidget {
                 for (final h in hs)
                   Padding(
                     padding: const EdgeInsets.all(6),
-                    child: Text('$h OY: R² / MAE', style: head, textAlign: TextAlign.right),
+                    child: Text(
+                      '$h OY: R² / MAE',
+                      style: head,
+                      textAlign: TextAlign.right,
+                    ),
                   ),
               ],
             ),
@@ -533,7 +591,10 @@ class _MetricTable extends StatelessWidget {
                     padding: const EdgeInsets.all(6),
                     child: Text(
                       e.value.$1,
-                      style: TextStyle(fontWeight: FontWeight.w700, color: e.value.$2),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: e.value.$2,
+                      ),
                     ),
                   ),
                   for (final h in hs)
@@ -545,7 +606,9 @@ class _MetricTable extends StatelessWidget {
                         style: TextStyle(
                           fontFeatures: tabular,
                           fontSize: 13,
-                          fontWeight: e.key == 'rf' ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: e.key == 'rf'
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                         ),
                       ),
                     ),
@@ -628,7 +691,10 @@ class _Bullet extends StatelessWidget {
           margin: const EdgeInsets.only(top: 8, right: 10),
           width: 5,
           height: 5,
-          decoration: const BoxDecoration(color: Palette.ochre, shape: BoxShape.circle),
+          decoration: const BoxDecoration(
+            color: Palette.ochre,
+            shape: BoxShape.circle,
+          ),
         ),
         Expanded(child: Text(text)),
       ],

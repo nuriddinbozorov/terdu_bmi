@@ -40,7 +40,9 @@ class CalendarHeatmap extends StatelessWidget {
                         height: cell,
                         margin: const EdgeInsets.all(gap / 2),
                         decoration: BoxDecoration(
-                          color: v == null ? Palette.line.withValues(alpha: 0.4) : stiColor(v),
+                          color: v == null
+                              ? Palette.line.withValues(alpha: 0.4)
+                              : stiColor(v),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       );
@@ -67,7 +69,10 @@ class CalendarHeatmap extends StatelessWidget {
                           '$y',
                           softWrap: false,
                           overflow: TextOverflow.visible,
-                          style: const TextStyle(fontSize: 10, color: Palette.muted),
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: Palette.muted,
+                          ),
                         )
                       : null,
                 ),

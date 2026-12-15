@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'data/app_state.dart';
 import 'data/geo.dart';
@@ -9,10 +8,12 @@ import 'screens/dashboard_screen.dart';
 import 'screens/method_screen.dart';
 import 'screens/regions_screen.dart';
 import 'screens/scenario_screen.dart';
+import 'screens/weather_screen.dart';
 import 'theme/app_theme.dart';
 import 'theme/palette.dart';
 import 'widgets/brand.dart';
 import 'widgets/common.dart';
+import 'widgets/icons.dart';
 
 void main() => runApp(const WaterApp());
 
@@ -32,7 +33,11 @@ class _WaterAppState extends State<WaterApp> {
 
   Future<AppState> _load() async {
     final results = await Future.wait([loadAppData(), UzGeo.load()]);
-    return AppState(results[0] as LoadedData, results[1] as UzGeo, fetchLive: widget.fetchLive);
+    return AppState(
+      results[0] as LoadedData,
+      results[1] as UzGeo,
+      fetchLive: widget.fetchLive,
+    );
   }
 
   @override
@@ -45,7 +50,11 @@ class _WaterAppState extends State<WaterApp> {
       future: _state,
       builder: (context, snap) {
         if (snap.hasError) {
-          return Scaffold(body: Center(child: Text("Ma'lumotlarni yuklashda xato: ${snap.error}")));
+          return Scaffold(
+            body: Center(
+              child: Text("Ma'lumotlarni yuklashda xato: ${snap.error}"),
+            ),
+          );
         }
         if (!snap.hasData) return const _Splash();
         return AppScope(state: snap.data!, child: child!);
@@ -88,37 +97,18 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-typedef _Tab = (IconData, IconData, String, String);
+typedef _Tab = (Duo, String, String);
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
   static const List<_Tab> _tabs = [
-    (
-      LucideIcons.earth,
-      LucideIcons.earth,
-      'Monitoring',
-      'Umumiy holat va xarita',
-    ),
-    (
-      LucideIcons.layoutGrid,
-      LucideIcons.layoutGrid,
-      'Hududlar',
-      '14 hudud, solishtirish',
-    ),
-    (
-      LucideIcons.thermometerSun,
-      LucideIcons.thermometerSun,
-      'Ssenariylar',
-      "Iqlim o'zgarishi ta'siri",
-    ),
-    (LucideIcons.flaskConical, LucideIcons.flaskConical, 'Metodika', 'Model va aniqlik'),
-    (
-      LucideIcons.sparkles,
-      LucideIcons.sparkles,
-      'AI tahlil',
-      "Ma'lumotlardan so'rang",
-    ),
+    (Ico.monitoring, 'Monitoring', 'Umumiy holat va xarita'),
+    (Ico.weather, 'Ob-havo', 'Jonli holat va prognoz'),
+    (Ico.regions, 'Hududlar', '14 hudud, solishtirish'),
+    (Ico.scenarios, 'Ssenariylar', "Iqlim o'zgarishi ta'siri"),
+    (Ico.method, 'Metodika', 'Model va aniqlik'),
+    (Ico.ai, 'AI tahlil', "Ma'lumotlardan so'rang"),
   ];
 
   void _select(int i) => setState(() => _index = i);
@@ -130,6 +120,7 @@ class _HomeShellState extends State<HomeShell> {
       index: _index,
       children: [
         DashboardScreen(onOpenTab: _select),
+        WeatherScreen(onOpenTab: _select),
         const RegionsScreen(),
         const ScenarioScreen(),
         const MethodScreen(),
@@ -160,13 +151,21 @@ class _HomeShellState extends State<HomeShell> {
         indicatorColor: Palette.waterLight,
         selectedIndex: _index,
         onDestinationSelected: _select,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelBehavior: MediaQuery.sizeOf(context).width < 480
+            ? NavigationDestinationLabelBehavior.onlyShowSelected
+            : NavigationDestinationLabelBehavior.alwaysShow,
         destinations: [
           for (final t in _tabs)
             NavigationDestination(
-              icon: Icon(t.$1, color: Palette.muted),
-              selectedIcon: Icon(t.$2, color: Palette.water),
-              label: t.$3,
+              icon: DuoIcon(t.$1, color: Palette.muted, size: 22),
+              selectedIcon: DuoIcon(
+                t.$1,
+                color: Palette.water,
+                size: 22,
+                tone: 0.45,
+              ),
+              label: t.$2,
+              tooltip: t.$3,
             ),
         ],
       ),
@@ -176,7 +175,11 @@ class _HomeShellState extends State<HomeShell> {
 
 /// Kompyuter/veb: chap yon panel.
 class _Sidebar extends StatelessWidget {
-  const _Sidebar({required this.tabs, required this.index, required this.onSelect});
+  const _Sidebar({
+    required this.tabs,
+    required this.index,
+    required this.onSelect,
+  });
 
   final List<_Tab> tabs;
   final int index;
@@ -219,7 +222,10 @@ class _Sidebar extends StatelessWidget {
                         ),
                         Text(
                           'monitoring tizimi',
-                          style: TextStyle(color: Colors.white54, fontSize: 12.5),
+                          style: TextStyle(
+                            color: Colors.white54,
+                            fontSize: 12.5,
+                          ),
                         ),
                       ],
                     ),
@@ -240,7 +246,11 @@ class _Sidebar extends StatelessWidget {
               ),
             ),
             for (var i = 0; i < tabs.length; i++)
-              _SideItem(tab: tabs[i], active: i == index, onTap: () => onSelect(i)),
+              _SideItem(
+                tab: tabs[i],
+                active: i == index,
+                onTap: () => onSelect(i),
+              ),
             const Spacer(),
             const Padding(padding: EdgeInsets.all(16), child: _StatusCard()),
           ],
@@ -251,7 +261,11 @@ class _Sidebar extends StatelessWidget {
 }
 
 class _SideItem extends StatelessWidget {
-  const _SideItem({required this.tab, required this.active, required this.onTap});
+  const _SideItem({
+    required this.tab,
+    required this.active,
+    required this.onTap,
+  });
 
   final _Tab tab;
   final bool active;
@@ -271,37 +285,46 @@ class _SideItem extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: active ? Palette.sky : Colors.white.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(10),
+              if (active)
+                IconTile(tab.$1, size: 36, color: Palette.water)
+              else
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(11.5),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.06),
+                    ),
+                  ),
+                  child: Center(
+                    child: DuoIcon(tab.$1, size: 19, color: Colors.white70),
+                  ),
                 ),
-                child: Icon(
-                  active ? tab.$2 : tab.$1,
-                  size: 19,
-                  color: active ? Palette.ink : Colors.white70,
-                ),
-              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      tab.$3,
+                      tab.$2,
                       style: TextStyle(
-                        color: active ? Colors.white : Colors.white.withValues(alpha: 0.85),
+                        color: active
+                            ? Colors.white
+                            : Colors.white.withValues(alpha: 0.85),
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
                       ),
                     ),
                     Text(
-                      tab.$4,
+                      tab.$3,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white38, fontSize: 11.5),
+                      style: const TextStyle(
+                        color: Colors.white38,
+                        fontSize: 11.5,
+                      ),
                     ),
                   ],
                 ),
@@ -349,7 +372,11 @@ class _StatusCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'Oxirgi oy: ${st.data.meta.dataTo}\nHar oy avtomatik yangilanadi',
-            style: const TextStyle(color: Colors.white54, fontSize: 11.5, height: 1.45),
+            style: const TextStyle(
+              color: Colors.white54,
+              fontSize: 11.5,
+              height: 1.45,
+            ),
           ),
         ],
       ),
@@ -371,7 +398,9 @@ class _Dot extends StatelessWidget {
       color: online ? const Color(0xFF4ADE80) : Palette.amber,
       boxShadow: [
         BoxShadow(
-          color: (online ? const Color(0xFF4ADE80) : Palette.amber).withValues(alpha: 0.5),
+          color: (online ? const Color(0xFF4ADE80) : Palette.amber).withValues(
+            alpha: 0.5,
+          ),
           blurRadius: 6,
         ),
       ],

@@ -6,6 +6,7 @@ import '../data/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../ui/format.dart';
+import 'icons.dart';
 
 /// Asosiy karta: oq fon, katta radius, yumshoq soya.
 class Panel extends StatelessWidget {
@@ -57,13 +58,17 @@ class SectionTitle extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.icon,
+    this.iconColor = Palette.water,
   });
 
   final String? eyebrow;
   final String title;
   final String? subtitle;
   final Widget? trailing;
-  final IconData? icon;
+  final Duo? icon;
+
+  /// Ikonka plitkasi rangi.
+  final Color iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -74,15 +79,9 @@ class SectionTitle extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (icon != null) ...[
-            Container(
-              width: 42,
-              height: 42,
-              margin: const EdgeInsets.only(bottom: 2),
-              decoration: BoxDecoration(
-                color: Palette.waterLight,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: Palette.water, size: 22),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: IconTile(icon!, size: 44, color: iconColor),
             ),
             const SizedBox(width: 14),
           ],
@@ -90,7 +89,10 @@ class SectionTitle extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (eyebrow != null) ...[Eyebrow(eyebrow!), const SizedBox(height: 4)],
+                if (eyebrow != null) ...[
+                  Eyebrow(eyebrow!),
+                  const SizedBox(height: 4),
+                ],
                 Text(title, style: t.headlineSmall),
                 if (subtitle != null) ...[
                   const SizedBox(height: 4),
@@ -127,7 +129,10 @@ class LevelBadge extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(color: onDark ? Colors.white : c, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: onDark ? Colors.white : c,
+              shape: BoxShape.circle,
+            ),
           ),
           const SizedBox(width: 6),
           Flexible(
@@ -204,14 +209,21 @@ class StatBlock extends StatelessWidget {
                 if (unit != null)
                   TextSpan(
                     text: ' $unit',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sub),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: sub,
+                    ),
                   ),
               ],
             ),
           ),
           if (note != null) ...[
             const SizedBox(height: 6),
-            Text(note!, style: TextStyle(fontSize: 12, color: sub, height: 1.35)),
+            Text(
+              note!,
+              style: TextStyle(fontSize: 12, color: sub, height: 1.35),
+            ),
           ],
         ],
       ),
@@ -230,7 +242,10 @@ class Sparkline extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     height: height,
-    child: CustomPaint(painter: _SparkPainter(values, color ?? Palette.ink), size: Size.infinite),
+    child: CustomPaint(
+      painter: _SparkPainter(values, color ?? Palette.ink),
+      size: Size.infinite,
+    ),
   );
 }
 
@@ -243,7 +258,8 @@ class _SparkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (v.length < 2) return;
-    final lo = math.min(-1.6, v.reduce(math.min)), hi = math.max(1.0, v.reduce(math.max));
+    final lo = math.min(-1.6, v.reduce(math.min)),
+        hi = math.max(1.0, v.reduce(math.max));
     double y(double x) => size.height - (x - lo) / (hi - lo) * size.height;
     final dx = size.width / (v.length - 1);
     // tanqislik zonasi (STI ≤ −1)
@@ -270,7 +286,11 @@ class _SparkPainter extends CustomPainter {
         ..strokeWidth = 1.6
         ..strokeJoin = StrokeJoin.round,
     );
-    canvas.drawCircle(Offset(size.width, y(v.last)), 3, Paint()..color = stiColor(v.last));
+    canvas.drawCircle(
+      Offset(size.width, y(v.last)),
+      3,
+      Paint()..color = stiColor(v.last),
+    );
     canvas.drawCircle(
       Offset(size.width, y(v.last)),
       3,
@@ -306,7 +326,9 @@ class StiLegend extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(2),
               gradient: LinearGradient(
-                colors: [for (var i = 0; i <= 20; i++) stiColor(-2.5 + i * 0.25)],
+                colors: [
+                  for (var i = 0; i <= 20; i++) stiColor(-2.5 + i * 0.25),
+                ],
               ),
             ),
           ),
@@ -316,7 +338,12 @@ class StiLegend extends StatelessWidget {
               Expanded(child: Text('−2,5 quruq', style: style, maxLines: 1)),
               Text("0 me'yor", style: style, maxLines: 1),
               Expanded(
-                child: Text('nam +2,5', style: style, maxLines: 1, textAlign: TextAlign.right),
+                child: Text(
+                  'nam +2,5',
+                  style: style,
+                  maxLines: 1,
+                  textAlign: TextAlign.right,
+                ),
               ),
             ],
           ),
@@ -327,7 +354,12 @@ class StiLegend extends StatelessWidget {
 }
 
 class LegendItem extends StatelessWidget {
-  const LegendItem({super.key, required this.color, required this.label, this.line = false});
+  const LegendItem({
+    super.key,
+    required this.color,
+    required this.label,
+    this.line = false,
+  });
 
   final Color color;
   final String label;
@@ -340,11 +372,17 @@ class LegendItem extends StatelessWidget {
       Container(
         width: line ? 18 : 10,
         height: line ? 2.5 : 10,
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(line ? 0 : 2)),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(line ? 0 : 2),
+        ),
       ),
       const SizedBox(width: 6),
       Flexible(
-        child: Text(label, style: const TextStyle(fontSize: 12, color: Palette.muted)),
+        child: Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: Palette.muted),
+        ),
       ),
     ],
   );
@@ -352,15 +390,22 @@ class LegendItem extends StatelessWidget {
 
 /// Grafik konteyneri: kenglikka mos balandlik, keng ekranda [maxHeight] dan oshmaydi.
 class ChartBox extends StatelessWidget {
-  const ChartBox({super.key, required this.aspectRatio, required this.child, this.maxHeight = 320});
+  const ChartBox({
+    super.key,
+    required this.aspectRatio,
+    required this.child,
+    this.maxHeight = 320,
+  });
 
   final double aspectRatio, maxHeight;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, c) =>
-        SizedBox(height: math.min(maxHeight, c.maxWidth / aspectRatio), child: child),
+    builder: (context, c) => SizedBox(
+      height: math.min(maxHeight, c.maxWidth / aspectRatio),
+      child: child,
+    ),
   );
 }
 
@@ -397,6 +442,9 @@ class SourceNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 10),
-    child: Text(text, style: const TextStyle(fontSize: 11, color: Palette.muted)),
+    child: Text(
+      text,
+      style: const TextStyle(fontSize: 11, color: Palette.muted),
+    ),
   );
 }

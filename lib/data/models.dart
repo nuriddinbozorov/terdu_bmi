@@ -66,13 +66,25 @@ class Meta {
     scenarioDp: [for (final v in j['scenario_dp']) (v as num).toInt()],
   );
 
-  final String generated, source, dataFrom, dataTo, basePeriod, testPeriod, scenarioPeriod;
+  final String generated,
+      source,
+      dataFrom,
+      dataTo,
+      basePeriod,
+      testPeriod,
+      scenarioPeriod;
   final List<double> scenarioDt;
   final List<int> scenarioDp;
 }
 
 class Metric {
-  Metric({required this.h, required this.model, this.r2, this.mae, this.levelAcc});
+  Metric({
+    required this.h,
+    required this.model,
+    this.r2,
+    this.mae,
+    this.levelAcc,
+  });
 
   factory Metric.fromJson(Map<String, dynamic> j) => Metric(
     h: j['h'],
@@ -88,7 +100,11 @@ class Metric {
 }
 
 class RetroSummary {
-  RetroSummary({required this.maeRf, required this.maePersistence, required this.coverage});
+  RetroSummary({
+    required this.maeRf,
+    required this.maePersistence,
+    required this.coverage,
+  });
 
   factory RetroSummary.fromJson(Map<String, dynamic> j) => RetroSummary(
     maeRf: _d(j['mae_rf'])!,
@@ -102,8 +118,11 @@ class RetroSummary {
 class Importance {
   Importance({required this.feature, required this.name, required this.value});
 
-  factory Importance.fromJson(Map<String, dynamic> j) =>
-      Importance(feature: j['feature'], name: j['name'], value: _d(j['value'])!);
+  factory Importance.fromJson(Map<String, dynamic> j) => Importance(
+    feature: j['feature'],
+    name: j['name'],
+    value: _d(j['value'])!,
+  );
 
   final String feature, name;
   final double value;
@@ -165,7 +184,8 @@ class Region {
 
   DeficitLevel get level => levelFromSti(current.sti);
 
-  Scenario scenario(double dt, int dp) => scenarios.firstWhere((s) => s.dt == dt && s.dp == dp);
+  Scenario scenario(double dt, int dp) =>
+      scenarios.firstWhere((s) => s.dt == dt && s.dp == dp);
 }
 
 class MonthValue {
@@ -179,10 +199,19 @@ class MonthValue {
 }
 
 class AnnualValue {
-  AnnualValue({required this.year, required this.precip, required this.pet, required this.t});
+  AnnualValue({
+    required this.year,
+    required this.precip,
+    required this.pet,
+    required this.t,
+  });
 
-  factory AnnualValue.fromJson(Map<String, dynamic> j) =>
-      AnnualValue(year: j['year'], precip: _d(j['precip'])!, pet: _d(j['pet'])!, t: _d(j['t'])!);
+  factory AnnualValue.fromJson(Map<String, dynamic> j) => AnnualValue(
+    year: j['year'],
+    precip: _d(j['precip'])!,
+    pet: _d(j['pet'])!,
+    t: _d(j['t'])!,
+  );
 
   final int year;
   final double precip, pet, t;

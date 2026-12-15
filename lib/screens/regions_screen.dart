@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-
 import '../widgets/brand.dart';
 import '../data/analytics.dart';
 import '../data/app_state.dart';
@@ -13,6 +11,7 @@ import '../widgets/common.dart';
 import '../widgets/sti_chart.dart';
 import '../widgets/uz_map.dart';
 import 'region_screen.dart';
+import '../widgets/icons.dart';
 
 enum _Sort { dry, name, change }
 
@@ -36,7 +35,9 @@ class _RegionsScreenState extends State<RegionsScreen> {
       _selected.add(id);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bir vaqtda 4 tagacha hududni solishtirish mumkin')),
+        const SnackBar(
+          content: Text('Bir vaqtda 4 tagacha hududni solishtirish mumkin'),
+        ),
       );
     }
   });
@@ -51,7 +52,8 @@ class _RegionsScreenState extends State<RegionsScreen> {
       case _Sort.name:
         regions.sort((a, b) => a.name.compareTo(b.name));
       case _Sort.change:
-        double ch(Region r) => r.deficitShare(2016, 2025) - r.deficitShare(1991, 2000);
+        double ch(Region r) =>
+            r.deficitShare(2016, 2025) - r.deficitShare(1991, 2000);
         regions.sort((a, b) => ch(b).compareTo(ch(a)));
     }
     final chosen = [for (final id in _selected) st.data.region(id)];
@@ -62,7 +64,7 @@ class _RegionsScreenState extends State<RegionsScreen> {
         Centered(
           child: const PageBanner(
             image: 'assets/images/fields.jpg',
-            icon: LucideIcons.layoutGrid,
+            icon: Ico.regions,
             eyebrow: '14 hudud',
             title: 'Hududlar kesimida tahlil',
             subtitle:
@@ -76,9 +78,12 @@ class _RegionsScreenState extends State<RegionsScreen> {
             padding: const EdgeInsets.only(bottom: 16),
             child: Row(
               children: [
-                const Icon(LucideIcons.arrowDownWideNarrow, size: 18, color: Palette.muted),
+                const DuoIcon(Ico.sort, size: 18, color: Palette.muted),
                 const SizedBox(width: 8),
-                const Text('Saralash:', style: TextStyle(color: Palette.muted, fontSize: 13)),
+                const Text(
+                  'Saralash:',
+                  style: TextStyle(color: Palette.muted, fontSize: 13),
+                ),
                 const SizedBox(width: 10),
                 Flexible(child: _sortButtons()),
               ],
@@ -113,8 +118,11 @@ class _RegionsScreenState extends State<RegionsScreen> {
                         region: r,
                         selectedIndex: _selected.indexOf(r.id),
                         onToggle: () => _toggle(r.id),
-                        onOpen: () => Navigator.of(context)
-                            .push(MaterialPageRoute(builder: (_) => RegionScreen(regionId: r.id))),
+                        onOpen: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => RegionScreen(regionId: r.id),
+                          ),
+                        ),
                       ),
                     ),
                 ],
@@ -184,7 +192,8 @@ class _RegionCard extends StatelessWidget {
                       geo: st.geo,
                       focus: r.id,
                       padding: 2,
-                      colorOf: (id) => id == r.id ? stiColor(r.current.sti) : Palette.paper,
+                      colorOf: (id) =>
+                          id == r.id ? stiColor(r.current.sti) : Palette.paper,
                       borderColor: Palette.line,
                     ),
                   ),
@@ -197,7 +206,10 @@ class _RegionCard extends StatelessWidget {
                           r.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
                         ),
                         const SizedBox(height: 5),
                         LevelBadge(r.level),
@@ -210,7 +222,9 @@ class _RegionCard extends StatelessWidget {
                       fontFamily: serif,
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
-                      color: r.level == DeficitLevel.normal ? Palette.ink : levelColor(r.level),
+                      color: r.level == DeficitLevel.normal
+                          ? Palette.ink
+                          : levelColor(r.level),
                     ),
                   ),
                 ],
@@ -223,26 +237,39 @@ class _RegionCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       "Tanqislik oylari: ${fmt(a, 0)}% → ${fmt(b, 0)}%",
-                      style: const TextStyle(fontSize: 12, color: Palette.muted),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Palette.muted,
+                      ),
                     ),
                   ),
                   Tooltip(
-                    message: sel ? 'Solishtirishdan olib tashlash' : "Solishtirishga qo'shish",
+                    message: sel
+                        ? 'Solishtirishdan olib tashlash'
+                        : "Solishtirishga qo'shish",
                     child: InkWell(
                       onTap: onToggle,
                       borderRadius: BorderRadius.circular(6),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              sel ? LucideIcons.squareCheck : LucideIcons.square,
+                            DuoIcon(
+                              sel ? Ico.checked : Ico.unchecked,
                               size: 18,
-                              color: sel ? compareColors[selectedIndex] : Palette.muted,
+                              color: sel
+                                  ? compareColors[selectedIndex]
+                                  : Palette.muted,
                             ),
                             const SizedBox(width: 4),
-                            const Text('Solishtirish', style: TextStyle(fontSize: 12)),
+                            const Text(
+                              'Solishtirish',
+                              style: TextStyle(fontSize: 12),
+                            ),
                           ],
                         ),
                       ),
@@ -273,7 +300,11 @@ class _ComparePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const head = TextStyle(fontSize: 11, color: Palette.muted, fontWeight: FontWeight.w700);
+    const head = TextStyle(
+      fontSize: 11,
+      color: Palette.muted,
+      fontWeight: FontWeight.w700,
+    );
     TableRow row(List<String> cells, {bool header = false}) => TableRow(
       decoration: header
           ? null
@@ -294,7 +325,9 @@ class _ComparePanel extends StatelessWidget {
                       fontFeatures: tabular,
                       fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
                       color: i == 0
-                          ? compareColors[regions.indexWhere((r) => shortName(r.name) == cells[0])]
+                          ? compareColors[regions.indexWhere(
+                              (r) => shortName(r.name) == cells[0],
+                            )]
                           : Palette.text,
                     ),
             ),
@@ -307,10 +340,13 @@ class _ComparePanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionTitle(
-            icon: LucideIcons.chartSpline,
+            icon: Ico.chart,
             eyebrow: 'Solishtirish',
             title: regions.map((r) => shortName(r.name)).join(' · '),
-            trailing: TextButton(onPressed: onClear, child: const Text('Tozalash')),
+            trailing: TextButton(
+              onPressed: onClear,
+              child: const Text('Tozalash'),
+            ),
           ),
           Align(
             alignment: Alignment.centerLeft,

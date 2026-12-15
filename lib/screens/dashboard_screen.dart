@@ -3,8 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-
 import '../data/analytics.dart';
 import '../data/app_state.dart';
 import '../data/live_weather.dart';
@@ -17,6 +15,7 @@ import '../widgets/common.dart';
 import '../widgets/stripes_timeline.dart';
 import '../widgets/uz_map.dart';
 import 'region_screen.dart';
+import '../widgets/icons.dart';
 
 /// Bosh sahifa: xarita, vaqt mashinasi, jonli kuzatuv va uzoq muddatli o'zgarishlar.
 class DashboardScreen extends StatefulWidget {
@@ -60,8 +59,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() {});
   }
 
-  void _openRegion(Region r) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => RegionScreen(regionId: r.id)));
+  void _openRegion(Region r) => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => RegionScreen(regionId: r.id)));
 
   @override
   Widget build(BuildContext context) {
@@ -160,20 +159,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
               runSpacing: 12,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                const Text("Batafsil tahlil:", style: TextStyle(fontWeight: FontWeight.w700)),
+                const Text(
+                  "Batafsil tahlil:",
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
                 TextButton.icon(
                   onPressed: () => widget.onOpenTab(1),
-                  icon: const Icon(LucideIcons.layoutGrid, size: 18),
-                  label: const Text('Hududlarni solishtirish'),
+                  icon: const DuoIcon(Ico.weather, size: 18),
+                  label: const Text("Ob-havo va prognoz"),
                 ),
                 TextButton.icon(
                   onPressed: () => widget.onOpenTab(2),
-                  icon: const Icon(LucideIcons.thermometerSun, size: 18),
-                  label: const Text("Iqlim ssenariylari"),
+                  icon: const DuoIcon(Ico.regions, size: 18),
+                  label: const Text('Hududlarni solishtirish'),
                 ),
                 TextButton.icon(
                   onPressed: () => widget.onOpenTab(3),
-                  icon: const Icon(LucideIcons.flaskConical, size: 18),
+                  icon: const DuoIcon(Ico.scenarios, size: 18),
+                  label: const Text("Iqlim ssenariylari"),
+                ),
+                TextButton.icon(
+                  onPressed: () => widget.onOpenTab(4),
+                  icon: const DuoIcon(Ico.method, size: 18),
                   label: const Text('Model va metodika'),
                 ),
               ],
@@ -237,10 +244,14 @@ class _HeroText extends StatelessWidget {
   Widget build(BuildContext context) {
     final cur = data.regions.first.current;
     final national = data.nationalAt(data.historyLength - 1);
-    final deficit = data.regions.where((r) => r.level != DeficitLevel.normal).toList();
+    final deficit = data.regions
+        .where((r) => r.level != DeficitLevel.normal)
+        .toList();
     final risk = data.regions
         .where(
-          (r) => r.forecast.where((f) => f.reliable).any((f) => f.level != DeficitLevel.normal),
+          (r) => r.forecast
+              .where((f) => f.reliable)
+              .any((f) => f.level != DeficitLevel.normal),
         )
         .toList();
     final headline = national <= -1
@@ -250,13 +261,18 @@ class _HeroText extends StatelessWidget {
         : national > 0.3
         ? "Suv balansi me'yordan yuqori"
         : "Suv balansi me'yor atrofida";
-    final worst = data.regions.reduce((a, b) => a.current.sti <= b.current.sti ? a : b);
+    final worst = data.regions.reduce(
+      (a, b) => a.current.sti <= b.current.sti ? a : b,
+    );
     final wide = isWide(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Eyebrow('Holat · ${monthYear(cur.year, cur.month)}', color: Palette.sky),
+        Eyebrow(
+          'Holat · ${monthYear(cur.year, cur.month)}',
+          color: Palette.sky,
+        ),
         const SizedBox(height: 10),
         Text(
           headline,
@@ -274,7 +290,11 @@ class _HeroText extends StatelessWidget {
           "12 oylik suv tanqisligi indeksi (STI-12) yog'in va bug'lanish farqini 1981–2010 "
           "yillar me'yori bilan solishtiradi. Eng og'ir holat — ${worst.name} "
           "(${fmt(worst.current.sti)}).",
-          style: const TextStyle(color: Colors.white70, fontSize: 14.5, height: 1.55),
+          style: const TextStyle(
+            color: Colors.white70,
+            fontSize: 14.5,
+            height: 1.55,
+          ),
         ),
         const SizedBox(height: 24),
         Wrap(
@@ -337,8 +357,11 @@ class _TimeControls extends StatelessWidget {
       IconButton.filled(
         onPressed: onPlay,
         tooltip: playing ? "To'xtatish" : "1981 yildan boshlab ko'rsatish",
-        style: IconButton.styleFrom(backgroundColor: Palette.sky, foregroundColor: Palette.ink),
-        icon: Icon(playing ? LucideIcons.pause : LucideIcons.play),
+        style: IconButton.styleFrom(
+          backgroundColor: Palette.sky,
+          foregroundColor: Palette.ink,
+        ),
+        icon: DuoIcon(playing ? Ico.pause : Ico.play),
       ),
       const SizedBox(width: 12),
       Expanded(
@@ -397,12 +420,17 @@ class _LivePanel extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Row(
           children: [
-            const Icon(LucideIcons.cloudOff, color: Palette.muted),
+            const DuoIcon(Ico.offline, color: Palette.muted),
             const SizedBox(width: 12),
             const Expanded(
-              child: Text("Jonli ma'lumotlarni olib bo'lmadi. Internet ulanishini tekshiring."),
+              child: Text(
+                "Jonli ma'lumotlarni olib bo'lmadi. Internet ulanishini tekshiring.",
+              ),
             ),
-            OutlinedButton(onPressed: st.refreshLive, child: const Text('Qayta urinish')),
+            OutlinedButton(
+              onPressed: st.refreshLive,
+              child: const Text('Qayta urinish'),
+            ),
           ],
         ),
       );
@@ -411,11 +439,14 @@ class _LivePanel extends StatelessWidget {
         for (final r in st.data.regions)
           if (live.byRegion[r.id] != null) (r, live.byRegion[r.id]!),
       ]..sort((a, b) => a.$2.balance30.compareTo(b.$2.balance30));
-      final maxV = rows.map((e) => math.max(e.$2.precip30, e.$2.et030)).fold<double>(1, math.max);
+      final maxV = rows
+          .map((e) => math.max(e.$2.precip30, e.$2.et030))
+          .fold<double>(1, math.max);
       body = Column(
         children: [
           const _LiveHeader(),
-          for (final (r, w) in rows) _LiveRow(region: r, w: w, maxV: maxV, onTap: () => onOpen(r)),
+          for (final (r, w) in rows)
+            _LiveRow(region: r, w: w, maxV: maxV, onTap: () => onOpen(r)),
         ],
       );
     }
@@ -424,7 +455,7 @@ class _LivePanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionTitle(
-            icon: LucideIcons.cloudRain,
+            icon: Ico.rain,
             eyebrow: 'Jonli kuzatuv · Open-Meteo',
             title: "So'nggi 30 kun: yog'in va bug'lanish",
             subtitle: live == null
@@ -437,7 +468,7 @@ class _LivePanel extends StatelessWidget {
             trailing: IconButton(
               tooltip: 'Yangilash',
               onPressed: st.liveLoading ? null : st.refreshLive,
-              icon: const Icon(LucideIcons.refreshCw),
+              icon: const DuoIcon(Ico.refresh),
             ),
           ),
           body,
@@ -452,7 +483,11 @@ class _LiveHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const s = TextStyle(fontSize: 11, color: Palette.muted, fontWeight: FontWeight.w700);
+    const s = TextStyle(
+      fontSize: 11,
+      color: Palette.muted,
+      fontWeight: FontWeight.w700,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
@@ -478,7 +513,12 @@ class _LiveHeader extends StatelessWidget {
 }
 
 class _LiveRow extends StatelessWidget {
-  const _LiveRow({required this.region, required this.w, required this.maxV, required this.onTap});
+  const _LiveRow({
+    required this.region,
+    required this.w,
+    required this.maxV,
+    required this.onTap,
+  });
 
   final Region region;
   final RegionWeather w;
@@ -491,7 +531,10 @@ class _LiveRow extends StatelessWidget {
       builder: (context, cons) => Container(
         height: 7,
         width: math.max(2, cons.maxWidth * v / maxV),
-        decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(2)),
+        decoration: BoxDecoration(
+          color: c,
+          borderRadius: BorderRadius.circular(2),
+        ),
       ),
     );
     final bal = w.balance30;
@@ -510,7 +553,10 @@ class _LiveRow extends StatelessWidget {
                 shortName(region.name),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
             ),
             Expanded(
@@ -530,7 +576,10 @@ class _LiveRow extends StatelessWidget {
                         child: Text(
                           fmt(w.precip30, 0),
                           textAlign: TextAlign.right,
-                          style: const TextStyle(fontSize: 11.5, fontFeatures: tabular),
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontFeatures: tabular,
+                          ),
                         ),
                       ),
                     ],
@@ -549,7 +598,10 @@ class _LiveRow extends StatelessWidget {
                         child: Text(
                           fmt(w.et030, 0),
                           textAlign: TextAlign.right,
-                          style: const TextStyle(fontSize: 11.5, fontFeatures: tabular),
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontFeatures: tabular,
+                          ),
                         ),
                       ),
                     ],
@@ -591,7 +643,7 @@ class _WatchList extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionTitle(
-            icon: LucideIcons.triangleAlert,
+            icon: Ico.warning,
             eyebrow: 'Diqqat markazida',
             title: "Eng quruq 5 hudud",
             subtitle: "Joriy STI-12, so'nggi 24 oy va 3 oydan keyingi prognoz",
@@ -606,7 +658,11 @@ class _WatchList extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Container(width: 4, height: 38, color: stiColor(r.current.sti)),
+                    Container(
+                      width: 4,
+                      height: 38,
+                      color: stiColor(r.current.sti),
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       flex: 3,
@@ -638,7 +694,10 @@ class _WatchList extends StatelessWidget {
                           ),
                           Text(
                             '→ ${fmt(r.forecast[2].sti)}',
-                            style: const TextStyle(fontSize: 11.5, color: Palette.muted),
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: Palette.muted,
+                            ),
                           ),
                         ],
                       ),
@@ -665,13 +724,15 @@ class _DecadeChange extends StatelessWidget {
       for (final r in AppScope.of(context).data.regions)
         (r, r.deficitShare(1991, 2000), r.deficitShare(2016, 2025)),
     ]..sort((a, b) => (b.$3 - b.$2).compareTo(a.$3 - a.$2));
-    final maxV = rows.map((e) => math.max(e.$2, e.$3)).fold<double>(10, math.max);
+    final maxV = rows
+        .map((e) => math.max(e.$2, e.$3))
+        .fold<double>(10, math.max);
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionTitle(
-            icon: LucideIcons.trendingUp,
+            icon: Ico.trendUp,
             eyebrow: "Uzoq muddatli o'zgarish",
             title: "Tanqislik oylari: 1990-yillar va bugun",
             subtitle: "Oylarning necha foizida STI-12 ≤ −1 bo'lgan",
@@ -703,7 +764,9 @@ class _DecadeChange extends StatelessWidget {
                     Expanded(
                       child: SizedBox(
                         height: 14,
-                        child: CustomPaint(painter: _DumbbellPainter(a / maxV, b / maxV)),
+                        child: CustomPaint(
+                          painter: _DumbbellPainter(a / maxV, b / maxV),
+                        ),
                       ),
                     ),
                     SizedBox(

@@ -3,8 +3,6 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-
 import '../data/analytics.dart';
 import '../data/app_state.dart';
 import '../data/live_weather.dart';
@@ -17,6 +15,7 @@ import '../widgets/calendar_heatmap.dart';
 import '../widgets/common.dart';
 import '../widgets/sti_chart.dart';
 import '../widgets/uz_map.dart';
+import '../widgets/icons.dart';
 
 class RegionScreen extends StatefulWidget {
   const RegionScreen({super.key, required this.regionId});
@@ -66,7 +65,7 @@ class _RegionScreenState extends State<RegionScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SectionTitle(
-                        icon: LucideIcons.chartSpline,
+                        icon: Ico.chart,
                         eyebrow: 'Tarix va prognoz',
                         title: 'STI-12 dinamikasi',
                         subtitle:
@@ -74,15 +73,26 @@ class _RegionScreenState extends State<RegionScreen> {
                             "oralig'i. Ko'k maydon — me'yordan nam, qizg'ish — quruq davrlar.",
                         trailing: wide ? _rangeButtons() : null,
                       ),
-                      if (!wide) ...[_rangeButtons(), const SizedBox(height: 12)],
+                      if (!wide) ...[
+                        _rangeButtons(),
+                        const SizedBox(height: 12),
+                      ],
                       StiChart(region: r, years: _years),
                       const SizedBox(height: 10),
                       const Wrap(
                         spacing: 16,
                         runSpacing: 4,
                         children: [
-                          LegendItem(color: Palette.ink, label: 'Kuzatuv', line: true),
-                          LegendItem(color: Palette.forecast, label: 'Prognoz', line: true),
+                          LegendItem(
+                            color: Palette.ink,
+                            label: 'Kuzatuv',
+                            line: true,
+                          ),
+                          LegendItem(
+                            color: Palette.forecast,
+                            label: 'Prognoz',
+                            line: true,
+                          ),
                           LegendItem(
                             color: Palette.ochre,
                             label: "O'rtacha tanqislik (−1)",
@@ -111,7 +121,7 @@ class _RegionScreenState extends State<RegionScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SectionTitle(
-                        icon: LucideIcons.calendarDays,
+                        icon: Ico.calendar,
                         eyebrow: "Qurg'oqchilik kalendari",
                         title: '45 yil — bir qarashda',
                         subtitle:
@@ -131,7 +141,7 @@ class _RegionScreenState extends State<RegionScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const SectionTitle(
-                          icon: LucideIcons.droplet,
+                          icon: Ico.drop,
                           eyebrow: 'Suv balansi tarkibi',
                           title: "Yog'in va bug'lanish",
                           subtitle: "Oxirgi 20 yil, mm/yil. Bug'lanish — Tornthveyt usulida.",
@@ -142,7 +152,10 @@ class _RegionScreenState extends State<RegionScreen> {
                           spacing: 16,
                           children: [
                             LegendItem(color: Palette.precip, label: "Yog'in"),
-                            LegendItem(color: Palette.evap, label: "Potensial bug'lanish"),
+                            LegendItem(
+                              color: Palette.evap,
+                              label: "Potensial bug'lanish",
+                            ),
                           ],
                         ),
                       ],
@@ -158,7 +171,7 @@ class _RegionScreenState extends State<RegionScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SectionTitle(
-                        icon: LucideIcons.circleCheck,
+                        icon: Ico.check,
                         eyebrow: 'Model tekshiruvi',
                         title: "2026-yil: prognoz va haqiqat",
                         subtitle:
@@ -171,8 +184,16 @@ class _RegionScreenState extends State<RegionScreen> {
                       const Wrap(
                         spacing: 16,
                         children: [
-                          LegendItem(color: Palette.forecast, label: 'Prognoz', line: true),
-                          LegendItem(color: Palette.ink, label: 'Haqiqiy 2026', line: true),
+                          LegendItem(
+                            color: Palette.forecast,
+                            label: 'Prognoz',
+                            line: true,
+                          ),
+                          LegendItem(
+                            color: Palette.ink,
+                            label: 'Haqiqiy 2026',
+                            line: true,
+                          ),
                         ],
                       ),
                     ],
@@ -219,7 +240,10 @@ class _Hero extends StatelessWidget {
     final info = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Eyebrow('Hudud · ${monthYear(r.current.year, r.current.month)} holati', color: Palette.sky),
+        Eyebrow(
+          'Hudud · ${monthYear(r.current.year, r.current.month)} holati',
+          color: Palette.sky,
+        ),
         const SizedBox(height: 8),
         Text(
           r.name,
@@ -247,7 +271,8 @@ class _Hero extends StatelessWidget {
             StatBlock(
               label: '3 oydan keyin',
               value: fmt(r.forecast[2].sti),
-              note: '${monthYear(r.forecast[2].year, r.forecast[2].month)} prognozi',
+              note:
+                  '${monthYear(r.forecast[2].year, r.forecast[2].month)} prognozi',
               onDark: true,
               width: 150,
             ),
@@ -272,8 +297,9 @@ class _Hero extends StatelessWidget {
         geo: st.geo,
         focus: r.id,
         borderColor: Palette.ink,
-        colorOf: (id) =>
-            id == r.id ? stiColor(r.current.sti) : Colors.white.withValues(alpha: 0.08),
+        colorOf: (id) => id == r.id
+            ? stiColor(r.current.sti)
+            : Colors.white.withValues(alpha: 0.08),
         selected: r.id,
       ),
     );
@@ -293,8 +319,10 @@ class _Hero extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    style: TextButton.styleFrom(foregroundColor: Colors.white70),
-                    icon: const Icon(LucideIcons.arrowLeft, size: 18),
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white70,
+                    ),
+                    icon: const DuoIcon(Ico.arrowLeft, size: 18),
                     label: const Text('Orqaga'),
                   ),
                 ),
@@ -327,13 +355,17 @@ class _ForecastPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const head = TextStyle(fontSize: 11, color: Palette.muted, fontWeight: FontWeight.w700);
+    const head = TextStyle(
+      fontSize: 11,
+      color: Palette.muted,
+      fontWeight: FontWeight.w700,
+    );
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionTitle(
-            icon: LucideIcons.trendingDown,
+            icon: Ico.trendDown,
             eyebrow: 'Prognoz',
             title: 'Keyingi 6 oy',
             subtitle: "1–3 oy — ishonchli, 4–6 oy — taxminiy prognoz",
@@ -368,7 +400,10 @@ class _ForecastPanel extends StatelessWidget {
                       flex: 4,
                       child: Text(
                         monthYear(f.year, f.month),
-                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                     Expanded(
@@ -398,7 +433,10 @@ class _ForecastPanel extends StatelessWidget {
                     const SizedBox(width: 14),
                     Expanded(
                       flex: 5,
-                      child: Align(alignment: Alignment.centerLeft, child: LevelBadge(f.level)),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: LevelBadge(f.level),
+                      ),
                     ),
                   ],
                 ),
@@ -425,7 +463,7 @@ class _LiveDaily extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionTitle(
-            icon: LucideIcons.cloudRain,
+            icon: Ico.rain,
             eyebrow: 'Jonli · Open-Meteo',
             title: "Kunlik yog'in va bug'lanish",
             subtitle: "So'nggi 30 kun va 7 kunlik ob-havo prognozi, mm/kun",
@@ -447,18 +485,30 @@ class _LiveDaily extends StatelessWidget {
               spacing: 24,
               runSpacing: 12,
               children: [
-                _mini("Yog'in (30 kun)", '${fmt(w.precip30, 0)} mm', Palette.precip),
-                _mini("Bug'lanish (30 kun)", '${fmt(w.et030, 0)} mm', Palette.evap),
+                _mini(
+                  "Yog'in (30 kun)",
+                  '${fmt(w.precip30, 0)} mm',
+                  Palette.precip,
+                ),
+                _mini(
+                  "Bug'lanish (30 kun)",
+                  '${fmt(w.et030, 0)} mm',
+                  Palette.evap,
+                ),
                 _mini(
                   'Balans',
                   '${w.balance30 > 0 ? '+' : ''}${fmt(w.balance30, 0)} mm',
                   w.balance30 < 0 ? Palette.terracotta : Palette.water,
                 ),
-                _mini("Yog'in (keyingi 7 kun)", '${fmt(w.precipNext, 0)} mm', Palette.ink),
+                _mini(
+                  "Yog'in (keyingi 7 kun)",
+                  '${fmt(w.precipNext, 0)} mm',
+                  Palette.ink,
+                ),
               ],
             ),
             const SizedBox(height: 16),
-            _DailyChart(days: [...w.past, ...w.next], split: w.past.length),
+            _DailyChart(days: [...w.past, ...w.week], split: w.past.length),
             const SizedBox(height: 8),
             const Wrap(
               spacing: 16,
@@ -480,7 +530,12 @@ class _LiveDaily extends StatelessWidget {
       const SizedBox(height: 2),
       Text(
         value,
-        style: TextStyle(fontFamily: serif, fontSize: 22, fontWeight: FontWeight.w800, color: c),
+        style: TextStyle(
+          fontFamily: serif,
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+          color: c,
+        ),
       ),
     ],
   );
@@ -494,7 +549,9 @@ class _DailyChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final maxY = days.map((d) => math.max(d.precip, d.et0)).fold<double>(2, math.max);
+    final maxY = days
+        .map((d) => math.max(d.precip, d.et0))
+        .fold<double>(2, math.max);
     final step = math.max(1, (maxY / 4).ceil()).toDouble();
     return ChartBox(
       aspectRatio: 2.6,
@@ -515,7 +572,8 @@ class _DailyChart extends StatelessWidget {
                 getTitlesWidget: (v, _) {
                   final i = v.toInt();
                   if (i == split) return axisLabel('Bugun');
-                  if (i % 7 != 0 || (i - split).abs() < 4) return const SizedBox.shrink();
+                  if (i % 7 != 0 || (i - split).abs() < 4)
+                    return const SizedBox.shrink();
                   final d = days[i].date;
                   return axisLabel('${d.day} ${monthShort[d.month - 1]}');
                 },
@@ -537,7 +595,12 @@ class _DailyChart extends StatelessWidget {
           ),
           extraLinesData: ExtraLinesData(
             verticalLines: [
-              VerticalLine(x: split - 0.5, color: Palette.muted, strokeWidth: 1, dashArray: [3, 3]),
+              VerticalLine(
+                x: split - 0.5,
+                color: Palette.muted,
+                strokeWidth: 1,
+                dashArray: [3, 3],
+              ),
             ],
           ),
           barGroups: [
@@ -549,12 +612,16 @@ class _DailyChart extends StatelessWidget {
                   BarChartRodData(
                     toY: days[i].precip,
                     width: 3,
-                    color: Palette.precip.withValues(alpha: i >= split ? 0.45 : 1),
+                    color: Palette.precip.withValues(
+                      alpha: i >= split ? 0.45 : 1,
+                    ),
                   ),
                   BarChartRodData(
                     toY: days[i].et0,
                     width: 3,
-                    color: Palette.evap.withValues(alpha: i >= split ? 0.45 : 1),
+                    color: Palette.evap.withValues(
+                      alpha: i >= split ? 0.45 : 1,
+                    ),
                   ),
                 ],
               ),
@@ -589,7 +656,10 @@ class _KeyFacts extends StatelessWidget {
               children: [
                 Text(label, style: const TextStyle(fontSize: 13)),
                 if (note != null)
-                  Text(note, style: const TextStyle(fontSize: 11, color: Palette.muted)),
+                  Text(
+                    note,
+                    style: const TextStyle(fontSize: 11, color: Palette.muted),
+                  ),
               ],
             ),
           ),
@@ -613,7 +683,7 @@ class _KeyFacts extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionTitle(
-            icon: LucideIcons.idCard,
+            icon: Ico.passport,
             eyebrow: "Asosiy ko'rsatkichlar",
             title: 'Hudud pasporti',
           ),
@@ -624,12 +694,18 @@ class _KeyFacts extends StatelessWidget {
             '${fmt(r.meanPet / r.meanPrecip, 1)} ×',
             "Yog'indan necha baravar ko'p suv bug'lanishi mumkin",
           ),
-          fact('Eng quruq oy (1981-yildan)', fmt(d.sti), monthYear(d.year, d.month)),
+          fact(
+            'Eng quruq oy (1981-yildan)',
+            fmt(d.sti),
+            monthYear(d.year, d.month),
+          ),
           fact('Tanqislik oylari, 1991–2000', '${fmt(a, 0)} %'),
           fact(
             'Tanqislik oylari, 2016–2025',
             '${fmt(b, 0)} %',
-            b > a ? "O'sish: ${fmt(b - a, 0)} foiz punkt" : "Kamayish: ${fmt(a - b, 0)} foiz punkt",
+            b > a
+                ? "O'sish: ${fmt(b - a, 0)} foiz punkt"
+                : "Kamayish: ${fmt(a - b, 0)} foiz punkt",
           ),
           fact('Hudud markazi', '${fmt(r.lat, 2)}° N, ${fmt(r.lon, 2)}° E'),
         ],

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-
 import '../widgets/brand.dart';
 import '../data/app_state.dart';
 import '../data/models.dart';
@@ -10,6 +8,7 @@ import '../theme/palette.dart';
 import '../ui/format.dart';
 import '../widgets/common.dart';
 import '../widgets/uz_map.dart';
+import '../widgets/icons.dart';
 
 /// "Agar ... bo'lsa" tahlili: harorat va yog'in o'zgarishining suv tanqisligiga ta'siri.
 /// Natijalar fizik suv balansi formulasi bilan oldindan hisoblangan (ml/04_export.py).
@@ -34,9 +33,11 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
 
   Scenario _get(AppData data, double dt, int dp, [String? id]) {
     final rid = id ?? _region;
-    if (rid != null) return data.regions.firstWhere((r) => r.id == rid).scenario(dt, dp);
+    if (rid != null)
+      return data.regions.firstWhere((r) => r.id == rid).scenario(dt, dp);
     final all = [for (final r in data.regions) r.scenario(dt, dp)];
-    double avg(double Function(Scenario) f) => all.map(f).reduce((a, b) => a + b) / all.length;
+    double avg(double Function(Scenario) f) =>
+        all.map(f).reduce((a, b) => a + b) / all.length;
     return Scenario(
       dt: dt,
       dp: dp,
@@ -176,7 +177,8 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
             child: UzMap(
               geo: st.geo,
               selected: _region,
-              colorOf: (id) => shareColor(_get(data, _dt, _dp, id).deficitShare),
+              colorOf: (id) =>
+                  shareColor(_get(data, _dt, _dp, id).deficitShare),
               tooltipOf: (id) {
                 final r = data.regions.firstWhere((x) => x.id == id);
                 final v = _get(data, _dt, _dp, id);
@@ -184,7 +186,8 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
                 return '${r.name}\nTanqislik oylari: ${fmt(v.deficitShare, 0)} % '
                     '(hozir ${fmt(v0.deficitShare, 0)} %)';
               },
-              onTap: (id) => setState(() => _region = _region == id ? null : id),
+              onTap: (id) =>
+                  setState(() => _region = _region == id ? null : id),
             ),
           ),
           const SizedBox(height: 10),
@@ -199,11 +202,16 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(2),
                   gradient: LinearGradient(
-                    colors: [for (var i = 0; i <= 10; i++) shareColor(i * 10.0)],
+                    colors: [
+                      for (var i = 0; i <= 10; i++) shareColor(i * 10.0),
+                    ],
                   ),
                 ),
               ),
-              const Text('0 → 100 % oylar', style: TextStyle(fontSize: 11, color: Palette.muted)),
+              const Text(
+                '0 → 100 % oylar',
+                style: TextStyle(fontSize: 11, color: Palette.muted),
+              ),
               const Text(
                 '· Hududni bosing — natijalar shu hudud uchun',
                 style: TextStyle(fontSize: 11, color: Palette.muted),
@@ -221,7 +229,7 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
           child: PageBanner(
             image: 'assets/images/hero.jpg',
             alignment: Alignment(-0.6, 0.6),
-            icon: LucideIcons.thermometerSun,
+            icon: Ico.scenarios,
             eyebrow: "Iqlim o'zgarishi ssenariylari",
             title: "Agar harorat ko'tarilsa va yog'in kamaysa-chi?",
             subtitle:
@@ -249,7 +257,7 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SectionTitle(
-                  icon: LucideIcons.grid3x3,
+                  icon: Ico.matrix,
                   eyebrow: 'Sezgirlik matritsasi · $name',
                   title: 'Barcha ssenariylar',
                   subtitle:
@@ -296,7 +304,11 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
 }
 
 class _SliderRow extends StatelessWidget {
-  const _SliderRow({required this.label, required this.value, required this.slider});
+  const _SliderRow({
+    required this.label,
+    required this.value,
+    required this.slider,
+  });
 
   final String label, value;
   final Widget slider;
@@ -343,13 +355,18 @@ class _Result extends StatelessWidget {
   Widget build(BuildContext context) {
     final worse = worseIfUp ? delta > 0.05 : delta < -0.005;
     final better = worseIfUp ? delta < -0.05 : delta > 0.005;
-    final c = worse ? Palette.terracotta : (better ? Palette.water : Palette.muted);
+    final c = worse
+        ? Palette.terracotta
+        : (better ? Palette.water : Palette.muted);
     return SizedBox(
       width: 150,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: Palette.muted)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: Palette.muted),
+          ),
           const SizedBox(height: 4),
           Text(
             value,
@@ -362,7 +379,11 @@ class _Result extends StatelessWidget {
           ),
           Text(
             '(${fmtSigned(delta, digits)}${unit.isEmpty ? '' : ' $unit'})',
-            style: TextStyle(fontSize: 12, color: c, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: 12,
+              color: c,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -388,7 +409,11 @@ class _Matrix extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const w = 72.0, h = 38.0;
-    const head = TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Palette.muted);
+    const head = TextStyle(
+      fontSize: 11.5,
+      fontWeight: FontWeight.w700,
+      color: Palette.muted,
+    );
     Widget cell(Widget child, {Color? color, bool sel = false}) => Container(
       width: w,
       height: h,
@@ -409,7 +434,8 @@ class _Matrix extends StatelessWidget {
           Row(
             children: [
               cell(const Text("ΔT \\ yog'in", style: head)),
-              for (final p in meta.scenarioDp) cell(Text('${p > 0 ? '+' : ''}$p %', style: head)),
+              for (final p in meta.scenarioDp)
+                cell(Text('${p > 0 ? '+' : ''}$p %', style: head)),
             ],
           ),
           for (final t in meta.scenarioDt)

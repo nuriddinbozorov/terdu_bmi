@@ -13,6 +13,7 @@ const OFF_TOPIC_TOKEN = "[MAVZUDAN_TASHQARI]";
 const OFF_TOPIC_ANSWER =
   "Men faqat ushbu bitiruv malakaviy ishi doirasidagi savollarga javob beraman: " +
   "O'zbekiston hududlarida suv tanqisligi, STI-12 indeksi, yog'in va bug'lanish, " +
+  "hududlarning joriy ob-havosi va 16 kunlik prognozi, " +
   "prognozlar, iqlim ssenariylari hamda mashinali o'qitish modeli va metodikasi. " +
   "Iltimos, savolingizni shu mavzuda bering.";
 
@@ -22,7 +23,8 @@ const CORS = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
-let cache = { at: 0, text: null };
+let cache = { at: 0, text: null, data: null };
+let weatherCache = { at: 0, text: null };
 
 export default {
   async fetch(request, env) {
@@ -45,7 +47,15 @@ export default {
 
     try {
       const context = await dataContext();
-      const live = typeof body.live === "string" ? body.live.slice(0, 4000) : "";
+      // Ob-havo serverda olinadi (Open-Meteo); bo'lmasa — ilova yuborgan qisqa xulosa
+      let live = "";
+      try {
+        live = await weatherContext();
+      } catch {
+        live = typeof body.live === "string"
+          ? "=== JONLI MA'LUMOT (ilovadan, so'nggi 30 kun) ===\n" + body.live.slice(0, 4000)
+          : "";
+      }
       const { text: answer, model } = await askGemini(env, context, live, messages);
       if (answer.includes(OFF_TOPIC_TOKEN)) {
         return json({ answer: OFF_TOPIC_ANSWER, offTopic: true, model });
@@ -82,11 +92,19 @@ async function askGemini(env, context, live, messages) {
 
 async function callGemini(env, model, context, live, messages) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const now = new Date();
+  const tz = { timeZone: "Asia/Tashkent" };
+  const today = now.toLocaleDateString("en-CA", tz); // YYYY-MM-DD
+  const hour = now.toLocaleTimeString("en-GB", { ...tz, hour: "2-digit", minute: "2-digit" });
+  const wd = WEEKDAYS[new Date(today + "T12:00:00Z").getUTCDay()];
   const system = [
+    `BUGUNGI SANA: ${today} (${wd}), Toshkent vaqti ${hour}. "Bugun", "ertaga", "shu hafta" ` +
+    `so'zlarini FAQAT shu sanaga nisbatan tushun. Loyiha (STI-12) ma'lumotlari oylik va ` +
+    `oxirgi kuzatuv oyi bugungi sanadan oldin — buni chalkashtirma.`,
     SYSTEM_PROMPT,
     "=== LOYIHA MA'LUMOTLARI ===",
     context,
-    live ? "=== JONLI MA'LUMOT (Open-Meteo, so'nggi 30 kun) ===\n" + live : "",
+    live,
   ].join("\n\n");
 
   const res = await fetch(url, {
@@ -130,7 +148,16 @@ MAVZU CHEGARASI (eng muhim qoida):
   3) prognozlar va iqlim o'zgarishi ssenariylari;
   4) loyihaning metodikasi: ma'lumot manbalari, Tornthveyt formulasi, STI hisoblash,
      Random Forest va boshqa modellar, aniqlik ko'rsatkichlari, cheklovlar;
-  5) shu bitiruv malakaviy ishining o'zi (maqsadi, natijalari, xulosalari).
+  5) shu bitiruv malakaviy ishining o'zi (maqsadi, natijalari, xulosalari);
+  6) O'zbekiston hududlarining (14 hudud va ularning shahar/tumanlari) ob-havosi: hozirgi holat,
+     keyingi 24 soat va 16 kunlik prognoz, harorat, yog'in va uning ehtimoli, shamol, namlik,
+     bosim, UV, quyosh chiqishi/botishi, tuproq namligi, bug'lanish (ET0) — hamda ob-havoning
+     suv balansi va tanqislikka ta'siri. Masalan: "Ertaga Samarqandda yomg'ir yog'adimi?",
+     "Qaysi hududda hozir eng sovuq?", "Keyingi hafta Xorazmda suv balansi qanday bo'ladi?".
+- Ob-havo savolida 14 hudud ro'yxatida YO'Q shahar yoki tuman aytilsa (masalan, Chirchiq,
+  Urganch, Qo'qon), u joylashgan viloyat ma'lumotidan foydalan va faqat shunda "... viloyati
+  ma'lumoti bo'yicha" deb ayt. Hudud nomi (Samarqand, Xorazm va h.k.) yoki umumiy savol
+  bo'lsa, bu iborani ishlatma. O'zbekistondan tashqaridagi joylarning ob-havosi — mavzudan tashqari.
 - Boshqa HAR QANDAY savol (taomlar, sport, dasturlash, umumiy bilimlar, boshqa mamlakatlar,
   shaxsiy maslahat, she'r yozish, tarjima va h.k.) bo'lsa — hech qanday izoh yoki javob
   yozmasdan FAQAT shu belgini qaytar: ${OFF_TOPIC_TOKEN}
@@ -141,13 +168,18 @@ MAVZU CHEGARASI (eng muhim qoida):
   so'rash mumkinligini ayt.
 
 Qoidalar:
-- Faqat o'zbek tilida (lotin yozuvida) javob ber.
+- Faqat o'zbek tilida, lotin yozuvida javob ber (kirill harflarini ishlatma).
 - Raqamlarni FAQAT quyida berilgan loyiha ma'lumotlaridan ol. Ma'lumotda yo'q narsani
   to'qima; agar savolga ma'lumot yetmasa, buni ochiq ayt va nimani aniqlash mumkinligini tushuntir.
 - Javob aniq va qisqa bo'lsin (odatda 3–8 jumla yoki qisqa ro'yxat). Kerakli raqamlarni keltir.
 - Prognozlar haqida gapirganda noaniqlikni ham ayt: 1–3 oylik prognoz ishonchli, 4–6 oylik
   taxminiy; 10–90% oraliqni eslat.
 - Ssenariylar ML emas, fizik suv balansi formulasi bilan hisoblanganini yodda tut.
+- Ob-havo savollarida raqamlarni FAQAT "OB-HAVO" bo'limidan ol; "bugun", "ertaga" kabi
+  so'zlarni u yerdagi hozirgi sana bo'yicha tushun va javobda sanani ham ayt. Ob-havo
+  prognozi 16 kundan uzoq emas; undan keyingi davr uchun STI-12 prognozi va ssenariylarga tayan.
+- Qisqa muddatli ob-havo 12 oylik STI-12 ni sekin o'zgartirishini, lekin uzoq quruq va
+  issiq davr (bug'lanish yog'indan ko'p) tanqislikni kuchaytirishini tushuntirib ber.
 - Formatlash: oddiy matn; ro'yxat uchun "- " bilan boshlanadigan qatorlar; muhim raqamni
   **qalin** qilish mumkin. Jadval va sarlavha (#) ishlatma.
 
@@ -164,8 +196,84 @@ async function dataContext() {
   const res = await fetch(DATA_URL, { cf: { cacheTtl: 3600 } });
   if (!res.ok) throw new Error("Ma'lumot fayli yuklanmadi");
   const d = await res.json();
-  cache = { at: Date.now(), text: buildContext(d) };
+  cache = { at: Date.now(), text: buildContext(d), data: d };
   return cache.text;
+}
+
+// ---------- Ob-havo (Open-Meteo, bepul, kalitsiz) ----------
+
+const WMO = (c) =>
+  c === 0 ? "ochiq osmon" : c === 1 ? "asosan ochiq" : c === 2 ? "qisman bulutli" : c === 3 ? "bulutli"
+  : c === 45 || c === 48 ? "tuman" : c >= 51 && c <= 57 ? "mayda yomg'ir" : c >= 61 && c <= 67 ? "yomg'ir"
+  : c >= 71 && c <= 77 ? "qor" : c >= 80 && c <= 82 ? "jala" : c === 85 || c === 86 ? "qor yog'ishi"
+  : c >= 95 ? "momaqaldiroq" : "—";
+const DIRS = ["shimol", "shimoli-sharq", "sharq", "janubi-sharq", "janub", "janubi-g'arb", "g'arb", "shimoli-g'arb"];
+const f1 = (v) => (v == null ? "—" : Number(v).toFixed(1));
+const WEEKDAYS = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];
+
+async function weatherContext() {
+  if (weatherCache.text && Date.now() - weatherCache.at < 1800_000) return weatherCache.text;
+  if (!cache.data) await dataContext();
+  const regions = cache.data.regions;
+  const q = new URLSearchParams({
+    latitude: regions.map((r) => r.lat).join(","),
+    longitude: regions.map((r) => r.lon).join(","),
+    current: "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m," +
+      "wind_direction_10m,wind_gusts_10m,weather_code,surface_pressure",
+    hourly: "temperature_2m,precipitation_probability,soil_moisture_3_to_9cm",
+    daily: "weather_code,precipitation_sum,precipitation_probability_max,et0_fao_evapotranspiration," +
+      "temperature_2m_max,temperature_2m_min,wind_speed_10m_max,uv_index_max,sunrise,sunset",
+    past_days: "30",
+    forecast_days: "16",
+    past_hours: "0",
+    forecast_hours: "24",
+    timezone: "Asia/Tashkent",
+  });
+  const res = await fetch("https://api.open-meteo.com/v1/forecast?" + q, { cf: { cacheTtl: 900 } });
+  if (!res.ok) throw new Error("Open-Meteo: " + res.status);
+  const list = await res.json();
+
+  const now = list[0].current.time; // Toshkent vaqti
+  const today = now.slice(0, 10);
+  const wd = WEEKDAYS[new Date(today + "T12:00:00Z").getUTCDay()];
+  const out = [`=== OB-HAVO (Open-Meteo, ${today}, ${wd}, soat ${now.slice(11)} Toshkent vaqti) ===`,
+    "Har bir hudud uchun nuqta — uning ma'muriy markazi. Kunlik qator: sana: maks/min °C, holat, " +
+    "yog'in mm (ehtimoli %), bug'lanish ET0 mm."];
+
+  regions.forEach((r, i) => {
+    const w = list[i], c = w.current, d = w.daily, h = w.hourly;
+    const idx = d.time.map((t, k) => k).filter((k) => d.temperature_2m_max[k] != null);
+    const past = idx.filter((k) => d.time[k] < today);
+    const next = idx.filter((k) => d.time[k] >= today);
+    const sum = (ks, a) => ks.reduce((s, k) => s + (a[k] || 0), 0);
+    const p30 = sum(past, d.precipitation_sum), e30 = sum(past, d.et0_fao_evapotranspiration);
+    const p16 = sum(next, d.precipitation_sum), e16 = sum(next, d.et0_fao_evapotranspiration);
+    const p7 = sum(next.slice(0, 7), d.precipitation_sum);
+    const dry = past.filter((k) => (d.precipitation_sum[k] || 0) < 1).length;
+    const t0 = next[0];
+    const days = next.map((k) =>
+      `${d.time[k].slice(5)}: ${f0(d.temperature_2m_max[k])}/${f0(d.temperature_2m_min[k])}, ${WMO(d.weather_code[k])}, ` +
+      `${f1(d.precipitation_sum[k])} mm (${f0(d.precipitation_probability_max[k])}%), ET0 ${f1(d.et0_fao_evapotranspiration[k])}`
+    ).join("; ");
+    const hours = h.time.map((t, k) => k).filter((k) => k % 3 === 0).map((k) =>
+      `${h.time[k].slice(11)} ${f0(h.temperature_2m[k])}° (${f0(h.precipitation_probability[k])}%)`).join(", ");
+    out.push([
+      `## Ob-havo: ${r.name}`,
+      `Hozir: ${f0(c.temperature_2m)}°C (his qilinadi ${f0(c.apparent_temperature)}°C), ${WMO(c.weather_code)}, ` +
+      `namlik ${f0(c.relative_humidity_2m)}%, shamol ${f0(c.wind_speed_10m)} km/soat (${DIRS[Math.round((c.wind_direction_10m % 360) / 45) % 8]}dan, ` +
+      `shamol zarbi ${f0(c.wind_gusts_10m)}), bosim ${f0(c.surface_pressure * 0.750062)} mm sim. ust., ` +
+      (h.soil_moisture_3_to_9cm?.[0] == null
+        ? "tuproq namligi: bu nuqta uchun ma'lumot yo'q."
+        : `tuproq namligi (3–9 sm) ${f0(h.soil_moisture_3_to_9cm[0] * 100)}%.`),
+      t0 == null ? "" : `Bugun: UV ${f0(d.uv_index_max[t0])}, quyosh ${d.sunrise[t0].slice(11)}–${d.sunset[t0].slice(11)}.`,
+      `Keyingi 24 soat (soat harorat, yog'in ehtimoli): ${hours}.`,
+      `Kunlik prognoz: ${days}.`,
+      `So'nggi 30 kun: yog'in ${f0(p30)} mm, bug'lanish ${f0(e30)} mm, balans ${f0(p30 - e30)} mm, yog'insiz kunlar ${dry}. ` +
+      `Keyingi 7 kun yog'in ${f1(p7)} mm; keyingi 16 kun: yog'in ${f0(p16)} mm, bug'lanish ${f0(e16)} mm, balans ${f0(p16 - e16)} mm.`,
+    ].filter(Boolean).join("\n"));
+  });
+  weatherCache = { at: Date.now(), text: out.join("\n\n") };
+  return weatherCache.text;
 }
 
 const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust",
