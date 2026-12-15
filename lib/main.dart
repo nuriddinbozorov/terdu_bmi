@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'data/app_state.dart';
 import 'data/geo.dart';
 import 'data/repository.dart';
+import 'platform/web_splash.dart';
 import 'screens/ai_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/method_screen.dart';
@@ -60,6 +61,10 @@ class _WaterAppState extends State<WaterApp> {
     builder: (context, child) => FutureBuilder<AppState>(
       future: _state,
       builder: (context, snap) {
+        // Ma'lumot tayyor (yoki xato) bo'lgach, vebdagi HTML kirish oynasi yopiladi
+        if (snap.hasData || snap.hasError) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => hideWebSplash());
+        }
         if (snap.hasError) {
           return Scaffold(
             body: Center(
@@ -67,7 +72,12 @@ class _WaterAppState extends State<WaterApp> {
             ),
           );
         }
-        if (!snap.hasData) return const _Splash();
+        // Vebda yuklanish oynasini HTML ko'rsatadi — ikkinchisi kerak emas
+        if (!snap.hasData) {
+          return hasWebSplash
+              ? const ColoredBox(color: Palette.ink)
+              : const _Splash();
+        }
         return AppScope(state: snap.data!, child: child!);
       },
     ),

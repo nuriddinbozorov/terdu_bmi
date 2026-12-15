@@ -97,7 +97,8 @@ class _WeatherScreenState extends State<WeatherScreen> {
           region: region,
           w: w,
           regions: st.data.regions,
-          fetchedAt: live!.fetchedAt,
+          all: live!.byRegion,
+          fetchedAt: live.fetchedAt,
           loading: st.liveLoading,
           onRefresh: st.refreshLive,
           onSelect: _select,
@@ -270,6 +271,7 @@ class _SkyHero extends StatelessWidget {
     required this.region,
     required this.w,
     required this.regions,
+    required this.all,
     required this.fetchedAt,
     required this.loading,
     required this.onRefresh,
@@ -277,12 +279,72 @@ class _SkyHero extends StatelessWidget {
   });
 
   final Region region;
+  final Map<String, RegionWeather> all;
   final RegionWeather w;
   final List<Region> regions;
   final DateTime fetchedAt;
   final bool loading;
   final VoidCallback onRefresh;
   final void Function(String id, {bool toTop}) onSelect;
+
+  PopupMenuItem<String> _regionItem(Region r, RegionWeather? rw, bool active) =>
+      PopupMenuItem<String>(
+        value: r.id,
+        height: 46,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Container(
+          height: 42,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: active
+                ? Palette.sky.withValues(alpha: 0.14)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+            border: active
+                ? Border.all(color: Palette.sky.withValues(alpha: 0.35))
+                : null,
+          ),
+          child: Row(
+            children: [
+              if (rw != null)
+                DuoIcon(
+                  Ico.sky(rw.code, day: rw.isDay),
+                  size: 20,
+                  color: active ? Palette.sky : Colors.white70,
+                  tone: 0.35,
+                )
+              else
+                const DuoIcon(Ico.location, size: 20, color: Colors.white70),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  r.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: active
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.88),
+                    fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ),
+              if (rw != null) ...[
+                const SizedBox(width: 8),
+                Text(
+                  _deg(rw.temp),
+                  style: TextStyle(
+                    color: active ? Palette.sky : Colors.white60,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -294,20 +356,36 @@ class _SkyHero extends StatelessWidget {
       tooltip: 'Hududni tanlash',
       onSelected: (id) => onSelect(id),
       position: PopupMenuPosition.under,
-      constraints: const BoxConstraints(maxHeight: 420, minWidth: 220),
+      offset: const Offset(0, 8),
+      color: const Color(0xFF0C2A40),
+      surfaceTintColor: Colors.transparent,
+      elevation: 18,
+      shadowColor: Colors.black54,
+      menuPadding: const EdgeInsets.symmetric(vertical: 8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
+      ),
+      constraints: const BoxConstraints(
+        maxHeight: 460,
+        minWidth: 280,
+        maxWidth: 320,
+      ),
       itemBuilder: (_) => [
-        for (final r in regions)
-          PopupMenuItem(
-            value: r.id,
-            child: Text(
-              r.name,
-              style: TextStyle(
-                fontWeight: r.id == region.id
-                    ? FontWeight.w800
-                    : FontWeight.w500,
-              ),
+        PopupMenuItem<String>(
+          enabled: false,
+          height: 34,
+          child: Text(
+            'HUDUDNI TANLANG',
+            style: TextStyle(
+              color: Palette.sky.withValues(alpha: 0.85),
+              fontSize: 10.5,
+              letterSpacing: 1.3,
+              fontWeight: FontWeight.w800,
             ),
           ),
+        ),
+        for (final r in regions) _regionItem(r, all[r.id], r.id == region.id),
       ],
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
