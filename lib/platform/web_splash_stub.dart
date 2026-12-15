@@ -1,4 +1,4 @@
-/// Veb bo'lmagan platformalar (Android, testlar): HTML kirish oynasi yo'q.
+/// Veb bo'lmagan platformalar (testlar): HTML kirish oynasi yo'q.
 const bool hasWebSplash = false;
 
 void hideWebSplash() {}

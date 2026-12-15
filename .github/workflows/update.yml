@@ -2,8 +2,7 @@
 #
 # 1) update-data: NASA POWER'dan yangi oylik ma'lumotni yuklaydi, STI-12 ni qayta hisoblaydi,
 #    modelni o'qitadi, 6 oylik prognozni chiqaradi va natijalarni repozitoriyga commit qiladi.
-# 2) deploy: Flutter veb-ilovani yig'adi va GitHub Pages'ga joylaydi. Ilova va Android
-#    ilovasi eng yangi ma'lumotni https://<user>.github.io/terdu_bmi/data/app_data.json dan oladi.
+# 2) deploy: Flutter veb-ilovani yig'adi va GitHub Pages'ga joylaydi. Sayt eng yangi ma'lumotni https://<user>.github.io/terdu_bmi/data/app_data.json dan oladi.
 
 name: Oylik yangilanish va sayt
 
