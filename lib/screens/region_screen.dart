@@ -572,8 +572,9 @@ class _DailyChart extends StatelessWidget {
                 getTitlesWidget: (v, _) {
                   final i = v.toInt();
                   if (i == split) return axisLabel('Bugun');
-                  if (i % 7 != 0 || (i - split).abs() < 4)
+                  if (i % 7 != 0 || (i - split).abs() < 4) {
                     return const SizedBox.shrink();
+                  }
                   final d = days[i].date;
                   return axisLabel('${d.day} ${monthShort[d.month - 1]}');
                 },

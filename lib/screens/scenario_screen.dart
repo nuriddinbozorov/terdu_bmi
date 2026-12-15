@@ -33,8 +33,9 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
 
   Scenario _get(AppData data, double dt, int dp, [String? id]) {
     final rid = id ?? _region;
-    if (rid != null)
+    if (rid != null) {
       return data.regions.firstWhere((r) => r.id == rid).scenario(dt, dp);
+    }
     final all = [for (final r in data.regions) r.scenario(dt, dp)];
     double avg(double Function(Scenario) f) =>
         all.map(f).reduce((a, b) => a + b) / all.length;

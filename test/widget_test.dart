@@ -154,7 +154,8 @@ void main() {
         fetchLive: false,
       );
       state.live = LiveWeather({
-        for (final r in state.data.regions) r.id: parseRegionWeather(_fakeWeather(r.lat)),
+        for (final r in state.data.regions)
+          r.id: parseRegionWeather(_fakeWeather(r.lat)),
       }, DateTime(2026, 12, 15, 9));
       await tester.pumpWidget(WaterApp(loader: () async => state));
       await tester.pumpAndSettle();
@@ -163,8 +164,9 @@ void main() {
         find.text('VAQT MASHINASI · 1981 → BUGUN → PROGNOZ'),
         findsOneWidget,
       );
-      if (size.width > 900)
+      if (size.width > 900) {
         expect(find.text('Eng quruq 5 hudud'), findsOneWidget);
+      }
 
       // Monitoring sahifasini oxirigacha aylantirish
       await tester.drag(find.byType(ListView).first, const Offset(0, -4000));
@@ -177,7 +179,10 @@ void main() {
       final weatherScroll = find.byWidget(
         tester.widget<Scrollable>(
           find
-              .ancestor(of: find.text('KEYINGI 24 SOAT'), matching: find.byType(Scrollable))
+              .ancestor(
+                of: find.text('KEYINGI 24 SOAT'),
+                matching: find.byType(Scrollable),
+              )
               .last,
         ),
       );
@@ -209,8 +214,9 @@ void main() {
       // Ssenariylar
       await openTab(tester, 'Ssenariylar');
       await tester.pumpAndSettle();
-      if (size.width > 900)
+      if (size.width > 900) {
         expect(find.text('Barcha ssenariylar'), findsOneWidget);
+      }
       await tester.tap(find.text("Og'ir ssenariy"));
       await tester.pumpAndSettle();
 
@@ -239,7 +245,10 @@ void main() {
       await openTab(tester, 'AI tahlil');
       await tester.pumpAndSettle();
       expect(find.text("Ma'lumotlardan so'rang"), findsWidgets);
-      expect(find.text('Model prognozlari qanchalik ishonchli?'), findsOneWidget);
+      expect(
+        find.text('Model prognozlari qanchalik ishonchli?'),
+        findsOneWidget,
+      );
     });
   }
 }
@@ -264,9 +273,15 @@ Map<String, dynamic> _fakeWeather(double lat) {
     },
     'daily': {
       'time': [for (final t in days) d(t)],
-      'weather_code': [for (var i = 0; i < 46; i++) [0, 2, 3, 61, 71][i % 5]],
-      'precipitation_sum': [for (var i = 0; i < 46; i++) i % 4 == 0 ? 2.5 : 0.0],
-      'precipitation_probability_max': [for (var i = 0; i < 46; i++) (i * 7) % 100],
+      'weather_code': [
+        for (var i = 0; i < 46; i++) [0, 2, 3, 61, 71][i % 5],
+      ],
+      'precipitation_sum': [
+        for (var i = 0; i < 46; i++) i % 4 == 0 ? 2.5 : 0.0,
+      ],
+      'precipitation_probability_max': [
+        for (var i = 0; i < 46; i++) (i * 7) % 100,
+      ],
       'et0_fao_evapotranspiration': [for (var i = 0; i < 46; i++) 1.2],
       'temperature_2m_max': [for (var i = 0; i < 46; i++) 8.0 + i % 6],
       'temperature_2m_min': [for (var i = 0; i < 46; i++) -4.0 + i % 5],

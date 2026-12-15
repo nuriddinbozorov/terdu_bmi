@@ -224,8 +224,9 @@ Color skyColor(int code, {bool day = true}) => switch (skyOf(code)) {
 
 /// Osmon holatiga qarab sahifa boshidagi gradient.
 List<Color> _skyGradient(int code, bool day) {
-  if (!day)
+  if (!day) {
     return const [Color(0xFF081428), Color(0xFF173058), Color(0xFF2A4A7A)];
+  }
   return switch (skyOf(code)) {
     Sky.clear => const [
       Color(0xFF0B5FA5),
@@ -1148,8 +1149,9 @@ class _CumulativeChart extends StatelessWidget {
                     return const SizedBox.shrink();
                   }
                   if (i == split) return axisLabel('Bugun');
-                  if (i % 10 != 0 || (i - split).abs() < 5)
+                  if (i % 10 != 0 || (i - split).abs() < 5) {
                     return const SizedBox.shrink();
+                  }
                   final d = days[i].date;
                   return axisLabel('${d.day} ${monthShort[d.month - 1]}');
                 },
