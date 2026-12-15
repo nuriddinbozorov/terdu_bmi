@@ -51,7 +51,7 @@ Mavzudan tashqari savollarga AI javob bermaydi: sport, taomlar, dasturlash, bosh
 - Hozir qaysi hududda eng sovuq, qaysi hududda eng iliq?
 - Shu hafta qaysi hududlarda yog'in kutilmoqda?
 - Qo'qonda ertaga havo qanday bo'ladi?
-- Xorazmda shamol qanday, tuproq namligi qancha?
+- Samarqandda shamol qanday, tuproq namligi qancha?
 - Keyingi 2 haftada Xorazmda suv balansi qanday bo'ladi?
 - So'nggi 30 kunda qaysi hududlarda suv balansi manfiy bo'ldi?
 - Hozirgi ob-havo suv tanqisligiga qanday ta'sir qiladi?
