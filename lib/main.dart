@@ -30,6 +30,17 @@ class WaterApp extends StatefulWidget {
 
 class _WaterAppState extends State<WaterApp> {
   late final Future<AppState> _state = widget.loader?.call() ?? _load();
+  bool _logoCached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Logotip kirish oynasida darhol ko'rinishi uchun oldindan yuklanadi
+    if (!_logoCached) {
+      _logoCached = true;
+      precacheImage(const AssetImage(logoAsset), context);
+    }
+  }
 
   Future<AppState> _load() async {
     final results = await Future.wait([loadAppData(), UzGeo.load()]);
@@ -64,6 +75,8 @@ class _WaterAppState extends State<WaterApp> {
   );
 }
 
+/// Kirish oynasi: ma'lumotlar yuklanguncha. web/index.html dagi HTML oynasi bilan bir xil
+/// ko'rinishda — Flutter ishga tushganda almashinuv sezilmaydi.
 class _Splash extends StatelessWidget {
   const _Splash();
 
@@ -74,14 +87,32 @@ class _Splash extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppLogo(size: 72),
-          SizedBox(height: 20),
+          AppLogo(size: 88),
+          SizedBox(height: 22),
+          Text(
+            'Suv tanqisligi monitoringi',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
+            ),
+          ),
+          SizedBox(height: 6),
+          Text(
+            "Ma'lumotlar yuklanmoqda…",
+            style: TextStyle(color: Colors.white54, fontSize: 13),
+          ),
+          SizedBox(height: 22),
           SizedBox(
-            width: 120,
-            child: LinearProgressIndicator(
-              color: Palette.sky,
-              backgroundColor: Colors.white12,
-              minHeight: 2,
+            width: 140,
+            child: ClipRRect(
+              borderRadius: BorderRadius.all(Radius.circular(2)),
+              child: LinearProgressIndicator(
+                color: Palette.sky,
+                backgroundColor: Colors.white12,
+                minHeight: 3,
+              ),
             ),
           ),
         ],

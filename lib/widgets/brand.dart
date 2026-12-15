@@ -119,11 +119,19 @@ class AppLogo extends StatelessWidget {
       border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
     ),
     child: Padding(
-      padding: EdgeInsets.all(size * 0.04),
-      child: Image.asset('assets/images/icon_fg.png', fit: BoxFit.contain),
+      padding: EdgeInsets.all(size * 0.1),
+      child: Image.asset(
+        logoAsset,
+        fit: BoxFit.contain,
+        gaplessPlayback: true,
+        filterQuality: FilterQuality.medium,
+      ),
     ),
   );
 }
+
+/// Logotip rasmi (256 px, tez yuklanadi). Kirish oynasidan oldin keshlanadi.
+const logoAsset = 'assets/images/logo.png';
 
 /// Fotosuratli sarlavha bloki: rasm ustida to'q gradient, ustida kontent.
 class PhotoHero extends StatelessWidget {

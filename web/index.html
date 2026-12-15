@@ -31,8 +31,49 @@
 
   <title>Suv tanqisligi monitoringi</title>
   <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#071E2E">
+  <style>
+    html, body { margin: 0; height: 100%; background: #071E2E; }
+    #splash {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; background: #071E2E;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      transition: opacity .35s ease;
+    }
+    #splash .logo {
+      width: 88px; height: 88px; box-sizing: border-box; padding: 9px;
+      border-radius: 25px; background: #05263B; border: 1px solid rgba(255,255,255,.10);
+    }
+    #splash .logo img { width: 100%; height: 100%; display: block; }
+    #splash .title { color: #fff; font-size: 18px; font-weight: 800; margin-top: 22px; letter-spacing: -.2px; }
+    #splash .sub { color: rgba(255,255,255,.54); font-size: 13px; margin-top: 6px; }
+    #splash .bar {
+      width: 140px; height: 3px; margin-top: 22px; border-radius: 2px;
+      background: rgba(255,255,255,.12); overflow: hidden; position: relative;
+    }
+    #splash .bar::after {
+      content: ""; position: absolute; top: 0; bottom: 0; width: 40%;
+      background: #55C6EE; border-radius: 2px; animation: slide 1.1s ease-in-out infinite;
+    }
+    @keyframes slide { from { left: -40%; } to { left: 100%; } }
+  </style>
 </head>
 <body>
+  <!-- Flutter yuklanguncha ko'rinadigan kirish oynasi (birinchi kadrda olib tashlanadi) -->
+  <div id="splash">
+    <div class="logo"><img src="icons/logo.png" alt="Logotip"></div>
+    <div class="title">Suv tanqisligi monitoringi</div>
+    <div class="sub">Yuklanmoqda…</div>
+    <div class="bar"></div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var s = document.getElementById('splash');
+      if (!s) return;
+      s.style.opacity = '0';
+      setTimeout(function () { s.remove(); }, 400);
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

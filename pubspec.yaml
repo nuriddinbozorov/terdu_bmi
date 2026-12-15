@@ -67,6 +67,7 @@ flutter:
     - assets/images/fields.jpg
     - assets/images/ai.jpg
     - assets/images/icon_fg.png
+    - assets/images/logo.png
 
   fonts:
     - family: Manrope
