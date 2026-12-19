@@ -43,6 +43,20 @@ abstract final class Palette {
       offset: const Offset(0, 1),
     ),
   ];
+
+  /// Ko'tarilgan (hover, suzuvchi) elementlar soyasi
+  static List<BoxShadow> get shadowLg => [
+    BoxShadow(
+      color: ink.withValues(alpha: 0.12),
+      blurRadius: 36,
+      offset: const Offset(0, 16),
+    ),
+    BoxShadow(
+      color: ink.withValues(alpha: 0.06),
+      blurRadius: 6,
+      offset: const Offset(0, 2),
+    ),
+  ];
 }
 
 /// STI-12 uchun ikki tomonlama rang shkalasi: nam (ko'k) — me'yor (och) — quruq (terrakota).

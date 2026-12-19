@@ -64,6 +64,8 @@ flutter:
     - assets/data/app_data.json
     - assets/geo/uz_regions.json
     - assets/images/hero.jpg
+    - assets/images/scenario.jpg
+    - assets/images/region.jpg
     - assets/images/fields.jpg
     - assets/images/ai.jpg
     - assets/images/icon_fg.png

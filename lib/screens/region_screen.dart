@@ -305,8 +305,8 @@ class _Hero extends StatelessWidget {
     );
 
     return PhotoHero(
-      image: 'assets/images/hero.jpg',
-      alignment: const Alignment(0.8, 0.3),
+      image: 'assets/images/region.jpg',
+      alignment: const Alignment(0.3, 0.4),
       child: SafeArea(
         bottom: false,
         child: Padding(

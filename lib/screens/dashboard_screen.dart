@@ -14,6 +14,7 @@ import '../widgets/brand.dart';
 import '../widgets/common.dart';
 import '../widgets/stripes_timeline.dart';
 import '../widgets/uz_map.dart';
+import '../widgets/year_explorer.dart';
 import 'region_screen.dart';
 import '../widgets/icons.dart';
 
@@ -31,6 +32,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int? _index; // vaqt shkalasidagi tanlangan oy
   Timer? _timer;
 
+  /// Qo'lda kiritilgan yillar oralig'i. null — vaqt shkalasidagi oyning yili olinadi.
+  (int, int)? _years;
+
+  /// Xarita oraliq o'rtachasini ko'rsatadimi (bir necha yil kiritilganda)
+  bool get _rangeOnMap => _years != null && _years!.$1 != _years!.$2;
+
+  void _scrub(int i) => setState(() {
+    _index = i;
+    _years = null;
+  });
+
+  void _showYears(int from, int to) => setState(() {
+    _timer?.cancel();
+    _timer = null;
+    _years = (from, to);
+    _index = AppScope.of(context).data.indexOfYearEnd(to);
+  });
+
   @override
   void dispose() {
     _timer?.cancel();
@@ -45,6 +64,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       });
       return;
     }
+    _years = null;
     if ((_index ?? start) >= length - 1) _index = 0;
     _timer = Timer.periodic(const Duration(milliseconds: 70), (t) {
       setState(() {
@@ -71,13 +91,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final idx = _index ?? now;
     final tp = timeline[idx];
     final wide = isWide(context);
+    final (yFrom, yTo) =
+        _years ??
+        // oy tanlanganda — uning yili; joriy (tugamagan) yil o'rniga so'nggi to'liq yil
+        (
+          math.min(tp.year, data.lastAnnualYear),
+          math.min(tp.year, data.lastAnnualYear),
+        );
 
     return ListView(
       padding: EdgeInsets.zero,
       children: [
         PhotoHero(
           image: 'assets/images/hero.jpg',
-          alignment: const Alignment(0.4, 0.2),
+          alignment: const Alignment(0.5, 0.1),
           child: Padding(
             padding: EdgeInsets.fromLTRB(0, wide ? 36 : 24, 0, 28),
             child: Centered(
@@ -101,24 +128,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   const SizedBox(height: 22),
                   _TimeControls(
-                    label:
-                        '${monthYear(tp.year, tp.month)} · '
-                        '${tp.isForecast ? 'prognoz' : 'kuzatuv'}',
+                    label: _rangeOnMap
+                        ? "$yFrom–$yTo · o'rtacha STI-12"
+                        : '${monthYear(tp.year, tp.month)} · '
+                              '${tp.isForecast ? 'prognoz' : 'kuzatuv'}',
                     playing: _timer != null,
-                    atNow: idx == now,
+                    atNow: idx == now && _years == null,
                     onPlay: () => _togglePlay(timeline.length, idx),
                     onNow: () => setState(() {
                       _timer?.cancel();
                       _timer = null;
+                      _years = null;
                       _index = now;
                     }),
+                    input: YearRangeInput(
+                      from: yFrom,
+                      to: yTo,
+                      minYear: data.firstYear,
+                      maxYear: data.lastYear,
+                      onSubmit: _showYears,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   StripesTimeline(
                     values: data.nationalSeries,
                     timeline: timeline,
                     index: idx,
-                    onChanged: (i) => setState(() => _index = i),
+                    onChanged: _scrub,
+                    range: _rangeOnMap
+                        ? (
+                            data.regions.first.history.indexWhere(
+                              (m) => m.year == _years!.$1,
+                            ),
+                            data.indexOfYearEnd(_years!.$2),
+                          )
+                        : null,
                   ),
                   const SizedBox(height: 6),
                   const Text(
@@ -132,6 +176,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
         const SizedBox(height: 28),
+        Centered(
+          child: YearsPanel(
+            data: data,
+            from: yFrom,
+            to: yTo,
+            onPickYear: (y) => _showYears(y, y),
+            onOpen: _openRegion,
+          ),
+        ),
+        const SizedBox(height: 24),
         Centered(child: _LivePanel(onOpen: _openRegion)),
         const SizedBox(height: 24),
         Centered(
@@ -152,51 +206,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        Centered(
-          child: Panel(
-            child: Wrap(
-              spacing: 24,
-              runSpacing: 12,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                const Text(
-                  "Batafsil tahlil:",
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                TextButton.icon(
-                  onPressed: () => widget.onOpenTab(1),
-                  icon: const DuoIcon(Ico.weather, size: 18),
-                  label: const Text("Ob-havo va prognoz"),
-                ),
-                TextButton.icon(
-                  onPressed: () => widget.onOpenTab(2),
-                  icon: const DuoIcon(Ico.regions, size: 18),
-                  label: const Text('Hududlarni solishtirish'),
-                ),
-                TextButton.icon(
-                  onPressed: () => widget.onOpenTab(3),
-                  icon: const DuoIcon(Ico.scenarios, size: 18),
-                  label: const Text("Iqlim ssenariylari"),
-                ),
-                TextButton.icon(
-                  onPressed: () => widget.onOpenTab(4),
-                  icon: const DuoIcon(Ico.method, size: 18),
-                  label: const Text('Model va metodika'),
-                ),
-              ],
-            ),
-          ),
+        Centered(child: _ExploreGrid(onOpenTab: widget.onOpenTab)),
+        const SizedBox(height: 40),
+        SiteFooter(
+          sources:
+              "NASA POWER (MERRA-2) oylik iqlim ma'lumotlari · Open-Meteo jonli ob-havo · "
+              "${st.geo.source}. Me'yor davri: ${data.meta.basePeriod}.",
         ),
-        Centered(
-          child: SourceNote(
-            "Manbalar: NASA POWER (MERRA-2) oylik iqlim ma'lumotlari; Open-Meteo jonli ob-havo; "
-            "${st.geo.source}. Me'yor davri: ${data.meta.basePeriod}.",
-          ),
-        ),
-        const SizedBox(height: 32),
       ],
     );
   }
+
+  double _mapValue(Region r, int idx) =>
+      _rangeOnMap ? r.meanSti(_years!.$1, _years!.$2) : r.valueAt(idx);
 
   Widget _heroMap(AppState st, int idx, TimePoint tp, bool wide) {
     final data = st.data;
@@ -208,11 +230,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: UzMap(
             geo: st.geo,
             borderColor: Palette.ink,
-            colorOf: (id) => stiColor(data.region(id).valueAt(idx)),
+            colorOf: (id) => stiColor(_mapValue(data.region(id), idx)),
             tooltipOf: (id) {
               final r = data.region(id);
-              final v = r.valueAt(idx);
-              return '${r.name}\n${monthYear(tp.year, tp.month)}: STI-12 ${fmt(v)}\n'
+              final v = _mapValue(r, idx);
+              final when = _rangeOnMap
+                  ? "${_years!.$1}–${_years!.$2} o'rtachasi"
+                  : monthYear(tp.year, tp.month);
+              return '${r.name}\n$when: STI-12 ${fmt(v)}\n'
                   '${levelLabel(levelFromSti(v))}';
             },
             onTap: (id) => _openRegion(data.region(id)),
@@ -297,45 +322,213 @@ class _HeroText extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        Wrap(
-          spacing: 28,
-          runSpacing: 18,
-          children: [
-            StatBlock(
-              label: "Mamlakat o'rtachasi",
-              value: fmt(national),
-              note: 'STI-12, 14 hudud',
-              color: stiColor(national).computeLuminance() > 0.5
-                  ? Colors.white
-                  : stiColor(national),
-              onDark: true,
-              width: 150,
-            ),
-            StatBlock(
-              label: 'Tanqislikdagi hududlar',
-              value: '${deficit.length}',
-              unit: '/ 14',
-              note: deficit.isEmpty
-                  ? 'hozircha yo\'q'
-                  : deficit.map((r) => shortName(r.name)).join(', '),
-              onDark: true,
-              width: 150,
-            ),
-            StatBlock(
-              label: '3 oylik xavf',
-              value: '${risk.length}',
-              unit: 'hudud',
-              note: risk.isEmpty
-                  ? 'tanqislik kutilmaydi'
-                  : risk.map((r) => shortName(r.name)).join(', '),
-              onDark: true,
-              width: 150,
-            ),
-          ],
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _GlassStat(
+                StatBlock(
+                  label: "O'rtacha STI-12",
+                  value: fmt(national),
+                  note: '14 hudud bo\'yicha',
+                  color: stiColor(national).computeLuminance() > 0.5
+                      ? Colors.white
+                      : stiColor(national),
+                  onDark: true,
+                  width: double.infinity,
+                ),
+              ),
+              const SizedBox(width: 10),
+              _GlassStat(
+                StatBlock(
+                  label: 'Tanqislikda',
+                  value: '${deficit.length}',
+                  unit: '/ 14',
+                  note: deficit.isEmpty
+                      ? 'hozircha yo\'q'
+                      : deficit.map((r) => shortName(r.name)).join(', '),
+                  onDark: true,
+                  width: double.infinity,
+                ),
+              ),
+              const SizedBox(width: 10),
+              _GlassStat(
+                StatBlock(
+                  label: '3 oylik xavf',
+                  value: '${risk.length}',
+                  unit: 'hudud',
+                  note: risk.isEmpty
+                      ? 'tanqislik kutilmaydi'
+                      : risk.map((r) => shortName(r.name)).join(', '),
+                  onDark: true,
+                  width: double.infinity,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
+}
+
+/// "Batafsil tahlil" kartalari: boshqa bo'limlarga kirish.
+class _ExploreGrid extends StatelessWidget {
+  const _ExploreGrid({required this.onOpenTab});
+
+  final ValueChanged<int> onOpenTab;
+
+  @override
+  Widget build(BuildContext context) {
+    const items = [
+      (1, Ico.weather, 'Ob-havo va prognoz', '16 kunlik prognoz, suv balansi', Palette.precip),
+      (2, Ico.regions, 'Hududlarni solishtirish', '14 hudud, tarix va prognoz', Palette.water),
+      (3, Ico.scenarios, 'Iqlim ssenariylari', "Harorat va yog'in o'zgarsa", Palette.ochre),
+      (4, Ico.method, 'Model va metodika', 'Random Forest, aniqlik', Palette.forecast),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Eyebrow('Batafsil tahlil'),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, c) {
+            final cols = c.maxWidth >= 900 ? 4 : 2;
+            final w = (c.maxWidth - (cols - 1) * 14) / cols;
+            return Wrap(
+              spacing: 14,
+              runSpacing: 14,
+              children: [
+                for (final (i, icon, title, sub, color) in items)
+                  SizedBox(
+                    width: w,
+                    child: _ExploreCard(
+                      icon: icon,
+                      title: title,
+                      subtitle: sub,
+                      color: color,
+                      onTap: () => onOpenTab(i),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _ExploreCard extends StatefulWidget {
+  const _ExploreCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+  });
+
+  final Duo icon;
+  final String title, subtitle;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  State<_ExploreCard> createState() => _ExploreCardState();
+}
+
+class _ExploreCardState extends State<_ExploreCard> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (_) => setState(() => _hover = true),
+    onExit: (_) => setState(() => _hover = false),
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      transform: Matrix4.translationValues(0, _hover ? -3 : 0, 0),
+      decoration: BoxDecoration(
+        color: Palette.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: _hover
+              ? widget.color.withValues(alpha: 0.35)
+              : Palette.line.withValues(alpha: 0.8),
+        ),
+        boxShadow: _hover ? Palette.shadowLg : Palette.shadow,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: widget.onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    IconTile(widget.icon, size: 40, color: widget.color),
+                    const Spacer(),
+                    DuoIcon(
+                      Ico.arrowRight,
+                      size: 18,
+                      color: _hover ? widget.color : Palette.muted,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  widget.title,
+                  maxLines: 2,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14.5,
+                    color: Palette.ink,
+                    height: 1.25,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  widget.subtitle,
+                  maxLines: 2,
+                  style: const TextStyle(fontSize: 12, color: Palette.muted),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Hero ustidagi shisha effektli kichik karta.
+class _GlassStat extends StatelessWidget {
+  const _GlassStat(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Container(
+      padding: EdgeInsets.all(isWide(context) ? 16 : 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: 0.10),
+            Colors.white.withValues(alpha: 0.03),
+          ],
+        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+      ),
+      child: child,
+    ),
+  );
 }
 
 class _TimeControls extends StatelessWidget {
@@ -345,14 +538,35 @@ class _TimeControls extends StatelessWidget {
     required this.atNow,
     required this.onPlay,
     required this.onNow,
+    required this.input,
   });
 
   final String label;
   final bool playing, atNow;
   final VoidCallback onPlay, onNow;
+  final Widget input;
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 760;
+    final head = _head(MediaQuery.sizeOf(context).width >= 480);
+    if (wide) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(child: head),
+          const SizedBox(width: 16),
+          input,
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [head, const SizedBox(height: 14), input],
+    );
+  }
+
+  Widget _head(bool roomy) => Row(
     children: [
       IconButton.filled(
         onPressed: onPlay,
@@ -393,7 +607,7 @@ class _TimeControls extends StatelessWidget {
         TextButton(
           onPressed: onNow,
           style: TextButton.styleFrom(foregroundColor: Palette.sky),
-          child: const Text('Hozirgi oyga qaytish'),
+          child: Text(roomy ? 'Hozirgi oyga qaytish' : 'Bugun'),
         ),
     ],
   );

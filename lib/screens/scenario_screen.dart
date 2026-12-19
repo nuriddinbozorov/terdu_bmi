@@ -228,8 +228,8 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
       children: [
         const Centered(
           child: PageBanner(
-            image: 'assets/images/hero.jpg',
-            alignment: Alignment(-0.6, 0.6),
+            image: 'assets/images/scenario.jpg',
+            alignment: Alignment(0.5, 0.1),
             icon: Ico.scenarios,
             eyebrow: "Iqlim o'zgarishi ssenariylari",
             title: "Agar harorat ko'tarilsa va yog'in kamaysa-chi?",

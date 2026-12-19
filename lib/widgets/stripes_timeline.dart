@@ -14,7 +14,11 @@ class StripesTimeline extends StatelessWidget {
     required this.onChanged,
     this.height = 46,
     this.onDark = true,
+    this.range,
   });
+
+  /// Belgilangan oraliq (vaqt shkalasi indekslari), masalan qo'lda kiritilgan yillar.
+  final (int, int)? range;
 
   final List<double> values;
   final List<TimePoint> timeline;
@@ -40,7 +44,7 @@ class StripesTimeline extends StatelessWidget {
               onHorizontalDragUpdate: (d) => onChanged(at(d.localPosition.dx)),
               child: CustomPaint(
                 size: Size(w, height),
-                painter: _StripesPainter(values, timeline, index, onDark),
+                painter: _StripesPainter(values, timeline, index, onDark, range),
               ),
             ),
           ),
@@ -62,12 +66,13 @@ class StripesTimeline extends StatelessWidget {
 }
 
 class _StripesPainter extends CustomPainter {
-  _StripesPainter(this.v, this.t, this.index, this.onDark);
+  _StripesPainter(this.v, this.t, this.index, this.onDark, this.range);
 
   final List<double> v;
   final List<TimePoint> t;
   final int index;
   final bool onDark;
+  final (int, int)? range;
 
   @override
   void paint(Canvas canvas, Size s) {
@@ -97,6 +102,22 @@ class _StripesPainter extends CustomPainter {
           ..strokeWidth = 1,
       );
     }
+    // qo'lda tanlangan oraliq: tashqarisi xiralashtiriladi, oraliq ramkaga olinadi
+    if (range != null) {
+      final a = range!.$1 * dx, b = (range!.$2 + 1) * dx;
+      final dim = Paint()
+        ..color = (onDark ? Palette.ink : Colors.white).withValues(alpha: 0.55);
+      canvas.drawRect(Rect.fromLTRB(0, 0, a, s.height), dim);
+      canvas.drawRect(Rect.fromLTRB(b, 0, s.width, s.height), dim);
+      canvas.drawRect(
+        Rect.fromLTRB(a, -2, b, s.height + 2),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = onDark ? Colors.white : Palette.ink,
+      );
+      return;
+    }
     // tanlangan oy belgisi
     final x = (index + 0.5) * dx;
     final c = onDark ? Colors.white : Palette.ink;
@@ -116,7 +137,8 @@ class _StripesPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StripesPainter old) => old.index != index || old.v != v;
+  bool shouldRepaint(_StripesPainter old) =>
+      old.index != index || old.v != v || old.range != range;
 }
 
 class _YearsPainter extends CustomPainter {

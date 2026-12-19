@@ -6,6 +6,7 @@ import '../data/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../ui/format.dart';
+import 'brand.dart';
 import 'icons.dart';
 
 /// Asosiy karta: oq fon, katta radius, yumshoq soya.
@@ -447,4 +448,113 @@ class SourceNote extends StatelessWidget {
       style: const TextStyle(fontSize: 11, color: Palette.muted),
     ),
   );
+}
+
+/// Sahifa oxiridagi to'q rangli pastki qism: loyiha, manbalar va yangilanish.
+class SiteFooter extends StatelessWidget {
+  const SiteFooter({super.key, required this.sources});
+
+  final String sources;
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = isWide(context);
+    const head = TextStyle(
+      color: Colors.white38,
+      fontSize: 10.5,
+      letterSpacing: 1.3,
+      fontWeight: FontWeight.w800,
+    );
+    const body = TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.55);
+    final about = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const AppLogo(size: 34),
+            const SizedBox(width: 10),
+            const Flexible(
+              child: Text(
+                'Suv tanqisligi monitoringi',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          "O'zbekistonning 14 hududi bo'yicha 12 oylik suv tanqisligi indeksi (STI-12) "
+          "monitoringi va mashinali o'qitish (Random Forest) asosidagi 6 oylik prognoz.",
+          style: body,
+        ),
+      ],
+    );
+    final src = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text("MA'LUMOT MANBALARI", style: head),
+        const SizedBox(height: 10),
+        Text(sources, style: body),
+      ],
+    );
+    const upd = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('YANGILANISH', style: head),
+        SizedBox(height: 10),
+        Text(
+          "Iqlim ma'lumotlari va model har oy avtomatik qayta hisoblanadi. "
+          "Ob-havo — har safar sahifa ochilganda.",
+          style: body,
+        ),
+      ],
+    );
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Palette.ink, Color(0xFF041420)],
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(0, 36, 0, 28),
+      child: Centered(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (wide)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 5, child: about),
+                  const SizedBox(width: 40),
+                  Expanded(flex: 5, child: src),
+                  const SizedBox(width: 40),
+                  const Expanded(flex: 4, child: upd),
+                ],
+              )
+            else ...[
+              about,
+              const SizedBox(height: 24),
+              src,
+              const SizedBox(height: 24),
+              upd,
+            ],
+            const SizedBox(height: 28),
+            Container(height: 1, color: Colors.white10),
+            const SizedBox(height: 14),
+            const Text(
+              'Ochiq ilmiy ma\'lumotlar asosida · Barcha manbalar bepul va ochiq',
+              style: TextStyle(color: Colors.white38, fontSize: 11.5),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

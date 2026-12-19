@@ -16,6 +16,7 @@ import 'theme/palette.dart';
 import 'widgets/brand.dart';
 import 'widgets/common.dart';
 import 'widgets/icons.dart';
+import 'widgets/weather_bubble.dart';
 
 void main() => runApp(const WaterApp());
 
@@ -159,7 +160,15 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     final q = Uri.base.queryParameters;
     final i = _slugs.indexOf(q['bolim'] ?? '');
-    if (i >= 0) _index = i;
+    if (i >= 0) {
+      _index = i;
+      // Telefonda ob-havo alohida sahifa emas — suzuvchi oynada ochiladi
+      if (i == 1) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !isWide(context)) _select(1);
+        });
+      }
+    }
     final hudud = q['hudud'];
     if (hudud != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -183,7 +192,25 @@ class _HomeShellState extends State<HomeShell> {
     (Ico.ai, 'AI tahlil', "Ma'lumotlardan so'rang"),
   ];
 
-  void _select(int i) => setState(() => _index = i);
+  /// Telefondagi pastki menyu bo'limlari (ob-havo — suzuvchi tugmada).
+  static const _mobileTabs = [0, 2, 3, 4, 5];
+
+  void _select(int i) {
+    if (i == 1 && !isWide(context)) {
+      if (_index == 1) setState(() => _index = 0);
+      showWeatherSheet(
+        context,
+        builder: (ctx) => WeatherScreen(
+          onOpenTab: (t) {
+            Navigator.of(ctx).pop();
+            _select(t);
+          },
+        ),
+      );
+      return;
+    }
+    setState(() => _index = i);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -209,40 +236,151 @@ class _HomeShellState extends State<HomeShell> {
         ),
       );
     }
+    // Telefon: ob-havo sahifalar ro'yxatida emas, uning o'rniga suzuvchi tugma
+    final page = _mobileTabs.contains(_index) ? _index : 0;
     return Scaffold(
       body: Column(
         children: [
           const _MobileBar(),
-          Expanded(child: pages),
+          Expanded(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: IndexedStack(
+                    index: page,
+                    children: [
+                      for (var i = 0; i < pages.children.length; i++)
+                        i == 1 ? const SizedBox.shrink() : pages.children[i],
+                    ],
+                  ),
+                ),
+                Positioned.fill(
+                  child: FloatingWeatherButton(onOpen: () => _select(1)),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        height: 66,
-        backgroundColor: Palette.surface,
-        surfaceTintColor: Colors.transparent,
-        indicatorColor: Palette.waterLight,
-        selectedIndex: _index,
-        onDestinationSelected: _select,
-        labelBehavior: MediaQuery.sizeOf(context).width < 480
-            ? NavigationDestinationLabelBehavior.onlyShowSelected
-            : NavigationDestinationLabelBehavior.alwaysShow,
-        destinations: [
-          for (final t in _tabs)
-            NavigationDestination(
-              icon: DuoIcon(t.$1, color: Palette.muted, size: 22),
-              selectedIcon: DuoIcon(
-                t.$1,
-                color: Palette.water,
-                size: 22,
-                tone: 0.45,
-              ),
-              label: t.$2,
-              tooltip: t.$3,
-            ),
+      bottomNavigationBar: _Dock(
+        items: [
+          for (final i in _mobileTabs)
+            (_tabs[i].$1, _tabs[i].$2),
         ],
+        index: _mobileTabs.indexOf(page),
+        onSelect: (k) => _select(_mobileTabs[k]),
       ),
     );
   }
+}
+
+/// Telefon: pastki "dok" menyu — to'q fon, har bir bo'lim nomi doim ko'rinadi.
+class _Dock extends StatelessWidget {
+  const _Dock({
+    required this.items,
+    required this.index,
+    required this.onSelect,
+  });
+
+  final List<(Duo, String)> items;
+  final int index;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: Palette.paper,
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+        child: Container(
+          height: 64,
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Palette.inkSoft, Palette.ink],
+            ),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            boxShadow: Palette.shadowLg,
+          ),
+          child: Row(
+            children: [
+              for (var k = 0; k < items.length; k++)
+                Expanded(
+                  child: _DockItem(
+                    icon: items[k].$1,
+                    label: items[k].$2,
+                    active: k == index,
+                    onTap: () => onSelect(k),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _DockItem extends StatelessWidget {
+  const _DockItem({
+    required this.icon,
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final Duo icon;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    selected: active,
+    button: true,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(17),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(17),
+          color: active
+              ? Colors.white.withValues(alpha: 0.11)
+              : Colors.transparent,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            DuoIcon(
+              icon,
+              size: 21,
+              color: active ? Palette.sky : Colors.white60,
+              tone: active ? 0.45 : 0.25,
+            ),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                  color: active ? Colors.white : Colors.white60,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Kompyuter/veb: chap yon panel.

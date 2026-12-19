@@ -164,9 +164,29 @@ void main() {
         find.text('VAQT MASHINASI · 1981 → BUGUN → PROGNOZ'),
         findsOneWidget,
       );
-      if (size.width > 900) {
-        expect(find.text('Eng quruq 5 hudud'), findsOneWidget);
-      }
+      // Yilni qo'lda kiritish: 2000–2005 oralig'i ma'lumotlari chiqadi
+      await tester.enterText(find.byType(TextField).at(0), '2000');
+      await tester.enterText(find.byType(TextField).at(1), '2005');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text("2000–2005 · o'rtacha STI-12"), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.text('2000–2005 yillar'),
+        find.byType(ListView).first,
+        const Offset(0, -300),
+      );
+      expect(find.text('2000–2005 yillar'), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.text('Eng quruq 5 hudud'),
+        find.byType(ListView).first,
+        const Offset(0, -300),
+      );
+      await tester.drag(find.byType(ListView).first, const Offset(0, 8000));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(0), '1900');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('yillar uchun mavjud'), findsOneWidget);
 
       // Monitoring sahifasini oxirigacha aylantirish
       await tester.drag(find.byType(ListView).first, const Offset(0, -4000));
@@ -197,6 +217,12 @@ void main() {
       await tester.tap(find.text('Namangan').last);
       await tester.pumpAndSettle();
       expect(find.text('Namangan viloyati'), findsWidgets);
+      // Telefonda ob-havo pastdan chiqqan oynada — yopiladi
+      final close = find.byKey(const Key('weather-sheet-close'));
+      if (close.evaluate().isNotEmpty) {
+        await tester.tap(close);
+        await tester.pumpAndSettle();
+      }
 
       // Hududlar
       await openTab(tester, 'Hududlar');
@@ -305,6 +331,10 @@ Map<String, dynamic> _fakeWeather(double lat) {
 
 /// Bo'limni ochish: telefonda pastki menyu (yorliq yashirin bo'lishi mumkin), kompyuterda yon panel.
 Future<void> openTab(WidgetTester tester, String name) async {
+  final bubble = find.byKey(const Key('weather-bubble'));
+  if (name == 'Ob-havo' && bubble.evaluate().isNotEmpty) {
+    return tester.tap(bubble);
+  }
   final nav = find.widgetWithText(NavigationDestination, name);
   await tester.tap(nav.evaluate().isNotEmpty ? nav : find.text(name).last);
 }
