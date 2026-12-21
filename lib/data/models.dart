@@ -1,3 +1,5 @@
+import '../i18n/i18n.dart';
+
 // Ilova ma'lumotlari modellari. Manba: assets/data/app_data.json (ml/04_export.py yaratadi).
 
 double? _d(dynamic v) => v == null ? null : (v as num).toDouble();
@@ -116,22 +118,29 @@ class RetroSummary {
 }
 
 class Importance {
-  Importance({required this.feature, required this.name, required this.value});
+  Importance({
+    required this.feature,
+    required this.rawName,
+    required this.value,
+  });
 
   factory Importance.fromJson(Map<String, dynamic> j) => Importance(
     feature: j['feature'],
-    name: j['name'],
+    rawName: j['name'],
     value: _d(j['value'])!,
   );
 
-  final String feature, name;
+  final String feature, rawName;
+
+  /// Belgining nomi joriy tilda.
+  String get name => featureName(feature, rawName);
   final double value;
 }
 
 class Region {
   Region({
     required this.id,
-    required this.name,
+    required this.rawName,
     required this.lat,
     required this.lon,
     required this.current,
@@ -149,7 +158,7 @@ class Region {
     final values = h['sti'] as List;
     return Region(
       id: j['id'],
-      name: j['name'],
+      rawName: j['name'],
       lat: _d(j['lat'])!,
       lon: _d(j['lon'])!,
       current: MonthValue(
@@ -173,7 +182,15 @@ class Region {
     );
   }
 
-  final String id, name;
+  final String id, rawName;
+
+  /// Hududning to'liq nomi joriy tilda.
+  String get name => regionName(id, rawName);
+
+  /// Qisqa nomi ("Andijon viloyati" -> "Andijon").
+  String get shortName =>
+      regionShortName(id) ??
+      rawName.replaceAll(' viloyati', '').replaceAll(' Respublikasi', '');
   final double lat, lon;
   final MonthValue current;
   final List<MonthValue> history;

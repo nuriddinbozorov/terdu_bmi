@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="uz">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -77,6 +77,34 @@
     <div class="bar"></div>
   </div>
   <script>
+    // Til: ?til= havolasi, keyin saqlangan tanlov (lib/platform/lang_store_web.dart)
+    (function () {
+      var T = {
+        uz: ['Suv tanqisligi monitoringi', 'Yuklanmoqda…'],
+        ru: ['Мониторинг дефицита воды', 'Загрузка…'],
+        en: ['Water Scarcity Monitor', 'Loading…']
+      };
+      function apply(code) {
+        if (!T[code]) return;
+        document.documentElement.lang = code;
+        document.title = T[code][0];
+        var s = document.getElementById('splash');
+        if (s) {
+          s.querySelector('.title').textContent = T[code][0];
+          s.querySelector('.sub').textContent = T[code][1];
+        }
+      }
+      window.appLangGet = function () {
+        try { return localStorage.getItem('til'); } catch (e) { return null; }
+      };
+      window.appLangSet = function (code) {
+        try { localStorage.setItem('til', code); } catch (e) {}
+        apply(code);
+      };
+      var q = new URLSearchParams(location.search);
+      var code = (q.get('til') || q.get('lang') || window.appLangGet() || 'uz').toLowerCase();
+      apply(code);
+    })();
     // Flutter ilova ma'lumotlarni yuklab bo'lgach chaqiradi (lib/platform/web_splash_web.dart)
     window.hideSplash = function () {
       var s = document.getElementById('splash');

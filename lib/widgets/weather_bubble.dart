@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_state.dart';
+import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../ui/format.dart';
@@ -92,7 +93,11 @@ class _Bubble extends StatelessWidget {
     final w = st.live?.byRegion['toshkent_sh'];
     return Semantics(
       button: true,
-      label: "Ob-havo bo'limini ochish",
+      label: t(
+        "Ob-havo bo'limini ochish",
+        'Открыть раздел погоды',
+        'Open the weather section',
+      ),
       child: AnimatedScale(
         scale: lifted ? 1.08 : 1,
         duration: const Duration(milliseconds: 140),
@@ -142,10 +147,10 @@ class _Bubble extends StatelessWidget {
                         fontFeatures: tabular,
                       ),
                     ),
-                    const Text(
-                      'Ob-havo',
+                    Text(
+                      t('Ob-havo', 'Погода', 'Weather'),
                       maxLines: 1,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: Colors.white60,
                         fontSize: 9.5,
                         fontWeight: FontWeight.w700,
@@ -199,10 +204,14 @@ Future<void> showWeatherSheet(
                     children: [
                       const DuoIcon(Ico.weather, size: 20, color: Palette.sky),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Ob-havo va prognoz',
-                          style: TextStyle(
+                          t(
+                            'Ob-havo va prognoz',
+                            'Погода и прогноз',
+                            'Weather and forecast',
+                          ),
+                          style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w800,
                             fontSize: 15,
@@ -211,7 +220,7 @@ Future<void> showWeatherSheet(
                       ),
                       IconButton(
                         key: const Key('weather-sheet-close'),
-                        tooltip: 'Yopish',
+                        tooltip: t('Yopish', 'Закрыть', 'Close'),
                         onPressed: () => Navigator.of(ctx).pop(),
                         icon: const Icon(
                           Icons.close_rounded,

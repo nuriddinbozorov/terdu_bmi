@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../i18n/i18n.dart';
 import 'models.dart';
 
 /// Open-Meteo (bepul, kalitsiz) orqali jonli ob-havo: joriy holat, 48 soatlik va 16 kunlik
@@ -188,19 +189,19 @@ RegionWeather parseRegionWeather(Map<String, dynamic> j) {
   );
 }
 
-/// WMO ob-havo kodlari (qisqa o'zbekcha tavsif).
+/// WMO ob-havo kodlari (qisqa tavsif, joriy tilda).
 String weatherText(int code) => switch (code) {
-  0 => 'Ochiq osmon',
-  1 => 'Asosan ochiq',
-  2 => 'Qisman bulutli',
-  3 => 'Bulutli',
-  45 || 48 => 'Tuman',
-  >= 51 && <= 57 => 'Mayda yomg\'ir',
-  >= 61 && <= 67 => 'Yomg\'ir',
-  >= 71 && <= 77 => 'Qor',
-  >= 80 && <= 82 => 'Jala',
-  85 || 86 => 'Qor yog\'ishi',
-  >= 95 => 'Momaqaldiroq',
+  0 => t('Ochiq osmon', 'Ясно', 'Clear sky'),
+  1 => t('Asosan ochiq', 'Преимущественно ясно', 'Mainly clear'),
+  2 => t('Qisman bulutli', 'Переменная облачность', 'Partly cloudy'),
+  3 => t('Bulutli', 'Облачно', 'Cloudy'),
+  45 || 48 => t('Tuman', 'Туман', 'Fog'),
+  >= 51 && <= 57 => t('Mayda yomg\'ir', 'Морось', 'Drizzle'),
+  >= 61 && <= 67 => t('Yomg\'ir', 'Дождь', 'Rain'),
+  >= 71 && <= 77 => t('Qor', 'Снег', 'Snow'),
+  >= 80 && <= 82 => t('Jala', 'Ливень', 'Showers'),
+  85 || 86 => t('Qor yog\'ishi', 'Снегопад', 'Snow showers'),
+  >= 95 => t('Momaqaldiroq', 'Гроза', 'Thunderstorm'),
   _ => '—',
 };
 
@@ -219,26 +220,26 @@ Sky skyOf(int code) => switch (code) {
   _ => Sky.cloudy,
 };
 
-/// Shamol yo'nalishi (8 rumb, o'zbekcha).
+/// Shamol yo'nalishi (8 rumb, joriy tilda).
 String windDirText(double deg) {
-  const names = [
-    'shimol',
-    'shimoli-sharq',
-    'sharq',
-    'janubi-sharq',
-    'janub',
-    "janubi-g'arb",
-    "g'arb",
-    "shimoli-g'arb",
+  final names = [
+    t('shimol', 'С', 'N'),
+    t('shimoli-sharq', 'СВ', 'NE'),
+    t('sharq', 'В', 'E'),
+    t('janubi-sharq', 'ЮВ', 'SE'),
+    t('janub', 'Ю', 'S'),
+    t("janubi-g'arb", 'ЮЗ', 'SW'),
+    t("g'arb", 'З', 'W'),
+    t("shimoli-g'arb", 'СЗ', 'NW'),
   ];
   return names[((deg % 360) / 45).round() % 8];
 }
 
 /// UV indeksi darajasi.
 String uvText(double uv) => uv < 3
-    ? 'past'
+    ? t('past', 'низкий', 'low')
     : uv < 6
-    ? "o'rtacha"
+    ? t("o'rtacha", 'средний', 'moderate')
     : uv < 8
-    ? 'yuqori'
-    : 'juda yuqori';
+    ? t('yuqori', 'высокий', 'high')
+    : t('juda yuqori', 'очень высокий', 'very high');

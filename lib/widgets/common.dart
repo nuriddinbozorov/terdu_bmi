@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../ui/format.dart';
@@ -336,11 +337,21 @@ class StiLegend extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              Expanded(child: Text('−2,5 quruq', style: style, maxLines: 1)),
-              Text("0 me'yor", style: style, maxLines: 1),
               Expanded(
                 child: Text(
-                  'nam +2,5',
+                  t('−2,5 quruq', '−2,5 сухо', '−2.5 dry'),
+                  style: style,
+                  maxLines: 1,
+                ),
+              ),
+              Text(
+                t("0 me'yor", '0 норма', '0 normal'),
+                style: style,
+                maxLines: 1,
+              ),
+              Expanded(
+                child: Text(
+                  t('nam +2,5', 'влажно +2,5', 'wet +2.5'),
                   style: style,
                   maxLines: 1,
                   textAlign: TextAlign.right,
@@ -473,10 +484,14 @@ class SiteFooter extends StatelessWidget {
           children: [
             const AppLogo(size: 34),
             const SizedBox(width: 10),
-            const Flexible(
+            Flexible(
               child: Text(
-                'Suv tanqisligi monitoringi',
-                style: TextStyle(
+                t(
+                  'Suv tanqisligi monitoringi',
+                  'Мониторинг дефицита воды',
+                  'Water scarcity monitoring',
+                ),
+                style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w800,
                   fontSize: 15,
@@ -486,9 +501,15 @@ class SiteFooter extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        const Text(
-          "O'zbekistonning 14 hududi bo'yicha 12 oylik suv tanqisligi indeksi (STI-12) "
-          "monitoringi va mashinali o'qitish (Random Forest) asosidagi 6 oylik prognoz.",
+        Text(
+          t(
+            "O'zbekistonning 14 hududi bo'yicha 12 oylik suv tanqisligi indeksi (STI-12) "
+                "monitoringi va mashinali o'qitish (Random Forest) asosidagi 6 oylik prognoz.",
+            'Мониторинг 12-месячного индекса дефицита воды (STI-12) по 14 регионам '
+                'Узбекистана и 6-месячный прогноз на основе машинного обучения (Random Forest).',
+            'Monitoring of the 12-month water scarcity index (STI-12) across 14 regions of '
+                'Uzbekistan and a 6-month forecast based on machine learning (Random Forest).',
+          ),
           style: body,
         ),
       ],
@@ -496,19 +517,28 @@ class SiteFooter extends StatelessWidget {
     final src = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text("MA'LUMOT MANBALARI", style: head),
+        Text(
+          t("MA'LUMOT MANBALARI", 'ИСТОЧНИКИ ДАННЫХ', 'DATA SOURCES'),
+          style: head,
+        ),
         const SizedBox(height: 10),
         Text(sources, style: body),
       ],
     );
-    const upd = Column(
+    final upd = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('YANGILANISH', style: head),
-        SizedBox(height: 10),
+        Text(t('YANGILANISH', 'ОБНОВЛЕНИЕ', 'UPDATES'), style: head),
+        const SizedBox(height: 10),
         Text(
-          "Iqlim ma'lumotlari va model har oy avtomatik qayta hisoblanadi. "
-          "Ob-havo — har safar sahifa ochilganda.",
+          t(
+            "Iqlim ma'lumotlari va model har oy avtomatik qayta hisoblanadi. "
+                "Ob-havo — har safar sahifa ochilganda.",
+            'Климатические данные и модель автоматически пересчитываются каждый месяц. '
+                'Погода — при каждом открытии страницы.',
+            'Climate data and the model are recalculated automatically every month. '
+                'Weather is refreshed each time the page is opened.',
+          ),
           style: body,
         ),
       ],
@@ -535,7 +565,7 @@ class SiteFooter extends StatelessWidget {
                   const SizedBox(width: 40),
                   Expanded(flex: 5, child: src),
                   const SizedBox(width: 40),
-                  const Expanded(flex: 4, child: upd),
+                  Expanded(flex: 4, child: upd),
                 ],
               )
             else ...[
@@ -548,9 +578,13 @@ class SiteFooter extends StatelessWidget {
             const SizedBox(height: 28),
             Container(height: 1, color: Colors.white10),
             const SizedBox(height: 14),
-            const Text(
-              'Ochiq ilmiy ma\'lumotlar asosida · Barcha manbalar bepul va ochiq',
-              style: TextStyle(color: Colors.white38, fontSize: 11.5),
+            Text(
+              t(
+                'Ochiq ilmiy ma\'lumotlar asosida · Barcha manbalar bepul va ochiq',
+                'На основе открытых научных данных · Все источники бесплатны и открыты',
+                'Based on open scientific data · All sources are free and open',
+              ),
+              style: const TextStyle(color: Colors.white38, fontSize: 11.5),
             ),
           ],
         ),

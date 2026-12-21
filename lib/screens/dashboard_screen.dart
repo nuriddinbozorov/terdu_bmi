@@ -17,6 +17,7 @@ import '../widgets/uz_map.dart';
 import '../widgets/year_explorer.dart';
 import 'region_screen.dart';
 import '../widgets/icons.dart';
+import '../i18n/i18n.dart';
 
 /// Bosh sahifa: xarita, vaqt mashinasi, jonli kuzatuv va uzoq muddatli o'zgarishlar.
 class DashboardScreen extends StatefulWidget {
@@ -129,9 +130,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(height: 22),
                   _TimeControls(
                     label: _rangeOnMap
-                        ? "$yFrom–$yTo · o'rtacha STI-12"
+                        ? t(
+                            "$yFrom–$yTo · o'rtacha STI-12",
+                            '$yFrom–$yTo · среднее STI-12',
+                            '$yFrom–$yTo · mean STI-12',
+                          )
                         : '${monthYear(tp.year, tp.month)} · '
-                              '${tp.isForecast ? 'prognoz' : 'kuzatuv'}',
+                              '${tp.isForecast ? t('prognoz', 'прогноз', 'forecast') : t('kuzatuv', 'наблюдение', 'observed')}',
                     playing: _timer != null,
                     atNow: idx == now && _years == null,
                     onPlay: () => _togglePlay(timeline.length, idx),
@@ -165,10 +170,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         : null,
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    "Har bir ingichka chiziq — bir oy (mamlakat o'rtachasi). Chiziqlar ustida "
-                    "surib, istalgan oyga o'ting; o'ng chetdagi past chiziqlar — 6 oylik prognoz.",
-                    style: TextStyle(color: Colors.white54, fontSize: 11.5),
+                  Text(
+                    t(
+                      "Har bir ingichka chiziq — bir oy (mamlakat o'rtachasi). Chiziqlar ustida "
+                          "surib, istalgan oyga o'ting; o'ng chetdagi past chiziqlar — 6 oylik prognoz.",
+                      'Каждая тонкая полоса — один месяц (среднее по стране). Проведите по полосам, '
+                          'чтобы перейти к любому месяцу; низкие полосы справа — прогноз на 6 месяцев.',
+                      'Each thin stripe is one month (national mean). Drag across the stripes to jump '
+                          'to any month; the short stripes on the right are the 6-month forecast.',
+                    ),
+                    style: const TextStyle(
+                      color: Colors.white54,
+                      fontSize: 11.5,
+                    ),
                   ),
                 ],
               ),
@@ -209,9 +223,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Centered(child: _ExploreGrid(onOpenTab: widget.onOpenTab)),
         const SizedBox(height: 40),
         SiteFooter(
-          sources:
-              "NASA POWER (MERRA-2) oylik iqlim ma'lumotlari · Open-Meteo jonli ob-havo · "
-              "${st.geo.source}. Me'yor davri: ${data.meta.basePeriod}.",
+          sources: t(
+            "NASA POWER (MERRA-2) oylik iqlim ma'lumotlari · Open-Meteo jonli ob-havo · "
+                "${st.geo.source}. Me'yor davri: ${data.meta.basePeriod}.",
+            'NASA POWER (MERRA-2) — месячные климатические данные · Open-Meteo — погода в реальном времени · '
+                '${st.geo.source}. Базовый период: ${data.meta.basePeriod}.',
+            'NASA POWER (MERRA-2) monthly climate data · Open-Meteo live weather · '
+                '${st.geo.source}. Baseline period: ${data.meta.basePeriod}.',
+          ),
         ),
       ],
     );
@@ -235,7 +254,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               final r = data.region(id);
               final v = _mapValue(r, idx);
               final when = _rangeOnMap
-                  ? "${_years!.$1}–${_years!.$2} o'rtachasi"
+                  ? t(
+                      "${_years!.$1}–${_years!.$2} o'rtachasi",
+                      'среднее ${_years!.$1}–${_years!.$2}',
+                      '${_years!.$1}–${_years!.$2} mean',
+                    )
                   : monthYear(tp.year, tp.month);
               return '${r.name}\n$when: STI-12 ${fmt(v)}\n'
                   '${levelLabel(levelFromSti(v))}';
@@ -249,9 +272,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const StiLegend(onDark: true, width: 240),
             const Spacer(),
             if (wide)
-              const Text(
-                'Hududni bosing — batafsil',
-                style: TextStyle(color: Colors.white54, fontSize: 11.5),
+              Text(
+                t(
+                  'Hududni bosing — batafsil',
+                  'Нажмите на регион — подробнее',
+                  'Click a region for details',
+                ),
+                style: const TextStyle(color: Colors.white54, fontSize: 11.5),
               ),
           ],
         ),
@@ -280,12 +307,28 @@ class _HeroText extends StatelessWidget {
         )
         .toList();
     final headline = national <= -1
-        ? "Mamlakatda suv tanqisligi kuzatilmoqda"
+        ? t(
+            'Mamlakatda suv tanqisligi kuzatilmoqda',
+            'В стране наблюдается дефицит воды',
+            'The country is facing water scarcity',
+          )
         : national < -0.3
-        ? "Suv balansi me'yordan past"
+        ? t(
+            "Suv balansi me'yordan past",
+            'Водный баланс ниже нормы',
+            'Water balance below normal',
+          )
         : national > 0.3
-        ? "Suv balansi me'yordan yuqori"
-        : "Suv balansi me'yor atrofida";
+        ? t(
+            "Suv balansi me'yordan yuqori",
+            'Водный баланс выше нормы',
+            'Water balance above normal',
+          )
+        : t(
+            "Suv balansi me'yor atrofida",
+            'Водный баланс около нормы',
+            'Water balance near normal',
+          );
     final worst = data.regions.reduce(
       (a, b) => a.current.sti <= b.current.sti ? a : b,
     );
@@ -295,7 +338,7 @@ class _HeroText extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Eyebrow(
-          'Holat · ${monthYear(cur.year, cur.month)}',
+          '${t('Holat', 'Состояние', 'Status')} · ${monthYear(cur.year, cur.month)}',
           color: Palette.sky,
         ),
         const SizedBox(height: 10),
@@ -312,9 +355,17 @@ class _HeroText extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          "12 oylik suv tanqisligi indeksi (STI-12) yog'in va bug'lanish farqini 1981–2010 "
-          "yillar me'yori bilan solishtiradi. Eng og'ir holat — ${worst.name} "
-          "(${fmt(worst.current.sti)}).",
+          t(
+            "12 oylik suv tanqisligi indeksi (STI-12) yog'in va bug'lanish farqini 1981–2010 "
+                "yillar me'yori bilan solishtiradi. Eng og'ir holat — ${worst.name} "
+                "(${fmt(worst.current.sti)}).",
+            'Индекс дефицита воды за 12 месяцев (STI-12) сравнивает разницу осадков и испарения '
+                'с нормой 1981–2010 гг. Наиболее тяжёлое положение — ${worst.name} '
+                '(${fmt(worst.current.sti)}).',
+            'The 12-month water scarcity index (STI-12) compares precipitation minus evaporation '
+                'with the 1981–2010 baseline. The worst situation is in ${worst.name} '
+                '(${fmt(worst.current.sti)}).',
+          ),
           style: const TextStyle(
             color: Colors.white70,
             fontSize: 14.5,
@@ -328,9 +379,13 @@ class _HeroText extends StatelessWidget {
             children: [
               _GlassStat(
                 StatBlock(
-                  label: "O'rtacha STI-12",
+                  label: t("O'rtacha STI-12", 'Среднее STI-12', 'Mean STI-12'),
                   value: fmt(national),
-                  note: '14 hudud bo\'yicha',
+                  note: t(
+                    "14 hudud bo'yicha",
+                    'по 14 регионам',
+                    'across 14 regions',
+                  ),
                   color: stiColor(national).computeLuminance() > 0.5
                       ? Colors.white
                       : stiColor(national),
@@ -341,12 +396,12 @@ class _HeroText extends StatelessWidget {
               const SizedBox(width: 10),
               _GlassStat(
                 StatBlock(
-                  label: 'Tanqislikda',
+                  label: t('Tanqislikda', 'В дефиците', 'In deficit'),
                   value: '${deficit.length}',
                   unit: '/ 14',
                   note: deficit.isEmpty
-                      ? 'hozircha yo\'q'
-                      : deficit.map((r) => shortName(r.name)).join(', '),
+                      ? t("hozircha yo'q", 'пока нет', 'none so far')
+                      : deficit.map((r) => r.shortName).join(', '),
                   onDark: true,
                   width: double.infinity,
                 ),
@@ -354,12 +409,16 @@ class _HeroText extends StatelessWidget {
               const SizedBox(width: 10),
               _GlassStat(
                 StatBlock(
-                  label: '3 oylik xavf',
+                  label: t('3 oylik xavf', 'Риск на 3 мес.', '3-month risk'),
                   value: '${risk.length}',
-                  unit: 'hudud',
+                  unit: t('hudud', 'рег.', 'regions'),
                   note: risk.isEmpty
-                      ? 'tanqislik kutilmaydi'
-                      : risk.map((r) => shortName(r.name)).join(', '),
+                      ? t(
+                          'tanqislik kutilmaydi',
+                          'дефицит не ожидается',
+                          'no deficit expected',
+                        )
+                      : risk.map((r) => r.shortName).join(', '),
                   onDark: true,
                   width: double.infinity,
                 ),
@@ -380,16 +439,56 @@ class _ExploreGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const items = [
-      (1, Ico.weather, 'Ob-havo va prognoz', '16 kunlik prognoz, suv balansi', Palette.precip),
-      (2, Ico.regions, 'Hududlarni solishtirish', '14 hudud, tarix va prognoz', Palette.water),
-      (3, Ico.scenarios, 'Iqlim ssenariylari', "Harorat va yog'in o'zgarsa", Palette.ochre),
-      (4, Ico.method, 'Model va metodika', 'Random Forest, aniqlik', Palette.forecast),
+    final items = [
+      (
+        1,
+        Ico.weather,
+        t('Ob-havo va prognoz', 'Погода и прогноз', 'Weather and forecast'),
+        t(
+          '16 kunlik prognoz, suv balansi',
+          'Прогноз на 16 дней, водный баланс',
+          '16-day forecast, water balance',
+        ),
+        Palette.precip,
+      ),
+      (
+        2,
+        Ico.regions,
+        t('Hududlarni solishtirish', 'Сравнение регионов', 'Compare regions'),
+        t(
+          '14 hudud, tarix va prognoz',
+          '14 регионов, история и прогноз',
+          '14 regions, history and forecast',
+        ),
+        Palette.water,
+      ),
+      (
+        3,
+        Ico.scenarios,
+        t('Iqlim ssenariylari', 'Климатические сценарии', 'Climate scenarios'),
+        t(
+          "Harorat va yog'in o'zgarsa",
+          'Если изменятся температура и осадки',
+          'If temperature and precipitation change',
+        ),
+        Palette.ochre,
+      ),
+      (
+        4,
+        Ico.method,
+        t('Model va metodika', 'Модель и методика', 'Model and methodology'),
+        t(
+          'Random Forest, aniqlik',
+          'Random Forest, точность',
+          'Random Forest, accuracy',
+        ),
+        Palette.forecast,
+      ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Eyebrow('Batafsil tahlil'),
+        Eyebrow(t('Batafsil tahlil', 'Подробный анализ', 'Detailed analysis')),
         const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, c) {
@@ -570,7 +669,13 @@ class _TimeControls extends StatelessWidget {
     children: [
       IconButton.filled(
         onPressed: onPlay,
-        tooltip: playing ? "To'xtatish" : "1981 yildan boshlab ko'rsatish",
+        tooltip: playing
+            ? t("To'xtatish", 'Остановить', 'Pause')
+            : t(
+                "1981 yildan boshlab ko'rsatish",
+                'Показать с 1981 года',
+                'Play from 1981',
+              ),
         style: IconButton.styleFrom(
           backgroundColor: Palette.sky,
           foregroundColor: Palette.ink,
@@ -582,9 +687,13 @@ class _TimeControls extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              "VAQT MASHINASI · 1981 → BUGUN → PROGNOZ",
-              style: TextStyle(
+            Text(
+              t(
+                'VAQT MASHINASI · 1981 → BUGUN → PROGNOZ',
+                'МАШИНА ВРЕМЕНИ · 1981 → СЕГОДНЯ → ПРОГНОЗ',
+                'TIME MACHINE · 1981 → TODAY → FORECAST',
+              ),
+              style: const TextStyle(
                 color: Colors.white54,
                 fontSize: 10.5,
                 letterSpacing: 1.1,
@@ -607,7 +716,15 @@ class _TimeControls extends StatelessWidget {
         TextButton(
           onPressed: onNow,
           style: TextButton.styleFrom(foregroundColor: Palette.sky),
-          child: Text(roomy ? 'Hozirgi oyga qaytish' : 'Bugun'),
+          child: Text(
+            roomy
+                ? t(
+                    'Hozirgi oyga qaytish',
+                    'К текущему месяцу',
+                    'Back to current month',
+                  )
+                : t('Bugun', 'Сегодня', 'Today'),
+          ),
         ),
     ],
   );
@@ -636,14 +753,18 @@ class _LivePanel extends StatelessWidget {
           children: [
             const DuoIcon(Ico.offline, color: Palette.muted),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
-                "Jonli ma'lumotlarni olib bo'lmadi. Internet ulanishini tekshiring.",
+                t(
+                  "Jonli ma'lumotlarni olib bo'lmadi. Internet ulanishini tekshiring.",
+                  'Не удалось получить актуальные данные. Проверьте подключение к интернету.',
+                  'Could not load live data. Check your internet connection.',
+                ),
               ),
             ),
             OutlinedButton(
               onPressed: st.refreshLive,
-              child: const Text('Qayta urinish'),
+              child: Text(t('Qayta urinish', 'Повторить', 'Retry')),
             ),
           ],
         ),
@@ -670,17 +791,19 @@ class _LivePanel extends StatelessWidget {
         children: [
           SectionTitle(
             icon: Ico.rain,
-            eyebrow: 'Jonli kuzatuv · Open-Meteo',
-            title: "So'nggi 30 kun: yog'in va bug'lanish",
-            subtitle: live == null
-                ? null
-                : "Yangilandi: ${dateShort(live.fetchedAt)}, "
-                      "${live.fetchedAt.hour.toString().padLeft(2, '0')}:"
-                      "${live.fetchedAt.minute.toString().padLeft(2, '0')}. Bug'lanish — FAO-56 "
-                      "standart bug'lanishi (ET0). Balans manfiy bo'lsa, tuproq va suv "
-                      "havzalaridan yo'qotilgan suv yog'in bilan qoplanmagan.",
+            eyebrow: t(
+              'Jonli kuzatuv · Open-Meteo',
+              'Онлайн-мониторинг · Open-Meteo',
+              'Live monitoring · Open-Meteo',
+            ),
+            title: t(
+              "So'nggi 30 kun: yog'in va bug'lanish",
+              'Последние 30 дней: осадки и испарение',
+              'Last 30 days: precipitation and evapotranspiration',
+            ),
+            subtitle: live == null ? null : _updatedNote(live.fetchedAt),
             trailing: IconButton(
-              tooltip: 'Yangilash',
+              tooltip: t('Yangilash', 'Обновить', 'Refresh'),
               onPressed: st.liveLoading ? null : st.refreshLive,
               icon: const DuoIcon(Ico.refresh),
             ),
@@ -690,6 +813,23 @@ class _LivePanel extends StatelessWidget {
       ),
     );
   }
+}
+
+String _updatedNote(DateTime at) {
+  final time =
+      '${dateShort(at)}, ${at.hour.toString().padLeft(2, '0')}:'
+      '${at.minute.toString().padLeft(2, '0')}';
+  return t(
+    "Yangilandi: $time. Bug'lanish — FAO-56 "
+        "standart bug'lanishi (ET0). Balans manfiy bo'lsa, tuproq va suv "
+        "havzalaridan yo'qotilgan suv yog'in bilan qoplanmagan.",
+    'Обновлено: $time. Испарение — эталонная эвапотранспирация '
+        'по FAO-56 (ET0). Отрицательный баланс означает, что потери воды из почвы '
+        'и водоёмов не покрыты осадками.',
+    'Updated: $time. Evapotranspiration is the FAO-56 reference '
+        'evapotranspiration (ET0). A negative balance means water lost from soil '
+        'and water bodies was not replaced by precipitation.',
+  );
 }
 
 class _LiveHeader extends StatelessWidget {
@@ -706,19 +846,36 @@ class _LiveHeader extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
         children: [
-          const SizedBox(width: 130, child: Text('HUDUD', style: s)),
+          SizedBox(
+            width: 130,
+            child: Text(t('HUDUD', 'РЕГИОН', 'REGION'), style: s),
+          ),
           Expanded(
             child: Wrap(
               spacing: 14,
-              children: const [
-                LegendItem(color: Palette.precip, label: "Yog'in, mm"),
-                LegendItem(color: Palette.evap, label: "Bug'lanish (ET0), mm"),
+              children: [
+                LegendItem(
+                  color: Palette.precip,
+                  label: t("Yog'in, mm", 'Осадки, мм', 'Precipitation, mm'),
+                ),
+                LegendItem(
+                  color: Palette.evap,
+                  label: t(
+                    "Bug'lanish (ET0), mm",
+                    'Испарение (ET0), мм',
+                    'Evapotranspiration (ET0), mm',
+                  ),
+                ),
               ],
             ),
           ),
-          const SizedBox(
+          SizedBox(
             width: 70,
-            child: Text('BALANS', style: s, textAlign: TextAlign.right),
+            child: Text(
+              t('BALANS', 'БАЛАНС', 'BALANCE'),
+              style: s,
+              textAlign: TextAlign.right,
+            ),
           ),
         ],
       ),
@@ -764,7 +921,7 @@ class _LiveRow extends StatelessWidget {
             SizedBox(
               width: 130,
               child: Text(
-                shortName(region.name),
+                region.shortName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -856,11 +1013,19 @@ class _WatchList extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle(
+          SectionTitle(
             icon: Ico.warning,
-            eyebrow: 'Diqqat markazida',
-            title: "Eng quruq 5 hudud",
-            subtitle: "Joriy STI-12, so'nggi 24 oy va 3 oydan keyingi prognoz",
+            eyebrow: t('Diqqat markazida', 'В центре внимания', 'In focus'),
+            title: t(
+              'Eng quruq 5 hudud',
+              '5 самых засушливых регионов',
+              '5 driest regions',
+            ),
+            subtitle: t(
+              "Joriy STI-12, so'nggi 24 oy va 3 oydan keyingi prognoz",
+              'Текущий STI-12, последние 24 месяца и прогноз через 3 месяца',
+              'Current STI-12, last 24 months and 3-month-ahead forecast',
+            ),
           ),
           for (final r in regions.take(5))
             InkWell(
@@ -884,7 +1049,7 @@ class _WatchList extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            shortName(r.name),
+                            r.shortName,
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 3),
@@ -945,11 +1110,23 @@ class _DecadeChange extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle(
+          SectionTitle(
             icon: Ico.trendUp,
-            eyebrow: "Uzoq muddatli o'zgarish",
-            title: "Tanqislik oylari: 1990-yillar va bugun",
-            subtitle: "Oylarning necha foizida STI-12 ≤ −1 bo'lgan",
+            eyebrow: t(
+              "Uzoq muddatli o'zgarish",
+              'Долгосрочные изменения',
+              'Long-term change',
+            ),
+            title: t(
+              'Tanqislik oylari: 1990-yillar va bugun',
+              'Месяцы дефицита: 1990-е и сегодня',
+              'Deficit months: 1990s vs today',
+            ),
+            subtitle: t(
+              "Oylarning necha foizida STI-12 ≤ −1 bo'lgan",
+              'Доля месяцев (%) со STI-12 ≤ −1',
+              'Share of months (%) with STI-12 ≤ −1',
+            ),
           ),
           Wrap(
             spacing: 14,
@@ -969,7 +1146,7 @@ class _DecadeChange extends StatelessWidget {
                     SizedBox(
                       width: 110,
                       child: Text(
-                        shortName(r.name),
+                        r.shortName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 12.5),
@@ -1001,9 +1178,13 @@ class _DecadeChange extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 4),
-          const Text(
-            "O'ngdagi son — farq, foiz punktlarida.",
-            style: TextStyle(fontSize: 11, color: Palette.muted),
+          Text(
+            t(
+              "O'ngdagi son — farq, foiz punktlarida.",
+              'Число справа — разница в процентных пунктах.',
+              'The number on the right is the difference in percentage points.',
+            ),
+            style: const TextStyle(fontSize: 11, color: Palette.muted),
           ),
         ],
       ),

@@ -12,7 +12,9 @@ import 'package:water_problem/data/live_weather.dart';
 import 'package:water_problem/data/geo.dart';
 import 'package:water_problem/data/models.dart';
 import 'package:water_problem/data/repository.dart';
+import 'package:water_problem/i18n/i18n.dart';
 import 'package:water_problem/main.dart';
+import 'package:water_problem/screens/regions_screen.dart';
 
 AppData _load() => AppData.fromJson(
   jsonDecode(File('assets/data/app_data.json').readAsStringSync())
@@ -275,6 +277,74 @@ void main() {
         find.text('Model prognozlari qanchalik ishonchli?'),
         findsOneWidget,
       );
+
+      // Til almashtirish: bo'lim saqlanadi, matnlar va hudud nomlari tarjima qilinadi
+      addTearDown(() => setLang(Lang.uz));
+      await switchLang(tester, 'EN');
+      await tester.pumpAndSettle();
+      expect(find.text('Ask the data'), findsWidgets);
+      await openTab(tester, 'Regions');
+      await tester.pumpAndSettle();
+      expect(find.text('Namangan Region'), findsWidgets);
+      await switchLang(tester, 'RU');
+      await tester.pumpAndSettle();
+      expect(find.text('Наманганская область'), findsWidgets);
+
+      // Rus va ingliz tillarida har bir bo'lim to'liq chiziladi (matn sig'ishi tekshiriladi)
+      for (final (code, tabs, region) in [
+        (
+          'UZ',
+          ['Monitoring', 'Hududlar', 'Ssenariylar', 'Metodika', 'AI tahlil'],
+          'Namangan viloyati',
+        ),
+        (
+          'RU',
+          ['Мониторинг', 'Регионы', 'Сценарии', 'Методика', 'AI-анализ'],
+          'Наманганская область',
+        ),
+        (
+          'EN',
+          ['Monitoring', 'Regions', 'Scenarios', 'Methodology', 'AI analysis'],
+          'Namangan Region',
+        ),
+      ]) {
+        await switchLang(tester, code);
+        await tester.pumpAndSettle();
+        for (final tab in tabs) {
+          await openTab(tester, tab);
+          await tester.pumpAndSettle();
+          final list = find.byType(Scrollable);
+          for (var k = 0; k < 12 && list.evaluate().isNotEmpty; k++) {
+            await tester.drag(list.first, const Offset(0, -600));
+            await tester.pump();
+          }
+          await tester.pumpAndSettle();
+        }
+        await openTab(tester, tabs[1]);
+        await tester.pumpAndSettle();
+        final item = find
+            .descendant(
+              of: find.byType(RegionsScreen),
+              matching: find.text(region),
+            )
+            .first;
+        await tester.ensureVisible(item);
+        await tester.pumpAndSettle();
+        await tester.tap(item);
+        await tester.pumpAndSettle();
+        for (var k = 0; k < 12; k++) {
+          await tester.drag(find.byType(ListView).last, const Offset(0, -600));
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+        tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await tester.pumpAndSettle();
+      }
+
+      await switchLang(tester, 'UZ');
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pumpAndSettle();
+      expect(find.text('Namangan viloyati'), findsWidgets);
     });
   }
 }
@@ -337,4 +407,14 @@ Future<void> openTab(WidgetTester tester, String name) async {
   }
   final nav = find.widgetWithText(NavigationDestination, name);
   await tester.tap(nav.evaluate().isNotEmpty ? nav : find.text(name).last);
+}
+
+/// Tilni almashtirish: kompyuterda segmentli tanlagich, telefonda menyu.
+Future<void> switchLang(WidgetTester tester, String code) async {
+  final id = code.toLowerCase();
+  final segment = find.byKey(Key('lang-$id'));
+  if (segment.evaluate().isNotEmpty) return tester.tap(segment);
+  await tester.tap(find.byKey(const Key('lang-menu')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(Key('lang-item-$id')));
 }

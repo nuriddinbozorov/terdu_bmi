@@ -10,12 +10,46 @@ const MAX_HISTORY = 8;       // oldingi xabarlar soni
 
 // Mavzudan tashqari savollar uchun model qaytaradigan belgi va foydalanuvchiga chiqadigan javob
 const OFF_TOPIC_TOKEN = "[MAVZUDAN_TASHQARI]";
-const OFF_TOPIC_ANSWER =
+const OFF_TOPIC_ANSWERS = {
+  uz:
   "Men faqat ushbu bitiruv malakaviy ishi doirasidagi savollarga javob beraman: " +
   "O'zbekiston hududlarida suv tanqisligi, STI-12 indeksi, yog'in va bug'lanish, " +
   "hududlarning joriy ob-havosi va 16 kunlik prognozi, " +
   "prognozlar, iqlim ssenariylari hamda mashinali o'qitish modeli va metodikasi. " +
-  "Iltimos, savolingizni shu mavzuda bering.";
+  "Iltimos, savolingizni shu mavzuda bering.",
+  ru:
+  "Я отвечаю только на вопросы в рамках этой выпускной квалификационной работы: " +
+  "дефицит воды в регионах Узбекистана, индекс STI-12, осадки и испарение, " +
+  "текущая погода в регионах и прогноз на 16 дней, " +
+  "прогнозы, климатические сценарии, а также модель машинного обучения и методика. " +
+  "Пожалуйста, задайте вопрос по этой теме.",
+  en:
+  "I only answer questions within the scope of this bachelor's thesis: " +
+  "water scarcity in the regions of Uzbekistan, the STI-12 index, precipitation and evaporation, " +
+  "current weather and the 16-day forecast for the regions, " +
+  "forecasts, climate scenarios, and the machine learning model and methodology. " +
+  "Please ask a question on this topic.",
+};
+
+// Javob tili (ilova yuboradi: uz | ru | en)
+const LANG_RULES = {
+  uz: "- Faqat o'zbek tilida, lotin yozuvida javob ber (kirill harflarini ishlatma).",
+  ru: "- Отвечай ТОЛЬКО на русском языке (кириллица). Названия регионов пиши по-русски " +
+      "(Андижанская область, Каракалпакстан и т. д.). Числа с десятичной запятой.",
+  en: "- Answer ONLY in English. Write region names in English (Andijan Region, " +
+      "Karakalpakstan, etc.). Use a decimal point in numbers.",
+};
+
+const ERRORS = {
+  busy: {
+    uz: "AI xizmati band (bepul limit). Bir daqiqadan so'ng qayta urinib ko'ring.",
+    ru: "AI-сервис занят (бесплатный лимит). Повторите попытку через минуту.",
+    en: "The AI service is busy (free-tier limit). Please try again in a minute.",
+  },
+  empty: { uz: "Savol bo'sh", ru: "Пустой вопрос", en: "The question is empty" },
+  long: { uz: "Savol juda uzun", ru: "Слишком длинный вопрос", en: "The question is too long" },
+  noAnswer: { uz: "AI javob qaytarmadi", ru: "AI не вернул ответ", en: "The AI returned no answer" },
+};
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -38,12 +72,13 @@ export default {
     } catch {
       return json({ error: "Noto'g'ri so'rov" }, 400);
     }
+    const lang = ["uz", "ru", "en"].includes(body.lang) ? body.lang : "uz";
     const messages = Array.isArray(body.messages) ? body.messages.slice(-MAX_HISTORY) : [];
     const last = messages[messages.length - 1];
     if (!last || last.role !== "user" || typeof last.text !== "string" || !last.text.trim()) {
-      return json({ error: "Savol bo'sh" }, 400);
+      return json({ error: ERRORS.empty[lang] }, 400);
     }
-    if (last.text.length > MAX_QUESTION) return json({ error: "Savol juda uzun" }, 400);
+    if (last.text.length > MAX_QUESTION) return json({ error: ERRORS.long[lang] }, 400);
 
     try {
       const context = await dataContext();
@@ -56,9 +91,9 @@ export default {
           ? "=== JONLI MA'LUMOT (ilovadan, so'nggi 30 kun) ===\n" + body.live.slice(0, 4000)
           : "";
       }
-      const { text: answer, model } = await askGemini(env, context, live, messages);
+      const { text: answer, model } = await askGemini(env, context, live, messages, lang);
       if (answer.includes(OFF_TOPIC_TOKEN)) {
-        return json({ answer: OFF_TOPIC_ANSWER, offTopic: true, model });
+        return json({ answer: OFF_TOPIC_ANSWERS[lang], offTopic: true, model });
       }
       return json({ answer, model });
     } catch (e) {
@@ -74,13 +109,13 @@ function json(obj, status = 200) {
   });
 }
 
-async function askGemini(env, context, live, messages) {
+async function askGemini(env, context, live, messages, lang) {
   // Asosiy model limitga urilsa (429) yoki vaqtincha ishlamasa — zaxira modelga o'tiladi
   const models = (env.MODELS || "gemini-3.5-flash-lite").split(",").map((m) => m.trim()).filter(Boolean);
   let lastError;
   for (const model of models) {
     try {
-      const text = await callGemini(env, model, context, live, messages);
+      const text = await callGemini(env, model, context, live, messages, lang);
       return { text, model };
     } catch (e) {
       lastError = e;
@@ -90,7 +125,7 @@ async function askGemini(env, context, live, messages) {
   throw lastError;
 }
 
-async function callGemini(env, model, context, live, messages) {
+async function callGemini(env, model, context, live, messages, lang) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const now = new Date();
   const tz = { timeZone: "Asia/Tashkent" };
@@ -101,7 +136,7 @@ async function callGemini(env, model, context, live, messages) {
     `BUGUNGI SANA: ${today} (${wd}), Toshkent vaqti ${hour}. "Bugun", "ertaga", "shu hafta" ` +
     `so'zlarini FAQAT shu sanaga nisbatan tushun. Loyiha (STI-12) ma'lumotlari oylik va ` +
     `oxirgi kuzatuv oyi bugungi sanadan oldin — buni chalkashtirma.`,
-    SYSTEM_PROMPT,
+    SYSTEM_PROMPT.replace("{{LANG_RULE}}", LANG_RULES[lang]),
     "=== LOYIHA MA'LUMOTLARI ===",
     context,
     live,
@@ -126,13 +161,13 @@ async function callGemini(env, model, context, live, messages) {
   if (!res.ok) {
     const msg = data?.error?.message || res.statusText;
     const err = new Error(res.status === 429
-      ? "AI xizmati band (bepul limit). Bir daqiqadan so'ng qayta urinib ko'ring."
-      : "AI xatosi: " + msg);
+      ? ERRORS.busy[lang]
+      : "AI: " + msg);
     err.retryable = res.status === 429 || res.status >= 500;
     throw err;
   }
   const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-  if (!text) throw new Error("AI javob qaytarmadi");
+  if (!text) throw new Error(ERRORS.noAnswer[lang]);
   return text.trim();
 }
 
@@ -168,7 +203,7 @@ MAVZU CHEGARASI (eng muhim qoida):
   so'rash mumkinligini ayt.
 
 Qoidalar:
-- Faqat o'zbek tilida, lotin yozuvida javob ber (kirill harflarini ishlatma).
+{{LANG_RULE}}
 - Raqamlarni FAQAT quyida berilgan loyiha ma'lumotlaridan ol. Ma'lumotda yo'q narsani
   to'qima; agar savolga ma'lumot yetmasa, buni ochiq ayt va nimani aniqlash mumkinligini tushuntir.
 - Javob aniq va qisqa bo'lsin (odatda 3–8 jumla yoki qisqa ro'yxat). Kerakli raqamlarni keltir.

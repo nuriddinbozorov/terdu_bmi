@@ -12,6 +12,7 @@ import '../widgets/sti_chart.dart';
 import '../widgets/uz_map.dart';
 import 'region_screen.dart';
 import '../widgets/icons.dart';
+import '../i18n/i18n.dart';
 
 enum _Sort { dry, name, change }
 
@@ -35,8 +36,14 @@ class _RegionsScreenState extends State<RegionsScreen> {
       _selected.add(id);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Bir vaqtda 4 tagacha hududni solishtirish mumkin'),
+        SnackBar(
+          content: Text(
+            t(
+              'Bir vaqtda 4 tagacha hududni solishtirish mumkin',
+              'Одновременно можно сравнить до 4 регионов',
+              'You can compare up to 4 regions at once',
+            ),
+          ),
         ),
       );
     }
@@ -62,14 +69,23 @@ class _RegionsScreenState extends State<RegionsScreen> {
       padding: const EdgeInsets.only(top: 28, bottom: 32),
       children: [
         Centered(
-          child: const PageBanner(
+          child: PageBanner(
             image: 'assets/images/fields.jpg',
             icon: Ico.regions,
-            eyebrow: '14 hudud',
-            title: 'Hududlar kesimida tahlil',
-            subtitle:
-                "Kartani bosing — hudud sahifasi ochiladi. Belgilash orqali 4 tagacha "
-                "hududni bir grafikda solishtiring.",
+            eyebrow: t('14 hudud', '14 регионов', '14 regions'),
+            title: t(
+              'Hududlar kesimida tahlil',
+              'Анализ по регионам',
+              'Analysis by region',
+            ),
+            subtitle: t(
+              "Kartani bosing — hudud sahifasi ochiladi. Belgilash orqali 4 tagacha "
+                  "hududni bir grafikda solishtiring.",
+              'Нажмите на карточку — откроется страница региона. Отметьте до 4 регионов, '
+                  'чтобы сравнить их на одном графике.',
+              'Click a card to open the region page. Tick up to 4 regions '
+                  'to compare them on one chart.',
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -80,9 +96,9 @@ class _RegionsScreenState extends State<RegionsScreen> {
               children: [
                 const DuoIcon(Ico.sort, size: 18, color: Palette.muted),
                 const SizedBox(width: 8),
-                const Text(
-                  'Saralash:',
-                  style: TextStyle(color: Palette.muted, fontSize: 13),
+                Text(
+                  t('Saralash:', 'Сортировка:', 'Sort by:'),
+                  style: const TextStyle(color: Palette.muted, fontSize: 13),
                 ),
                 const SizedBox(width: 10),
                 Flexible(child: _sortButtons()),
@@ -136,10 +152,16 @@ class _RegionsScreenState extends State<RegionsScreen> {
 
   Widget _sortButtons() => SegmentedButton<_Sort>(
     showSelectedIcon: false,
-    segments: const [
-      ButtonSegment(value: _Sort.dry, label: Text('Eng quruq')),
-      ButtonSegment(value: _Sort.change, label: Text("O'zgarish")),
-      ButtonSegment(value: _Sort.name, label: Text('A–Z')),
+    segments: [
+      ButtonSegment(
+        value: _Sort.dry,
+        label: Text(t('Eng quruq', 'Самые сухие', 'Driest')),
+      ),
+      ButtonSegment(
+        value: _Sort.change,
+        label: Text(t("O'zgarish", 'Изменение', 'Change')),
+      ),
+      ButtonSegment(value: _Sort.name, label: Text(t('A–Z', 'А–Я', 'A–Z'))),
     ],
     selected: {_sort},
     onSelectionChanged: (s) => setState(() => _sort = s.first),
@@ -236,7 +258,11 @@ class _RegionCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      "Tanqislik oylari: ${fmt(a, 0)}% → ${fmt(b, 0)}%",
+                      t(
+                        "Tanqislik oylari: ${fmt(a, 0)}% → ${fmt(b, 0)}%",
+                        'Месяцы дефицита: ${fmt(a, 0)}% → ${fmt(b, 0)}%',
+                        'Deficit months: ${fmt(a, 0)}% → ${fmt(b, 0)}%',
+                      ),
                       style: const TextStyle(
                         fontSize: 12,
                         color: Palette.muted,
@@ -245,8 +271,16 @@ class _RegionCard extends StatelessWidget {
                   ),
                   Tooltip(
                     message: sel
-                        ? 'Solishtirishdan olib tashlash'
-                        : "Solishtirishga qo'shish",
+                        ? t(
+                            'Solishtirishdan olib tashlash',
+                            'Убрать из сравнения',
+                            'Remove from comparison',
+                          )
+                        : t(
+                            "Solishtirishga qo'shish",
+                            'Добавить к сравнению',
+                            'Add to comparison',
+                          ),
                     child: InkWell(
                       onTap: onToggle,
                       borderRadius: BorderRadius.circular(6),
@@ -266,9 +300,9 @@ class _RegionCard extends StatelessWidget {
                                   : Palette.muted,
                             ),
                             const SizedBox(width: 4),
-                            const Text(
-                              'Solishtirish',
-                              style: TextStyle(fontSize: 12),
+                            Text(
+                              t('Solishtirish', 'Сравнить', 'Compare'),
+                              style: const TextStyle(fontSize: 12),
                             ),
                           ],
                         ),
@@ -326,7 +360,7 @@ class _ComparePanel extends StatelessWidget {
                       fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
                       color: i == 0
                           ? compareColors[regions.indexWhere(
-                              (r) => shortName(r.name) == cells[0],
+                              (r) => r.shortName == cells[0],
                             )]
                           : Palette.text,
                     ),
@@ -341,21 +375,27 @@ class _ComparePanel extends StatelessWidget {
         children: [
           SectionTitle(
             icon: Ico.chart,
-            eyebrow: 'Solishtirish',
-            title: regions.map((r) => shortName(r.name)).join(' · '),
+            eyebrow: t('Solishtirish', 'Сравнение', 'Comparison'),
+            title: regions.map((r) => r.shortName).join(' · '),
             trailing: TextButton(
               onPressed: onClear,
-              child: const Text('Tozalash'),
+              child: Text(t('Tozalash', 'Очистить', 'Clear')),
             ),
           ),
           Align(
             alignment: Alignment.centerLeft,
             child: SegmentedButton<int>(
               showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: 5, label: Text('5 yil')),
-                ButtonSegment(value: 10, label: Text('10 yil')),
-                ButtonSegment(value: 45, label: Text('1981–')),
+              segments: [
+                ButtonSegment(
+                  value: 5,
+                  label: Text(t('5 yil', '5 лет', '5 years')),
+                ),
+                ButtonSegment(
+                  value: 10,
+                  label: Text(t('10 yil', '10 лет', '10 years')),
+                ),
+                const ButtonSegment(value: 45, label: Text('1981–')),
               ],
               selected: {years},
               onSelectionChanged: (s) => onYears(s.first),
@@ -372,16 +412,20 @@ class _ComparePanel extends StatelessWidget {
                 columnWidths: const {0: FlexColumnWidth(1.6)},
                 children: [
                   row([
-                    'HUDUD',
-                    'STI-12 HOZIR',
-                    '3 OYDAN KEYIN',
-                    "YOG'IN, MM",
-                    "BUG'LANISH, MM",
-                    'TANQISLIK 2016–25',
+                    t('HUDUD', 'РЕГИОН', 'REGION'),
+                    t('STI-12 HOZIR', 'STI-12 СЕЙЧАС', 'STI-12 NOW'),
+                    t('3 OYDAN KEYIN', 'ЧЕРЕЗ 3 МЕС.', 'IN 3 MONTHS'),
+                    t("YOG'IN, MM", 'ОСАДКИ, ММ', 'PRECIP., MM'),
+                    t("BUG'LANISH, MM", 'ИСПАРЕНИЕ, ММ', 'ET0, MM'),
+                    t(
+                      'TANQISLIK 2016–25',
+                      'ДЕФИЦИТ 2016–25',
+                      'DEFICIT 2016–25',
+                    ),
                   ], header: true),
                   for (final r in regions)
                     row([
-                      shortName(r.name),
+                      r.shortName,
                       fmt(r.current.sti),
                       fmt(r.forecast[2].sti),
                       fmt(r.meanPrecip, 0),

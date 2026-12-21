@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../data/analytics.dart';
 import '../data/models.dart';
+import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../ui/format.dart';
@@ -66,9 +67,17 @@ class _YearRangeInputState extends State<YearRangeInput> {
     final min = widget.minYear, max = widget.maxYear;
     String? err;
     if (a == null || b == null) {
-      err = 'Yilni to\'rt xonali son bilan kiriting';
+      err = t(
+        'Yilni to\'rt xonali son bilan kiriting',
+        'Введите год четырёхзначным числом',
+        'Enter the year as a four-digit number',
+      );
     } else if (a < min || a > max || b < min || b > max) {
-      err = 'Ma\'lumot $min–$max yillar uchun mavjud';
+      err = t(
+        'Ma\'lumot $min–$max yillar uchun mavjud',
+        'Данные доступны за $min–$max гг.',
+        'Data is available for $min–$max',
+      );
     }
     setState(() => _error = err);
     if (err != null) return;
@@ -121,9 +130,13 @@ class _YearRangeInputState extends State<YearRangeInput> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
-          'YIL YOKI ORALIQNI KIRITING',
-          style: TextStyle(
+        Text(
+          t(
+            'YIL YOKI ORALIQNI KIRITING',
+            'ВВЕДИТЕ ГОД ИЛИ ПЕРИОД',
+            'ENTER A YEAR OR RANGE',
+          ),
+          style: const TextStyle(
             color: Colors.white54,
             fontSize: 10.5,
             letterSpacing: 1.1,
@@ -134,12 +147,12 @@ class _YearRangeInputState extends State<YearRangeInput> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            field(_from, _fromFocus, 'yil'),
+            field(_from, _fromFocus, t('yil', 'год', 'year')),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 6),
               child: Text('–', style: TextStyle(color: Colors.white54)),
             ),
-            field(_to, _toFocus, 'gacha'),
+            field(_to, _toFocus, t('gacha', 'по', 'to')),
             const SizedBox(width: 8),
             SizedBox(
               height: 40,
@@ -159,7 +172,7 @@ class _YearRangeInputState extends State<YearRangeInput> {
                     fontSize: 13.5,
                   ),
                 ),
-                child: const Text("Ko'rsatish"),
+                child: Text(t("Ko'rsatish", 'Показать', 'Show')),
               ),
             ),
           ],
@@ -196,7 +209,9 @@ class YearsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nat = data.years(from, to);
-    final title = from == to ? '$from-yil' : '$from–$to yillar';
+    final title = from == to
+        ? t('$from-yil', '$from год', '$from')
+        : t('$from–$to yillar', '$from–$to гг.', '$from–$to');
     final partial = to > data.lastAnnualYear;
     final wide = MediaQuery.sizeOf(context).width >= 700;
     final rows = [for (final r in data.regions) (r, r.years(from, to))]
@@ -212,13 +227,28 @@ class YearsPanel extends StatelessWidget {
         children: [
           SectionTitle(
             icon: Ico.calendar,
-            eyebrow: 'Yillar bo\'yicha ma\'lumot',
+            eyebrow: t(
+              'Yillar bo\'yicha ma\'lumot',
+              'Данные по годам',
+              'Data by year',
+            ),
             title: title,
             subtitle: from == to
-                ? "Yillik yog'in, bug'lanish va harorat 1982–2010 yillar me'yori bilan "
-                      "solishtirilgan"
-                : "${to - from + 1} yil o'rtachasi, 1982–2010 yillar me'yori bilan "
-                      "solishtirilgan",
+                ? t(
+                    "Yillik yog'in, bug'lanish va harorat 1982–2010 yillar me'yori bilan "
+                        "solishtirilgan",
+                    'Годовые осадки, испаряемость и температура в сравнении с базовым '
+                        'периодом 1982–2010',
+                    'Annual precipitation, evapotranspiration and temperature compared '
+                        'with the 1982–2010 baseline',
+                  )
+                : t(
+                    "${to - from + 1} yil o'rtachasi, 1982–2010 yillar me'yori bilan "
+                        "solishtirilgan",
+                    'Среднее за период (лет: ${to - from + 1}) в сравнении с базовым '
+                        'периодом 1982–2010',
+                    '${to - from + 1}-year average compared with the 1982–2010 baseline',
+                  ),
           ),
           _Kpis(s: nat),
           if (partial)
@@ -226,33 +256,62 @@ class YearsPanel extends StatelessWidget {
               padding: const EdgeInsets.only(top: 10),
               child: Text(
                 nat.precip == null
-                    ? "${data.lastYear}-yil hali tugamagan: yillik yog'in yig'indisi "
-                          "yo'q, STI-12 esa ${data.meta.dataTo} gacha hisoblangan."
-                    : "${data.lastYear}-yil hali tugamagan — yillik yig'indilar "
-                          "${data.lastAnnualYear}-yilgacha olindi.",
+                    ? t(
+                        "${data.lastYear}-yil hali tugamagan: yillik yog'in yig'indisi "
+                            "yo'q, STI-12 esa ${data.meta.dataTo} gacha hisoblangan.",
+                        '${data.lastYear} год ещё не закончился: годовой суммы осадков '
+                            'нет, а STI-12 рассчитан до ${data.meta.dataTo}.',
+                        '${data.lastYear} is not over yet: there is no annual precipitation '
+                            'total, and STI-12 is computed up to ${data.meta.dataTo}.',
+                      )
+                    : t(
+                        "${data.lastYear}-yil hali tugamagan — yillik yig'indilar "
+                            "${data.lastAnnualYear}-yilgacha olindi.",
+                        '${data.lastYear} год ещё не закончился — годовые суммы '
+                            'взяты по ${data.lastAnnualYear} год.',
+                        '${data.lastYear} is not over yet — annual totals are taken '
+                            'up to ${data.lastAnnualYear}.',
+                      ),
                 style: const TextStyle(fontSize: 12, color: Palette.muted),
               ),
             ),
           const SizedBox(height: 22),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  "Mamlakat bo'yicha yillik yog'in, mm",
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                  t(
+                    "Mamlakat bo'yicha yillik yog'in, mm",
+                    'Годовые осадки по стране, мм',
+                    'National annual precipitation, mm',
+                  ),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                  ),
                 ),
               ),
               if (wide) ...[
-                const LegendItem(color: Palette.precip, label: "me'yordan ko'p"),
+                LegendItem(
+                  color: Palette.precip,
+                  label: t("me'yordan ko'p", 'выше нормы', 'above normal'),
+                ),
                 const SizedBox(width: 12),
-                const LegendItem(color: Palette.ochre, label: "me'yordan kam"),
+                LegendItem(
+                  color: Palette.ochre,
+                  label: t("me'yordan kam", 'ниже нормы', 'below normal'),
+                ),
               ],
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Ustunni bosing — o\'sha yil xaritada va jadvalda ochiladi',
-            style: TextStyle(fontSize: 11.5, color: Palette.muted),
+          Text(
+            t(
+              'Ustunni bosing — o\'sha yil xaritada va jadvalda ochiladi',
+              'Нажмите на столбец — этот год откроется на карте и в таблице',
+              'Click a bar to open that year on the map and in the table',
+            ),
+            style: const TextStyle(fontSize: 11.5, color: Palette.muted),
           ),
           const SizedBox(height: 10),
           _PrecipBars(
@@ -277,27 +336,40 @@ class _Kpis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String pct(double? v) => v == null ? '' : "${fmtSigned(v, 0)}% me'yordan";
+    String pct(double? v) => v == null
+        ? ''
+        : t(
+            "${fmtSigned(v, 0)}% me'yordan",
+            '${fmtSigned(v, 0)}% к норме',
+            '${fmtSigned(v, 0)}% vs normal',
+          );
+    final mmYr = t('mm/yil', 'мм/год', 'mm/yr');
     final items = [
       (
-        "Yog'in",
+        t("Yog'in", 'Осадки', 'Precipitation'),
         s.precip == null ? '—' : fmt(s.precip!, 0),
-        'mm/yil',
+        mmYr,
         pct(s.precipAnomaly),
         (s.precipAnomaly ?? 0) < 0 ? Palette.terracotta : Palette.water,
       ),
       (
-        "Bug'lanish",
+        t("Bug'lanish", 'Испаряемость', 'Evapotranspiration'),
         s.pet == null ? '—' : fmt(s.pet!, 0),
-        'mm/yil',
+        mmYr,
         pct(s.petAnomaly),
         (s.petAnomaly ?? 0) > 0 ? Palette.terracotta : Palette.water,
       ),
       (
-        'Harorat',
+        t('Harorat', 'Температура', 'Temperature'),
         s.t == null ? '—' : fmt(s.t!, 1),
         '°C',
-        s.tAnomaly == null ? '' : "${fmtSigned(s.tAnomaly!, 1)} °C me'yordan",
+        s.tAnomaly == null
+            ? ''
+            : t(
+                "${fmtSigned(s.tAnomaly!, 1)} °C me'yordan",
+                '${fmtSigned(s.tAnomaly!, 1)} °C к норме',
+                '${fmtSigned(s.tAnomaly!, 1)} °C vs normal',
+              ),
         (s.tAnomaly ?? 0) > 0 ? Palette.terracotta : Palette.water,
       ),
       (
@@ -308,10 +380,10 @@ class _Kpis extends StatelessWidget {
         levelColor(levelFromSti(s.sti)),
       ),
       (
-        'Tanqislik oylari',
+        t('Tanqislik oylari', 'Месяцы дефицита', 'Deficit months'),
         fmt(s.deficitShare, 0),
         '%',
-        'STI-12 ≤ −1 bo\'lgan',
+        t('STI-12 ≤ −1 bo\'lgan', 'с STI-12 ≤ −1', 'with STI-12 ≤ −1'),
         s.deficitShare > 20 ? Palette.terracotta : Palette.muted,
       ),
     ];
@@ -417,10 +489,12 @@ class _PrecipBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
-      int at(double x) => values[(x / c.maxWidth * values.length).floor().clamp(
-        0,
-        values.length - 1,
-      )].$1;
+      int at(double x) =>
+          values[(x / c.maxWidth * values.length).floor().clamp(
+                0,
+                values.length - 1,
+              )]
+              .$1;
       return MouseRegion(
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
@@ -438,11 +512,13 @@ class _PrecipBars extends StatelessWidget {
 }
 
 class _BarsPainter extends CustomPainter {
-  _BarsPainter(this.v, this.norm, this.from, this.to);
+  _BarsPainter(this.v, this.norm, this.from, this.to)
+    : lang = langNotifier.value;
 
   final List<(int, double)> v;
   final double norm;
   final int from, to;
+  final Lang lang;
 
   @override
   void paint(Canvas canvas, Size s) {
@@ -466,8 +542,13 @@ class _BarsPainter extends CustomPainter {
         Paint()..color = sel ? base : base.withValues(alpha: 0.28),
       );
       if (sel && from == to) {
-        _label(canvas, fmt(val, 0), Offset((i + 0.5) * dx, y(val) - 15),
-            Palette.ink, bold: true);
+        _label(
+          canvas,
+          fmt(val, 0),
+          Offset((i + 0.5) * dx, y(val) - 15),
+          Palette.ink,
+          bold: true,
+        );
       }
     }
     // me'yor chizig'i (uzuq-uzuq)
@@ -478,13 +559,27 @@ class _BarsPainter extends CustomPainter {
     for (var x = 0.0; x < s.width; x += 7) {
       canvas.drawLine(Offset(x, ny), Offset(math.min(x + 4, s.width), ny), p);
     }
-    _label(canvas, "me'yor ${fmt(norm, 0)}", Offset(4, ny - 15), Palette.ink,
-        left: true);
+    _label(
+      canvas,
+      t(
+        "me'yor ${fmt(norm, 0)}",
+        'норма ${fmt(norm, 0)}',
+        'normal ${fmt(norm, 0)}',
+      ),
+      Offset(4, ny - 15),
+      Palette.ink,
+      left: true,
+    );
     // yillar
     final step = s.width < 500 ? 10 : 5;
     for (var i = 0; i < v.length; i++) {
       if (v[i].$1 % step != 0) continue;
-      _label(canvas, '${v[i].$1}', Offset((i + 0.5) * dx, h + 3), Palette.muted);
+      _label(
+        canvas,
+        '${v[i].$1}',
+        Offset((i + 0.5) * dx, h + 3),
+        Palette.muted,
+      );
     }
   }
 
@@ -513,7 +608,7 @@ class _BarsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BarsPainter old) =>
-      old.from != from || old.to != to || old.v != v;
+      old.from != from || old.to != to || old.v != v || old.lang != lang;
 }
 
 class _RegionTable extends StatelessWidget {
@@ -546,31 +641,48 @@ class _RegionTable extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(
             children: [
-              const Expanded(flex: 4, child: Text('HUDUD', style: head)),
-              const SizedBox(
+              Expanded(
+                flex: 4,
+                child: Text(t('HUDUD', 'РЕГИОН', 'REGION'), style: head),
+              ),
+              SizedBox(
                 width: 62,
-                child: Text('YOG\'IN', style: head, textAlign: TextAlign.right),
+                child: Text(
+                  t('YOG\'IN', 'ОСАДКИ', 'PRECIP.'),
+                  style: head,
+                  textAlign: TextAlign.right,
+                ),
               ),
               Expanded(
                 flex: 5,
                 child: Text(
-                  wide ? "ME'YORGA NISBATAN" : "ME'YORDAN",
+                  wide
+                      ? t(
+                          "ME'YORGA NISBATAN",
+                          'ОТНОСИТЕЛЬНО НОРМЫ',
+                          'VS NORMAL',
+                        )
+                      : t("ME'YORDAN", 'К НОРМЕ', 'VS NORMAL'),
                   style: head,
                   textAlign: TextAlign.center,
                 ),
               ),
               if (wide) ...[
-                const SizedBox(
+                SizedBox(
                   width: 84,
                   child: Text(
-                    "BUG'LANISH",
+                    t("BUG'LANISH", 'ИСПАР.', 'PET'),
                     style: head,
                     textAlign: TextAlign.right,
                   ),
                 ),
-                const SizedBox(
+                SizedBox(
                   width: 72,
-                  child: Text('HARORAT', style: head, textAlign: TextAlign.right),
+                  child: Text(
+                    t('HARORAT', 'ТЕМП.', 'TEMP.'),
+                    style: head,
+                    textAlign: TextAlign.right,
+                  ),
                 ),
               ],
               const SizedBox(
@@ -609,7 +721,7 @@ class _RegionTable extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            shortName(r.name),
+                            r.shortName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -675,9 +787,19 @@ class _RegionTable extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           wide
-              ? "Yog'in va bug'lanish — mm/yil, harorat — yillik o'rtacha. Eng quruqdan "
-                    "boshlab tartiblangan. Hududni bosing — batafsil."
-              : "Yog'in — mm/yil. Eng quruqdan boshlab. Hududni bosing — batafsil.",
+              ? t(
+                  "Yog'in va bug'lanish — mm/yil, harorat — yillik o'rtacha. Eng quruqdan "
+                      "boshlab tartiblangan. Hududni bosing — batafsil.",
+                  'Осадки и испаряемость — мм/год, температура — среднегодовая. '
+                      'Отсортировано от самого сухого. Нажмите на регион — подробнее.',
+                  'Precipitation and PET — mm/yr, temperature — annual mean. Sorted '
+                      'from driest. Click a region for details.',
+                )
+              : t(
+                  "Yog'in — mm/yil. Eng quruqdan boshlab. Hududni bosing — batafsil.",
+                  'Осадки — мм/год. От самого сухого. Нажмите на регион — подробнее.',
+                  'Precipitation — mm/yr. Driest first. Click a region for details.',
+                ),
           style: const TextStyle(fontSize: 11, color: Palette.muted),
         ),
       ],

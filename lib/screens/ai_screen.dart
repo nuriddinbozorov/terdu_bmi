@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/ai_client.dart';
 import '../data/app_state.dart';
+import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../widgets/brand.dart';
@@ -23,41 +24,73 @@ class _AiScreenState extends State<AiScreen> {
   final _focus = FocusNode();
   bool _busy = false;
 
-  static const _suggestions = <(Duo, Color, String, List<String>)>[
+  static List<(Duo, Color, String, List<String>)> get _suggestions => [
     (
       Ico.drop,
       Palette.water,
-      'Suv tanqisligi',
+      t('Suv tanqisligi', 'Дефицит воды', 'Water scarcity'),
       [
-        'Hozir qaysi hududlarda suv tanqisligi eng kuchli?',
-        "Qaysi viloyatlarda 1990-yillarga nisbatan vaziyat yomonlashgan?",
+        t(
+          'Hozir qaysi hududlarda suv tanqisligi eng kuchli?',
+          'В каких регионах сейчас самый сильный дефицит воды?',
+          'Which regions currently have the most severe water scarcity?',
+        ),
+        t(
+          "Qaysi viloyatlarda 1990-yillarga nisbatan vaziyat yomonlashgan?",
+          'В каких областях ситуация ухудшилась по сравнению с 1990-ми годами?',
+          'In which regions has the situation worsened compared to the 1990s?',
+        ),
       ],
     ),
     (
       Ico.weather,
       Palette.amber,
-      'Ob-havo',
+      t('Ob-havo', 'Погода', 'Weather'),
       [
-        "Ertaga Samarqandda yog'in bo'ladimi?",
-        "Keyingi 2 haftada Xorazmda suv balansi qanday bo'ladi?",
+        t(
+          "Ertaga Samarqandda yog'in bo'ladimi?",
+          'Будут ли завтра осадки в Самарканде?',
+          'Will there be rain in Samarkand tomorrow?',
+        ),
+        t(
+          "Keyingi 2 haftada Xorazmda suv balansi qanday bo'ladi?",
+          'Каким будет водный баланс в Хорезме в ближайшие 2 недели?',
+          'What will the water balance in Khorezm be over the next 2 weeks?',
+        ),
       ],
     ),
     (
       Ico.chart,
       Palette.forecast,
-      'Prognoz va ssenariy',
+      t('Prognoz va ssenariy', 'Прогноз и сценарии', 'Forecast and scenarios'),
       [
-        "Namangan viloyatida keyingi 3 oyda vaziyat qanday bo'ladi?",
-        "Harorat 2°C ko'tarilsa Farg'ona vodiysida nima o'zgaradi?",
+        t(
+          "Namangan viloyatida keyingi 3 oyda vaziyat qanday bo'ladi?",
+          'Какой будет ситуация в Наманганской области в ближайшие 3 месяца?',
+          'What will the situation in Namangan Region be over the next 3 months?',
+        ),
+        t(
+          "Harorat 2°C ko'tarilsa Farg'ona vodiysida nima o'zgaradi?",
+          'Что изменится в Ферганской долине, если температура повысится на 2 °C?',
+          'What would change in the Fergana Valley if the temperature rose by 2 °C?',
+        ),
       ],
     ),
     (
       Ico.method,
       Palette.sage,
-      'Metodika',
+      t('Metodika', 'Методика', 'Methodology'),
       [
-        'STI-12 indeksi qanday hisoblanadi?',
-        'Model prognozlari qanchalik ishonchli?',
+        t(
+          'STI-12 indeksi qanday hisoblanadi?',
+          'Как рассчитывается индекс STI-12?',
+          'How is the STI-12 index calculated?',
+        ),
+        t(
+          'Model prognozlari qanchalik ishonchli?',
+          'Насколько надёжны прогнозы модели?',
+          'How reliable are the model forecasts?',
+        ),
       ],
     ),
   ];
@@ -129,11 +162,24 @@ class _AiScreenState extends State<AiScreen> {
                       image: 'assets/images/ai.jpg',
                       alignment: const Alignment(0, -0.1),
                       icon: Ico.ai,
-                      eyebrow: 'AI tahlilchi · Gemini',
-                      title: "Ma'lumotlardan so'rang",
-                      subtitle:
-                          "Savolingizga sun'iy intellekt loyiha natijalari (STI-12, prognozlar, "
-                          "ssenariylar) va jonli ob-havo asosida javob beradi.",
+                      eyebrow: t(
+                        'AI tahlilchi · Gemini',
+                        'AI-аналитик · Gemini',
+                        'AI analyst · Gemini',
+                      ),
+                      title: t(
+                        "Ma'lumotlardan so'rang",
+                        'Спросите у данных',
+                        'Ask the data',
+                      ),
+                      subtitle: t(
+                        "Savolingizga sun'iy intellekt loyiha natijalari (STI-12, prognozlar, "
+                            "ssenariylar) va jonli ob-havo asosida javob beradi.",
+                        'Искусственный интеллект ответит на ваш вопрос на основе результатов '
+                            'проекта (STI-12, прогнозы, сценарии) и текущей погоды.',
+                        'AI answers your question based on the project results (STI-12, '
+                            'forecasts, scenarios) and live weather.',
+                      ),
                       trailing: _messages.isEmpty
                           ? null
                           : TextButton.icon(
@@ -144,7 +190,9 @@ class _AiScreenState extends State<AiScreen> {
                                   ? null
                                   : () => setState(_messages.clear),
                               icon: const DuoIcon(Ico.refresh, size: 18),
-                              label: const Text('Yangi suhbat'),
+                              label: Text(
+                                t('Yangi suhbat', 'Новый диалог', 'New chat'),
+                              ),
                             ),
                     ),
                     const SizedBox(height: 18),
@@ -178,7 +226,11 @@ class _AiScreenState extends State<AiScreen> {
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _send(),
                     decoration: InputDecoration(
-                      hintText: 'Savolingizni yozing…',
+                      hintText: t(
+                        'Savolingizni yozing…',
+                        'Введите ваш вопрос…',
+                        'Type your question…',
+                      ),
                       counterText: '',
                       filled: true,
                       fillColor: Palette.paper,
@@ -201,7 +253,7 @@ class _AiScreenState extends State<AiScreen> {
                     fixedSize: const Size(48, 48),
                   ),
                   icon: const DuoIcon(Ico.send, color: Colors.white),
-                  tooltip: 'Yuborish',
+                  tooltip: t('Yuborish', 'Отправить', 'Send'),
                 ),
               ],
             ),
@@ -228,19 +280,27 @@ class _Intro extends StatelessWidget {
             children: [
               const AppLogo(size: 42),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  "Men 14 hudud bo'yicha 1981-yildan beri hisoblangan suv tanqisligi indeksi, Random "
-                  "Forest prognozlari, iqlim ssenariylari hamda har bir hududning jonli ob-havosi va 16 kunlik "
-                  "prognozini bilaman. Raqamlarni faqat shu ma'lumotlardan olaman.",
-                  style: TextStyle(height: 1.5),
+                  t(
+                    "Men 14 hudud bo'yicha 1981-yildan beri hisoblangan suv tanqisligi indeksi, Random "
+                        "Forest prognozlari, iqlim ssenariylari hamda har bir hududning jonli ob-havosi va 16 kunlik "
+                        "prognozini bilaman. Raqamlarni faqat shu ma'lumotlardan olaman.",
+                    'Мне известны индекс дефицита воды, рассчитанный для 14 регионов с 1981 года, '
+                        'прогнозы Random Forest, климатические сценарии, а также текущая погода и '
+                        '16-дневный прогноз для каждого региона. Цифры я беру только из этих данных.',
+                    'I know the water scarcity index computed for 14 regions since 1981, Random '
+                        'Forest forecasts, climate scenarios, and the live weather and 16-day '
+                        'forecast for each region. I take numbers only from this data.',
+                  ),
+                  style: const TextStyle(height: 1.5),
                 ),
               ),
             ],
           ),
         ),
         const SizedBox(height: 18),
-        const Eyebrow('Masalan'),
+        Eyebrow(t('Masalan', 'Например', 'For example')),
         const SizedBox(height: 10),
         LayoutBuilder(
           builder: (context, c) {
@@ -262,11 +322,13 @@ class _Intro extends StatelessWidget {
                             children: [
                               IconTile(g.$1, size: 34, color: g.$2, soft: true),
                               const SizedBox(width: 10),
-                              Text(
-                                g.$3,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 14,
+                              Expanded(
+                                child: Text(
+                                  g.$3,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ),
                             ],
@@ -444,19 +506,23 @@ class _Typing extends StatelessWidget {
   const _Typing();
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.only(top: 14),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 14),
     child: Row(
       children: [
-        SizedBox(
+        const SizedBox(
           width: 16,
           height: 16,
           child: CircularProgressIndicator(strokeWidth: 2),
         ),
-        SizedBox(width: 10),
+        const SizedBox(width: 10),
         Text(
-          "Ma'lumotlar tahlil qilinmoqda…",
-          style: TextStyle(color: Palette.muted, fontFamily: sans),
+          t(
+            "Ma'lumotlar tahlil qilinmoqda…",
+            'Анализ данных…',
+            'Analysing the data…',
+          ),
+          style: const TextStyle(color: Palette.muted, fontFamily: sans),
         ),
       ],
     ),
@@ -492,9 +558,13 @@ class _OffTopicNotice extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Savol loyiha mavzusidan tashqarida',
-                      style: TextStyle(
+                    Text(
+                      t(
+                        'Savol loyiha mavzusidan tashqarida',
+                        'Вопрос выходит за рамки темы проекта',
+                        "The question is outside the project's scope",
+                      ),
+                      style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         color: Palette.text,
                       ),

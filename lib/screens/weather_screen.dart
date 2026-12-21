@@ -7,6 +7,7 @@ import '../data/analytics.dart';
 import '../data/app_state.dart';
 import '../data/live_weather.dart';
 import '../data/models.dart';
+import '../i18n/i18n.dart';
 import '../theme/palette.dart';
 import '../ui/format.dart';
 import '../widgets/common.dart';
@@ -71,15 +72,21 @@ class _WeatherScreenState extends State<WeatherScreen> {
                       children: [
                         const IconTile(Ico.offline, color: Palette.muted),
                         const SizedBox(width: 14),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            "Ob-havo ma'lumotlarini olib bo'lmadi. Internet ulanishini "
-                            'tekshirib, qayta urinib ko\'ring.',
+                            t(
+                              "Ob-havo ma'lumotlarini olib bo'lmadi. Internet ulanishini "
+                                  'tekshirib, qayta urinib ko\'ring.',
+                              'Не удалось получить данные о погоде. Проверьте '
+                                  'подключение к интернету и попробуйте снова.',
+                              'Could not load weather data. Check your internet '
+                                  'connection and try again.',
+                            ),
                           ),
                         ),
                         FilledButton(
                           onPressed: st.refreshLive,
-                          child: const Text('Qayta urinish'),
+                          child: Text(t('Qayta urinish', 'Повторить', 'Retry')),
                         ),
                       ],
                     ),
@@ -139,26 +146,40 @@ class _WeatherScreenState extends State<WeatherScreen> {
               runSpacing: 10,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                const Text(
-                  'Savolingiz bormi?',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                Text(
+                  t('Savolingiz bormi?', 'Есть вопросы?', 'Have a question?'),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 FilledButton.icon(
                   onPressed: () => widget.onOpenTab(5),
                   icon: const DuoIcon(Ico.ai, size: 18, color: Colors.white),
-                  label: const Text(
-                    "AI'dan ob-havo va suv balansi haqida so'rang",
+                  label: Text(
+                    t(
+                      "AI'dan ob-havo va suv balansi haqida so'rang",
+                      'Спросите AI о погоде и водном балансе',
+                      'Ask AI about the weather and water balance',
+                    ),
                   ),
                 ),
               ],
             ),
           ),
         ),
-        const Centered(
+        Centered(
           child: SourceNote(
-            "Manba: Open-Meteo (CC BY 4.0) — ECMWF, DWD ICON va boshqa milliy meteorologik "
-            "modellar asosidagi prognoz. Bug'lanish — FAO-56 Penman–Monteith standart "
-            "bug'lanishi (ET0). Har bir hudud uchun nuqta — uning ma'muriy markazi.",
+            t(
+              "Manba: Open-Meteo (CC BY 4.0) — ECMWF, DWD ICON va boshqa milliy meteorologik "
+                  "modellar asosidagi prognoz. Bug'lanish — FAO-56 Penman–Monteith standart "
+                  "bug'lanishi (ET0). Har bir hudud uchun nuqta — uning ma'muriy markazi.",
+              'Источник: Open-Meteo (CC BY 4.0) — прогноз на основе ECMWF, DWD ICON и других '
+                  'национальных метеорологических моделей. Испарение — эталонная '
+                  'эвапотранспирация FAO-56 Penman–Monteith (ET0). Точка для каждого '
+                  'региона — его административный центр.',
+              'Source: Open-Meteo (CC BY 4.0) — forecast based on ECMWF, DWD ICON and other '
+                  'national weather models. Evapotranspiration — FAO-56 Penman–Monteith '
+                  'reference evapotranspiration (ET0). Each region is represented by its '
+                  'administrative centre.',
+            ),
           ),
         ),
         const SizedBox(height: 32),
@@ -169,20 +190,20 @@ class _WeatherScreenState extends State<WeatherScreen> {
 
 // ───────────────────────────── yordamchilar ─────────────────────────────
 
-const _weekdays = [
-  'Dushanba',
-  'Seshanba',
-  'Chorshanba',
-  'Payshanba',
-  'Juma',
-  'Shanba',
-  'Yakshanba',
+List<String> get _weekdays => [
+  t('Dushanba', 'Понедельник', 'Monday'),
+  t('Seshanba', 'Вторник', 'Tuesday'),
+  t('Chorshanba', 'Среда', 'Wednesday'),
+  t('Payshanba', 'Четверг', 'Thursday'),
+  t('Juma', 'Пятница', 'Friday'),
+  t('Shanba', 'Суббота', 'Saturday'),
+  t('Yakshanba', 'Воскресенье', 'Sunday'),
 ];
 
 String _dayName(DateTime d, int i) => i == 0
-    ? 'Bugun'
+    ? t('Bugun', 'Сегодня', 'Today')
     : i == 1
-    ? 'Ertaga'
+    ? t('Ertaga', 'Завтра', 'Tomorrow')
     : _weekdays[d.weekday - 1];
 
 String _hm(DateTime? t) => t == null
@@ -257,12 +278,12 @@ List<Color> _skyGradient(int code, bool day) {
 }
 
 String _soilText(double s) => s < 0.12
-    ? 'quruq'
+    ? t('quruq', 'сухо', 'dry')
     : s < 0.25
-    ? "o'rtacha"
+    ? t("o'rtacha", 'умеренно', 'moderate')
     : s < 0.38
-    ? 'nam'
-    : "juda nam";
+    ? t('nam', 'влажно', 'moist')
+    : t('juda nam', 'очень влажно', 'very moist');
 
 // ───────────────────────────── bosh qism ─────────────────────────────
 
@@ -349,11 +370,11 @@ class _SkyHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = isWide(context);
-    final t = w.today;
+    final td = w.today;
     final colors = _skyGradient(w.code, w.isDay);
 
     final selector = PopupMenuButton<String>(
-      tooltip: 'Hududni tanlash',
+      tooltip: t('Hududni tanlash', 'Выбрать регион', 'Select region'),
       onSelected: (id) => onSelect(id),
       position: PopupMenuPosition.under,
       offset: const Offset(0, 8),
@@ -376,7 +397,7 @@ class _SkyHero extends StatelessWidget {
           enabled: false,
           height: 34,
           child: Text(
-            'HUDUDNI TANLANG',
+            t('HUDUDNI TANLANG', 'ВЫБЕРИТЕ РЕГИОН', 'SELECT A REGION'),
             style: TextStyle(
               color: Palette.sky.withValues(alpha: 0.85),
               fontSize: 10.5,
@@ -441,31 +462,59 @@ class _SkyHero extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Maks ${_deg(t.tMax)} · Min ${_deg(t.tMin)} · His qilinadi ${_deg(w.feels)}',
+          t(
+            'Maks ${_deg(td.tMax)} · Min ${_deg(td.tMin)} · His qilinadi ${_deg(w.feels)}',
+            'Макс ${_deg(td.tMax)} · Мин ${_deg(td.tMin)} · Ощущается ${_deg(w.feels)}',
+            'High ${_deg(td.tMax)} · Low ${_deg(td.tMin)} · Feels like ${_deg(w.feels)}',
+          ),
           style: const TextStyle(color: Colors.white70, fontSize: 14),
         ),
       ],
     );
 
     final metrics = <(Duo, String, String)>[
-      (Ico.humidity, 'Namlik', '${fmt(w.humidity, 0)}%'),
-      (Ico.wind, 'Shamol', '${fmt(w.wind, 0)} km/soat, ${windDirText(w.windDir)}'),
+      (
+        Ico.humidity,
+        t('Namlik', 'Влажность', 'Humidity'),
+        '${fmt(w.humidity, 0)}%',
+      ),
+      (
+        Ico.wind,
+        t('Shamol', 'Ветер', 'Wind'),
+        '${fmt(w.wind, 0)} ${t('km/soat', 'км/ч', 'km/h')}, ${windDirText(w.windDir)}',
+      ),
       (
         Ico.umbrella,
-        "Yog'in ehtimoli",
-        '${t.precipProb}% · ${fmt(t.precip, 1)} mm',
+        t("Yog'in ehtimoli", 'Вероятность осадков', 'Chance of precipitation'),
+        '${td.precipProb}% · ${fmt(td.precip, 1)} ${t('mm', 'мм', 'mm')}',
       ),
-      (Ico.evaporation, "Bug'lanish (ET0)", '${fmt(t.et0, 1)} mm/kun'),
+      (
+        Ico.evaporation,
+        t("Bug'lanish (ET0)", 'Испарение (ET0)', 'Evapotranspiration (ET0)'),
+        '${fmt(td.et0, 1)} ${t('mm/kun', 'мм/сут', 'mm/day')}',
+      ),
       (
         Ico.soil,
-        'Tuproq namligi',
+        t('Tuproq namligi', 'Влажность почвы', 'Soil moisture'),
         w.soil == null
-            ? "ma'lumot yo'q"
+            ? t("ma'lumot yo'q", 'нет данных', 'no data')
             : '${fmt(w.soil! * 100, 0)}% · ${_soilText(w.soil!)}',
       ),
-      (Ico.pressure, 'Bosim', '${fmt(w.pressure * 0.750062, 0)} mm sim. ust.'),
-      (Ico.uv, 'UV indeksi', '${fmt(t.uv, 0)} · ${uvText(t.uv)}'),
-      (Ico.sunrise, 'Quyosh', '${_hm(t.sunrise)} – ${_hm(t.sunset)}'),
+      (
+        Ico.pressure,
+        t('Bosim', 'Давление', 'Pressure'),
+        '${fmt(w.pressure * 0.750062, 0)} ${t('mm sim. ust.', 'мм рт. ст.', 'mmHg')}',
+      ),
+      (
+        Ico.uv,
+        t('UV indeksi', 'УФ-индекс', 'UV index'),
+        '${fmt(td.uv, 0)} · ${uvText(td.uv)}',
+      ),
+      (
+        Ico.sunrise,
+        t('Quyosh', 'Солнце', 'Sun'),
+        '${_hm(td.sunrise)} – ${_hm(td.sunset)}',
+      ),
     ];
 
     return Container(
@@ -507,12 +556,16 @@ class _SkyHero extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'OB-HAVO · JONLI',
+                          t(
+                            'OB-HAVO · JONLI',
+                            'ПОГОДА · СЕЙЧАС',
+                            'WEATHER · LIVE',
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Colors.white70,
                             fontSize: 11.5,
                             letterSpacing: 1.4,
@@ -528,7 +581,7 @@ class _SkyHero extends StatelessWidget {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Yangilash',
+                        tooltip: t('Yangilash', 'Обновить', 'Refresh'),
                         onPressed: loading ? null : onRefresh,
                         icon: loading
                             ? const SizedBox(
@@ -679,9 +732,9 @@ class _HourlyStrip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'KEYINGI 24 SOAT',
-            style: TextStyle(
+          Text(
+            t('KEYINGI 24 SOAT', 'БЛИЖАЙШИЕ 24 ЧАСА', 'NEXT 24 HOURS'),
+            style: const TextStyle(
               color: Colors.white60,
               fontSize: 10.5,
               letterSpacing: 1.2,
@@ -705,7 +758,7 @@ class _HourlyStrip extends StatelessWidget {
                     children: [
                       Text(
                         i == 0
-                            ? 'Hozir'
+                            ? t('Hozir', 'Сейчас', 'Now')
                             : '${h.time.hour.toString().padLeft(2, '0')}:00',
                         style: TextStyle(
                           color: i == 0 ? Colors.white : Colors.white70,
@@ -789,11 +842,19 @@ class _DailyPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle(
+          SectionTitle(
             icon: Ico.calendar,
-            eyebrow: '16 kunlik prognoz',
-            title: 'Kunlar kesimida',
-            subtitle: "Harorat oralig'i, yog'in ehtimoli, yog'in miqdori va bug'lanish (ET0).",
+            eyebrow: t(
+              '16 kunlik prognoz',
+              'Прогноз на 16 дней',
+              '16-day forecast',
+            ),
+            title: t('Kunlar kesimida', 'По дням', 'Day by day'),
+            subtitle: t(
+              "Harorat oralig'i, yog'in ehtimoli, yog'in miqdori va bug'lanish (ET0).",
+              'Диапазон температур, вероятность и количество осадков, испарение (ET0).',
+              'Temperature range, chance and amount of precipitation, evapotranspiration (ET0).',
+            ),
           ),
           LayoutBuilder(
             builder: (context, c) {
@@ -801,24 +862,24 @@ class _DailyPanel extends StatelessWidget {
               return Column(
                 children: [
                   if (full)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
                       child: Row(
                         children: [
-                          SizedBox(width: 150),
-                          Spacer(),
+                          const SizedBox(width: 150),
+                          const Spacer(),
                           SizedBox(
                             width: 64,
                             child: Text(
-                              "Yog'in",
+                              t("Yog'in", 'Осадки', 'Precip.'),
                               textAlign: TextAlign.right,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 11,
                                 color: Palette.muted,
                               ),
                             ),
                           ),
-                          SizedBox(
+                          const SizedBox(
                             width: 64,
                             child: Text(
                               'ET0',
@@ -944,7 +1005,9 @@ class _DayRow extends StatelessWidget {
             SizedBox(
               width: 64,
               child: Text(
-                d.precip >= 0.1 ? '${fmt(d.precip, 1)} mm' : '—',
+                d.precip >= 0.1
+                    ? '${fmt(d.precip, 1)} ${t('mm', 'мм', 'mm')}'
+                    : '—',
                 textAlign: TextAlign.right,
                 style: TextStyle(
                   fontSize: 12.5,
@@ -956,7 +1019,7 @@ class _DayRow extends StatelessWidget {
             SizedBox(
               width: 64,
               child: Text(
-                '${fmt(d.et0, 1)} mm',
+                '${fmt(d.et0, 1)} ${t('mm', 'мм', 'mm')}',
                 textAlign: TextAlign.right,
                 style: const TextStyle(fontSize: 12.5, color: Palette.evap),
               ),
@@ -1028,40 +1091,73 @@ class _BalancePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final b30 = w.balance30, b16 = w.balance16;
     final sti = region.current.sti;
-    final name = shortName(region.name);
+    final name = region.shortName;
     final trend = b16 < -15
-        ? "Quruq davr davom etishi kutilmoqda: bug'lanish yog'indan ancha ko'p."
+        ? t(
+            "Quruq davr davom etishi kutilmoqda: bug'lanish yog'indan ancha ko'p.",
+            'Ожидается продолжение сухого периода: испарение намного превышает осадки.',
+            'The dry spell is expected to continue: evapotranspiration far exceeds precipitation.',
+          )
         : b16 > 5
-        ? "Yog'in bug'lanishdan ko'p — tuproq namligi qisman tiklanishi kutiladi."
-        : "Yog'in va bug'lanish taxminan teng — vaziyat sezilarli o'zgarmasligi kutiladi.";
+        ? t(
+            "Yog'in bug'lanishdan ko'p — tuproq namligi qisman tiklanishi kutiladi.",
+            'Осадки превышают испарение — ожидается частичное восстановление влажности почвы.',
+            'Precipitation exceeds evapotranspiration — soil moisture is expected to partly recover.',
+          )
+        : t(
+            "Yog'in va bug'lanish taxminan teng — vaziyat sezilarli o'zgarmasligi kutiladi.",
+            'Осадки и испарение примерно равны — существенных изменений не ожидается.',
+            'Precipitation and evapotranspiration are roughly equal — no significant change is expected.',
+          );
     final good = b16 > 5;
 
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle(
+          SectionTitle(
             icon: Ico.evaporation,
             iconColor: Palette.ochre,
-            eyebrow: "Ob-havo → suv balansi",
-            title: "Yog'in − bug'lanish",
-            subtitle:
-                "Kunlik balansning yig'indisi: 30 kun ortga (kuzatuv) va 16 kun oldinga "
-                "(prognoz). Chiziq pastga tushsa — suv tanqisligi kuchaymoqda.",
+            eyebrow: t(
+              "Ob-havo → suv balansi",
+              'Погода → водный баланс',
+              'Weather → water balance',
+            ),
+            title: t(
+              "Yog'in − bug'lanish",
+              'Осадки − испарение',
+              'Precipitation − evapotranspiration',
+            ),
+            subtitle: t(
+              "Kunlik balansning yig'indisi: 30 kun ortga (kuzatuv) va 16 kun oldinga "
+                  "(prognoz). Chiziq pastga tushsa — suv tanqisligi kuchaymoqda.",
+              'Накопленный суточный баланс: 30 дней назад (наблюдения) и 16 дней вперёд '
+                  '(прогноз). Линия идёт вниз — дефицит воды усиливается.',
+              'Cumulative daily balance: 30 days back (observed) and 16 days ahead '
+                  '(forecast). A falling line means water scarcity is intensifying.',
+            ),
           ),
           _CumulativeChart(w: w),
           const SizedBox(height: 8),
-          const Wrap(
+          Wrap(
             spacing: 16,
             children: [
               LegendItem(
                 color: Palette.water,
-                label: 'Kuzatuv (30 kun)',
+                label: t(
+                  'Kuzatuv (30 kun)',
+                  'Наблюдения (30 дней)',
+                  'Observed (30 days)',
+                ),
                 line: true,
               ),
               LegendItem(
                 color: Palette.forecast,
-                label: 'Prognoz (16 kun)',
+                label: t(
+                  'Prognoz (16 kun)',
+                  'Прогноз (16 дней)',
+                  'Forecast (16 days)',
+                ),
                 line: true,
               ),
             ],
@@ -1072,47 +1168,67 @@ class _BalancePanel extends StatelessWidget {
             runSpacing: 16,
             children: [
               StatBlock(
-                label: "Yog'in · 30 kun",
+                label: t(
+                  "Yog'in · 30 kun",
+                  'Осадки · 30 дн.',
+                  'Precip. · 30 days',
+                ),
                 value: fmt(w.precip30, 0),
-                unit: 'mm',
+                unit: t('mm', 'мм', 'mm'),
                 color: Palette.precip,
                 width: 140,
               ),
               StatBlock(
-                label: "Bug'lanish · 30 kun",
+                label: t(
+                  "Bug'lanish · 30 kun",
+                  'Испарение · 30 дн.',
+                  'ET0 · 30 days',
+                ),
                 value: fmt(w.et030, 0),
-                unit: 'mm',
+                unit: t('mm', 'мм', 'mm'),
                 color: Palette.evap,
                 width: 140,
               ),
               StatBlock(
-                label: 'Balans · 30 kun',
+                label: t(
+                  'Balans · 30 kun',
+                  'Баланс · 30 дн.',
+                  'Balance · 30 days',
+                ),
                 value: fmtSigned(b30, 0),
-                unit: 'mm',
+                unit: t('mm', 'мм', 'mm'),
                 color: b30 < 0 ? Palette.terracotta : Palette.sage,
                 width: 140,
               ),
               StatBlock(
-                label: 'Balans · 16 kun',
+                label: t(
+                  'Balans · 16 kun',
+                  'Баланс · 16 дн.',
+                  'Balance · 16 days',
+                ),
                 value: fmtSigned(b16, 0),
-                unit: 'mm',
-                note: 'prognoz',
+                unit: t('mm', 'мм', 'mm'),
+                note: t('prognoz', 'прогноз', 'forecast'),
                 color: b16 < 0 ? Palette.terracotta : Palette.sage,
                 width: 140,
               ),
               StatBlock(
-                label: "Yog'insiz kunlar",
+                label: t("Yog'insiz kunlar", 'Дни без осадков', 'Dry days'),
                 value: '${w.dryDays30}',
                 unit: '/ 30',
                 width: 140,
               ),
               StatBlock(
-                label: 'Tuproq namligi',
+                label: t('Tuproq namligi', 'Влажность почвы', 'Soil moisture'),
                 value: w.soil == null ? '—' : fmt(w.soil! * 100, 0),
                 unit: w.soil == null ? null : '%',
                 note: w.soil == null
-                    ? "bu nuqtada ma'lumot yo'q"
-                    : '3–9 sm, ${_soilText(w.soil!)}',
+                    ? t(
+                        "bu nuqtada ma'lumot yo'q",
+                        'нет данных для точки',
+                        'no data at this point',
+                      )
+                    : '${t('3–9 sm', '3–9 см', '3–9 cm')}, ${_soilText(w.soil!)}',
                 width: 140,
               ),
             ],
@@ -1155,12 +1271,22 @@ class _BalancePanel extends StatelessWidget {
                           style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
                         TextSpan(
-                          text:
-                              "so'nggi 30 kunda balans ${fmtSigned(b30, 0)} mm, keyingi 16 kunda "
-                              "${fmtSigned(b16, 0)} mm. $trend Joriy STI-12 = ${fmt(sti)} "
-                              "(${levelLabel(levelFromSti(sti)).toLowerCase()}). STI-12 12 oylik "
-                              "ko'rsatkich bo'lgani uchun qisqa muddatli ob-havo uni sekin "
-                              "o'zgartiradi.",
+                          text: t(
+                            "so'nggi 30 kunda balans ${fmtSigned(b30, 0)} mm, keyingi 16 kunda "
+                                "${fmtSigned(b16, 0)} mm. $trend Joriy STI-12 = ${fmt(sti)} "
+                                "(${levelLabel(levelFromSti(sti)).toLowerCase()}). STI-12 12 oylik "
+                                "ko'rsatkich bo'lgani uchun qisqa muddatli ob-havo uni sekin "
+                                "o'zgartiradi.",
+                            'баланс за последние 30 дней ${fmtSigned(b30, 0)} мм, на ближайшие 16 дней '
+                                '${fmtSigned(b16, 0)} мм. $trend Текущий STI-12 = ${fmt(sti)} '
+                                '(${levelLabel(levelFromSti(sti)).toLowerCase()}). STI-12 — '
+                                '12-месячный показатель, поэтому кратковременная погода меняет '
+                                'его медленно.',
+                            'balance over the last 30 days ${fmtSigned(b30, 0)} mm, next 16 days '
+                                '${fmtSigned(b16, 0)} mm. $trend Current STI-12 = ${fmt(sti)} '
+                                '(${levelLabel(levelFromSti(sti)).toLowerCase()}). Because STI-12 '
+                                'is a 12-month index, short-term weather changes it only slowly.',
+                          ),
                         ),
                       ],
                     ),
@@ -1226,7 +1352,9 @@ class _CumulativeChart extends StatelessWidget {
                   if (i < 0 || i >= days.length || v != i.toDouble()) {
                     return const SizedBox.shrink();
                   }
-                  if (i == split) return axisLabel('Bugun');
+                  if (i == split) {
+                    return axisLabel(t('Bugun', 'Сегодня', 'Today'));
+                  }
                   if (i % 10 != 0 || (i - split).abs() < 5) {
                     return const SizedBox.shrink();
                   }
@@ -1256,7 +1384,8 @@ class _CumulativeChart extends StatelessWidget {
                 for (final s in spots)
                   LineTooltipItem(
                     '${days[s.x.round()].date.day} ${monthNames[days[s.x.round()].date.month - 1]}'
-                    '${s.x >= split ? ' (prognoz)' : ''}\nBalans: ${fmtSigned(s.y, 1)} mm',
+                    '${s.x >= split ? t(' (prognoz)', ' (прогноз)', ' (forecast)') : ''}'
+                    '\n${t('Balans', 'Баланс', 'Balance')}: ${fmtSigned(s.y, 1)} ${t('mm', 'мм', 'mm')}',
                     const TextStyle(color: Colors.white, fontSize: 12),
                   ),
               ],
@@ -1327,8 +1456,8 @@ class _AllRegionsState extends State<_AllRegions> {
 
   String _value(RegionWeather w) => switch (_m) {
     _Metric.temp => _deg(w.temp),
-    _Metric.precip7 => '${fmt(w.precipNext, 1)} mm',
-    _Metric.balance30 => '${fmtSigned(w.balance30, 0)} mm',
+    _Metric.precip7 => '${fmt(w.precipNext, 1)} ${t('mm', 'мм', 'mm')}',
+    _Metric.balance30 => '${fmtSigned(w.balance30, 0)} ${t('mm', 'мм', 'mm')}',
   };
 
   @override
@@ -1354,8 +1483,10 @@ class _AllRegionsState extends State<_AllRegions> {
           final w = live.byRegion[id];
           if (w == null) return null;
           return '${st.data.region(id).name}\n${_deg(w.temp)}, ${weatherText(w.code)}\n'
-              "7 kunda yog'in: ${fmt(w.precipNext, 1)} mm\n"
-              '30 kunlik balans: ${fmtSigned(w.balance30, 0)} mm';
+              '${t("7 kunda yog'in", 'Осадки за 7 дней', 'Precip. in 7 days')}: '
+              '${fmt(w.precipNext, 1)} ${t('mm', 'мм', 'mm')}\n'
+              '${t('30 kunlik balans', 'Баланс за 30 дней', '30-day balance')}: '
+              '${fmtSigned(w.balance30, 0)} ${t('mm', 'мм', 'mm')}';
         },
         onTap: widget.onSelect,
       ),
@@ -1385,7 +1516,7 @@ class _AllRegionsState extends State<_AllRegions> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        shortName(r.name),
+                        r.shortName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -1428,10 +1559,17 @@ class _AllRegionsState extends State<_AllRegions> {
         children: [
           SectionTitle(
             icon: Ico.regions,
-            eyebrow: 'Barcha hududlar',
-            title: "O'zbekiston bo'ylab hozir",
-            subtitle:
-                'Hududni bosing — yuqorida uning batafsil ob-havosi ochiladi.',
+            eyebrow: t('Barcha hududlar', 'Все регионы', 'All regions'),
+            title: t(
+              "O'zbekiston bo'ylab hozir",
+              'Сейчас по Узбекистану',
+              'Across Uzbekistan now',
+            ),
+            subtitle: t(
+              'Hududni bosing — yuqorida uning batafsil ob-havosi ochiladi.',
+              'Нажмите на регион — вверху откроется подробная погода.',
+              'Tap a region to see its detailed weather above.',
+            ),
             trailing: wide ? _toggle() : null,
           ),
           if (!wide) ...[_toggle(), const SizedBox(height: 14)],
@@ -1456,10 +1594,19 @@ class _AllRegionsState extends State<_AllRegions> {
 
   Widget _toggle() => SegmentedButton<_Metric>(
     showSelectedIcon: false,
-    segments: const [
-      ButtonSegment(value: _Metric.temp, label: Text('Harorat')),
-      ButtonSegment(value: _Metric.precip7, label: Text("Yog'in 7 kun")),
-      ButtonSegment(value: _Metric.balance30, label: Text('Balans 30 kun')),
+    segments: [
+      ButtonSegment(
+        value: _Metric.temp,
+        label: Text(t('Harorat', 'Температура', 'Temperature')),
+      ),
+      ButtonSegment(
+        value: _Metric.precip7,
+        label: Text(t("Yog'in 7 kun", 'Осадки 7 дн.', 'Precip. 7 days')),
+      ),
+      ButtonSegment(
+        value: _Metric.balance30,
+        label: Text(t('Balans 30 kun', 'Баланс 30 дн.', 'Balance 30 days')),
+      ),
     ],
     selected: {_m},
     onSelectionChanged: (s) => setState(() => _m = s.first),

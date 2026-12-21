@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'data/app_state.dart';
 import 'data/geo.dart';
 import 'data/repository.dart';
+import 'i18n/i18n.dart';
 import 'platform/web_splash.dart';
 import 'screens/ai_screen.dart';
 import 'screens/dashboard_screen.dart';
@@ -16,6 +17,7 @@ import 'theme/palette.dart';
 import 'widgets/brand.dart';
 import 'widgets/common.dart';
 import 'widgets/icons.dart';
+import 'widgets/lang_switch.dart';
 import 'widgets/weather_bubble.dart';
 
 void main() => runApp(const WaterApp());
@@ -55,35 +57,49 @@ class _WaterAppState extends State<WaterApp> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Suv tanqisligi monitoringi',
-    debugShowCheckedModeBanner: false,
-    theme: buildTheme(),
-    // AppScope navigatordan yuqorida turadi — ochilgan sahifalar ham ma'lumotni ko'radi
-    builder: (context, child) => FutureBuilder<AppState>(
-      future: _state,
-      builder: (context, snap) {
-        // Ma'lumot tayyor (yoki xato) bo'lgach, vebdagi HTML kirish oynasi yopiladi
-        if (snap.hasData || snap.hasError) {
-          WidgetsBinding.instance.addPostFrameCallback((_) => hideWebSplash());
-        }
-        if (snap.hasError) {
-          return Scaffold(
-            body: Center(
-              child: Text("Ma'lumotlarni yuklashda xato: ${snap.error}"),
-            ),
-          );
-        }
-        // Vebda yuklanish oynasini HTML ko'rsatadi — ikkinchisi kerak emas
-        if (!snap.hasData) {
-          return hasWebSplash
-              ? const ColoredBox(color: Palette.ink)
-              : const _Splash();
-        }
-        return AppScope(state: snap.data!, child: child!);
-      },
+  Widget build(BuildContext context) => LangRebuilder(
+    child: MaterialApp(
+      onGenerateTitle: (_) => t(
+        'Suv tanqisligi monitoringi',
+        'Мониторинг дефицита воды',
+        'Water Scarcity Monitor',
+      ),
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      // AppScope navigatordan yuqorida turadi — ochilgan sahifalar ham ma'lumotni ko'radi
+      builder: (context, child) => FutureBuilder<AppState>(
+        future: _state,
+        builder: (context, snap) {
+          // Ma'lumot tayyor (yoki xato) bo'lgach, vebdagi HTML kirish oynasi yopiladi
+          if (snap.hasData || snap.hasError) {
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => hideWebSplash(),
+            );
+          }
+          if (snap.hasError) {
+            return Scaffold(
+              body: Center(
+                child: Text(
+                  t(
+                    "Ma'lumotlarni yuklashda xato: ${snap.error}",
+                    'Ошибка загрузки данных: ${snap.error}',
+                    'Failed to load data: ${snap.error}',
+                  ),
+                ),
+              ),
+            );
+          }
+          // Vebda yuklanish oynasini HTML ko'rsatadi — ikkinchisi kerak emas
+          if (!snap.hasData) {
+            return hasWebSplash
+                ? const ColoredBox(color: Palette.ink)
+                : const _Splash();
+          }
+          return AppScope(state: snap.data!, child: child!);
+        },
+      ),
+      home: const HomeShell(),
     ),
-    home: const HomeShell(),
   );
 }
 
@@ -93,30 +109,34 @@ class _Splash extends StatelessWidget {
   const _Splash();
 
   @override
-  Widget build(BuildContext context) => const Scaffold(
+  Widget build(BuildContext context) => Scaffold(
     backgroundColor: Palette.ink,
     body: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppLogo(size: 88),
-          SizedBox(height: 22),
+          const AppLogo(size: 88),
+          const SizedBox(height: 22),
           Text(
-            'Suv tanqisligi monitoringi',
-            style: TextStyle(
+            t(
+              'Suv tanqisligi monitoringi',
+              'Мониторинг дефицита воды',
+              'Water Scarcity Monitor',
+            ),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 18,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.2,
             ),
           ),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
           Text(
-            "Ma'lumotlar yuklanmoqda…",
-            style: TextStyle(color: Colors.white54, fontSize: 13),
+            t("Ma'lumotlar yuklanmoqda…", 'Загрузка данных…', 'Loading data…'),
+            style: const TextStyle(color: Colors.white54, fontSize: 13),
           ),
-          SizedBox(height: 22),
-          SizedBox(
+          const SizedBox(height: 22),
+          const SizedBox(
             width: 140,
             child: ClipRRect(
               borderRadius: BorderRadius.all(Radius.circular(2)),
@@ -183,13 +203,45 @@ class _HomeShellState extends State<HomeShell> {
     }
   }
 
-  static const List<_Tab> _tabs = [
-    (Ico.monitoring, 'Monitoring', 'Umumiy holat va xarita'),
-    (Ico.weather, 'Ob-havo', 'Jonli holat va prognoz'),
-    (Ico.regions, 'Hududlar', '14 hudud, solishtirish'),
-    (Ico.scenarios, 'Ssenariylar', "Iqlim o'zgarishi ta'siri"),
-    (Ico.method, 'Metodika', 'Model va aniqlik'),
-    (Ico.ai, 'AI tahlil', "Ma'lumotlardan so'rang"),
+  static List<_Tab> get _tabs => [
+    (
+      Ico.monitoring,
+      t('Monitoring', 'Мониторинг', 'Monitoring'),
+      t('Umumiy holat va xarita', 'Общая картина и карта', 'Overview and map'),
+    ),
+    (
+      Ico.weather,
+      t('Ob-havo', 'Погода', 'Weather'),
+      t('Jonli holat va prognoz', 'Сейчас и прогноз', 'Live and forecast'),
+    ),
+    (
+      Ico.regions,
+      t('Hududlar', 'Регионы', 'Regions'),
+      t(
+        '14 hudud, solishtirish',
+        '14 регионов, сравнение',
+        '14 regions, compare',
+      ),
+    ),
+    (
+      Ico.scenarios,
+      t('Ssenariylar', 'Сценарии', 'Scenarios'),
+      t(
+        "Iqlim o'zgarishi ta'siri",
+        'Влияние изменения климата',
+        'Climate change impact',
+      ),
+    ),
+    (
+      Ico.method,
+      t('Metodika', 'Методика', 'Methodology'),
+      t('Model va aniqlik', 'Модель и точность', 'Model and accuracy'),
+    ),
+    (
+      Ico.ai,
+      t('AI tahlil', 'AI-анализ', 'AI analysis'),
+      t("Ma'lumotlardan so'rang", 'Спросите о данных', 'Ask about the data'),
+    ),
   ];
 
   /// Telefondagi pastki menyu bo'limlari (ob-havo — suzuvchi tugmada).
@@ -263,10 +315,7 @@ class _HomeShellState extends State<HomeShell> {
         ],
       ),
       bottomNavigationBar: _Dock(
-        items: [
-          for (final i in _mobileTabs)
-            (_tabs[i].$1, _tabs[i].$2),
-        ],
+        items: [for (final i in _mobileTabs) (_tabs[i].$1, _tabs[i].$2)],
         index: _mobileTabs.indexOf(page),
         onSelect: (k) => _select(_mobileTabs[k]),
       ),
@@ -411,19 +460,19 @@ class _Sidebar extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 24, 16, 28),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 16, 18),
               child: Row(
                 children: [
-                  AppLogo(size: 40),
-                  SizedBox(width: 12),
+                  const AppLogo(size: 40),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Suv tanqisligi',
-                          style: TextStyle(
+                          t('Suv tanqisligi', 'Дефицит воды', 'Water scarcity'),
+                          style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
@@ -431,8 +480,12 @@ class _Sidebar extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'monitoring tizimi',
-                          style: TextStyle(
+                          t(
+                            'monitoring tizimi',
+                            'система мониторинга',
+                            'monitoring system',
+                          ),
+                          style: const TextStyle(
                             color: Colors.white54,
                             fontSize: 12.5,
                           ),
@@ -444,10 +497,14 @@ class _Sidebar extends StatelessWidget {
               ),
             ),
             const Padding(
-              padding: EdgeInsets.fromLTRB(24, 0, 0, 10),
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 18),
+              child: LangSegmented(),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 0, 10),
               child: Text(
-                'BO\'LIMLAR',
-                style: TextStyle(
+                t("BO'LIMLAR", 'РАЗДЕЛЫ', 'SECTIONS'),
+                style: const TextStyle(
                   color: Colors.white38,
                   fontSize: 10.5,
                   letterSpacing: 1.4,
@@ -570,7 +627,9 @@ class _StatusCard extends StatelessWidget {
               _Dot(online: online),
               const SizedBox(width: 8),
               Text(
-                online ? "Onlayn ma'lumot" : "Oflayn nusxa",
+                online
+                    ? t("Onlayn ma'lumot", 'Онлайн-данные', 'Live data')
+                    : t('Oflayn nusxa', 'Офлайн-копия', 'Offline copy'),
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
@@ -581,7 +640,11 @@ class _StatusCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Oxirgi oy: ${st.data.meta.dataTo}\nHar oy avtomatik yangilanadi',
+            t(
+              'Oxirgi oy: ${st.data.meta.dataTo}\nHar oy avtomatik yangilanadi',
+              'Последний месяц: ${st.data.meta.dataTo}\nОбновляется ежемесячно',
+              'Latest month: ${st.data.meta.dataTo}\nUpdated monthly',
+            ),
             style: const TextStyle(
               color: Colors.white54,
               fontSize: 11.5,
@@ -638,12 +701,16 @@ class _MobileBar extends StatelessWidget {
               children: [
                 const AppLogo(size: 30),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Suv tanqisligi monitoringi',
+                    t(
+                      'Suv tanqisligi monitoringi',
+                      'Мониторинг дефицита воды',
+                      'Water Scarcity Monitor',
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
                       fontSize: 15.5,
@@ -651,11 +718,8 @@ class _MobileBar extends StatelessWidget {
                   ),
                 ),
                 _Dot(online: online),
-                const SizedBox(width: 6),
-                Text(
-                  online ? 'Onlayn' : 'Oflayn',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
-                ),
+                const SizedBox(width: 10),
+                const LangMenuButton(),
               ],
             ),
           ),

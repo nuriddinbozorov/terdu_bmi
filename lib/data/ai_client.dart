@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../i18n/i18n.dart';
 import 'live_weather.dart';
 import 'models.dart';
 
@@ -79,13 +80,15 @@ Future<AiReply> askAi(
                 m.toJson(),
             ],
             'live': live,
+            'lang': lang.name,
           }),
         )
         .timeout(const Duration(seconds: 60));
     final body = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
     if (res.statusCode != 200) {
       throw AiException(
-        body['error'] as String? ?? 'Xatolik (${res.statusCode})',
+        body['error'] as String? ??
+            '${t('Xatolik', 'Ошибка', 'Error')} (${res.statusCode})',
       );
     }
     return AiReply(
@@ -96,7 +99,11 @@ Future<AiReply> askAi(
     rethrow;
   } catch (_) {
     throw AiException(
-      "AI xizmatiga ulanib bo'lmadi. Internet aloqasini tekshiring.",
+      t(
+        "AI xizmatiga ulanib bo'lmadi. Internet aloqasini tekshiring.",
+        'Не удалось подключиться к AI-сервису. Проверьте интернет-соединение.',
+        'Could not reach the AI service. Check your internet connection.',
+      ),
     );
   } finally {
     if (client == null) c.close();

@@ -7,6 +7,7 @@ import '../data/analytics.dart';
 import '../data/app_state.dart';
 import '../data/live_weather.dart';
 import '../data/models.dart';
+import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../ui/format.dart';
@@ -66,11 +67,24 @@ class _RegionScreenState extends State<RegionScreen> {
                     children: [
                       SectionTitle(
                         icon: Ico.chart,
-                        eyebrow: 'Tarix va prognoz',
-                        title: 'STI-12 dinamikasi',
-                        subtitle:
-                            "Prognoz — Random Forest modeli. Binafsha soya — 10–90% ehtimollik "
-                            "oralig'i. Ko'k maydon — me'yordan nam, qizg'ish — quruq davrlar.",
+                        eyebrow: t(
+                          'Tarix va prognoz',
+                          'История и прогноз',
+                          'History and forecast',
+                        ),
+                        title: t(
+                          'STI-12 dinamikasi',
+                          'Динамика STI-12',
+                          'STI-12 dynamics',
+                        ),
+                        subtitle: t(
+                          "Prognoz — Random Forest modeli. Binafsha soya — 10–90% ehtimollik "
+                              "oralig'i. Ko'k maydon — me'yordan nam, qizg'ish — quruq davrlar.",
+                          'Прогноз — модель Random Forest. Фиолетовая тень — интервал '
+                              'вероятности 10–90%. Синяя зона — влажнее нормы, красноватая — засушливые периоды.',
+                          'Forecast — Random Forest model. Purple shading — 10–90% probability '
+                              'interval. Blue area — wetter than normal, reddish — dry periods.',
+                        ),
                         trailing: wide ? _rangeButtons() : null,
                       ),
                       if (!wide) ...[
@@ -79,28 +93,36 @@ class _RegionScreenState extends State<RegionScreen> {
                       ],
                       StiChart(region: r, years: _years),
                       const SizedBox(height: 10),
-                      const Wrap(
+                      Wrap(
                         spacing: 16,
                         runSpacing: 4,
                         children: [
                           LegendItem(
                             color: Palette.ink,
-                            label: 'Kuzatuv',
+                            label: t('Kuzatuv', 'Наблюдение', 'Observed'),
                             line: true,
                           ),
                           LegendItem(
                             color: Palette.forecast,
-                            label: 'Prognoz',
+                            label: t('Prognoz', 'Прогноз', 'Forecast'),
                             line: true,
                           ),
                           LegendItem(
                             color: Palette.ochre,
-                            label: "O'rtacha tanqislik (−1)",
+                            label: t(
+                              "O'rtacha tanqislik (−1)",
+                              'Умеренный дефицит (−1)',
+                              'Moderate deficit (−1)',
+                            ),
                             line: true,
                           ),
                           LegendItem(
                             color: Palette.terracotta,
-                            label: 'Kuchli tanqislik (−1,5)',
+                            label: t(
+                              'Kuchli tanqislik (−1,5)',
+                              'Сильный дефицит (−1,5)',
+                              'Severe deficit (−1.5)',
+                            ),
                             line: true,
                           ),
                         ],
@@ -120,13 +142,26 @@ class _RegionScreenState extends State<RegionScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SectionTitle(
+                      SectionTitle(
                         icon: Ico.calendar,
-                        eyebrow: "Qurg'oqchilik kalendari",
-                        title: '45 yil — bir qarashda',
-                        subtitle:
-                            "Har bir katakcha — bir oy. Qizg'ish katakchalar ketma-ketligi uzoq "
-                            "davom etgan qurg'oqchilik davrlarini ko'rsatadi.",
+                        eyebrow: t(
+                          "Qurg'oqchilik kalendari",
+                          'Календарь засух',
+                          'Drought calendar',
+                        ),
+                        title: t(
+                          '45 yil — bir qarashda',
+                          '45 лет — одним взглядом',
+                          '45 years at a glance',
+                        ),
+                        subtitle: t(
+                          "Har bir katakcha — bir oy. Qizg'ish katakchalar ketma-ketligi uzoq "
+                              "davom etgan qurg'oqchilik davrlarini ko'rsatadi.",
+                          'Каждая клетка — один месяц. Ряды красноватых клеток показывают '
+                              'затяжные периоды засухи.',
+                          'Each cell is one month. Runs of reddish cells show long-lasting '
+                              'drought periods.',
+                        ),
                       ),
                       CalendarHeatmap(history: r.history),
                       const SizedBox(height: 10),
@@ -140,21 +175,40 @@ class _RegionScreenState extends State<RegionScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const SectionTitle(
+                        SectionTitle(
                           icon: Ico.drop,
-                          eyebrow: 'Suv balansi tarkibi',
-                          title: "Yog'in va bug'lanish",
-                          subtitle: "Oxirgi 20 yil, mm/yil. Bug'lanish — Tornthveyt usulida.",
+                          eyebrow: t(
+                            'Suv balansi tarkibi',
+                            'Состав водного баланса',
+                            'Water balance components',
+                          ),
+                          title: t(
+                            "Yog'in va bug'lanish",
+                            'Осадки и испаряемость',
+                            'Precipitation and evapotranspiration',
+                          ),
+                          subtitle: t(
+                            "Oxirgi 20 yil, mm/yil. Bug'lanish — Tornthveyt usulida.",
+                            'Последние 20 лет, мм/год. Испаряемость — по методу Торнтвейта.',
+                            'Last 20 years, mm/yr. Evapotranspiration — Thornthwaite method.',
+                          ),
                         ),
                         AnnualChart(region: r),
                         const SizedBox(height: 8),
-                        const Wrap(
+                        Wrap(
                           spacing: 16,
                           children: [
-                            LegendItem(color: Palette.precip, label: "Yog'in"),
+                            LegendItem(
+                              color: Palette.precip,
+                              label: t("Yog'in", 'Осадки', 'Precipitation'),
+                            ),
                             LegendItem(
                               color: Palette.evap,
-                              label: "Potensial bug'lanish",
+                              label: t(
+                                "Potensial bug'lanish",
+                                'Потенциальная испаряемость',
+                                'Potential evapotranspiration',
+                              ),
                             ),
                           ],
                         ),
@@ -170,28 +224,47 @@ class _RegionScreenState extends State<RegionScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SectionTitle(
+                      SectionTitle(
                         icon: Ico.check,
-                        eyebrow: 'Model tekshiruvi',
-                        title: "2026-yil: prognoz va haqiqat",
-                        subtitle:
-                            "Model faqat 2025-yilgacha bo'lgan ma'lumotda o'qitilgan va dekabr "
-                            "2025 holatidan 6 oy oldinga prognoz qilgan. Qora chiziq — keyin kelgan "
-                            "haqiqiy qiymatlar.",
+                        eyebrow: t(
+                          'Model tekshiruvi',
+                          'Проверка модели',
+                          'Model check',
+                        ),
+                        title: t(
+                          "2026-yil: prognoz va haqiqat",
+                          '2026 год: прогноз и факт',
+                          '2026: forecast vs. reality',
+                        ),
+                        subtitle: t(
+                          "Model faqat 2025-yilgacha bo'lgan ma'lumotda o'qitilgan va dekabr "
+                              "2025 holatidan 6 oy oldinga prognoz qilgan. Qora chiziq — keyin kelgan "
+                              "haqiqiy qiymatlar.",
+                          'Модель обучена только на данных до 2025 года и дала прогноз на 6 месяцев '
+                              'вперёд от состояния на декабрь 2025. Чёрная линия — фактические '
+                              'значения, поступившие позже.',
+                          'The model was trained only on data up to 2025 and forecast 6 months '
+                              'ahead from December 2025. The black line shows the actual values '
+                              'that came in later.',
+                        ),
                       ),
                       RetroChart(region: r),
                       const SizedBox(height: 8),
-                      const Wrap(
+                      Wrap(
                         spacing: 16,
                         children: [
                           LegendItem(
                             color: Palette.forecast,
-                            label: 'Prognoz',
+                            label: t('Prognoz', 'Прогноз', 'Forecast'),
                             line: true,
                           ),
                           LegendItem(
                             color: Palette.ink,
-                            label: 'Haqiqiy 2026',
+                            label: t(
+                              'Haqiqiy 2026',
+                              'Факт 2026',
+                              'Actual 2026',
+                            ),
                             line: true,
                           ),
                         ],
@@ -199,9 +272,15 @@ class _RegionScreenState extends State<RegionScreen> {
                     ],
                   ),
                 ),
-                const SourceNote(
-                  "Manbalar: NASA POWER (MERRA-2); Open-Meteo; geoBoundaries / "
-                  "© OpenStreetMap contributors.",
+                SourceNote(
+                  t(
+                    "Manbalar: NASA POWER (MERRA-2); Open-Meteo; geoBoundaries / "
+                        "© OpenStreetMap contributors.",
+                    'Источники: NASA POWER (MERRA-2); Open-Meteo; geoBoundaries / '
+                        '© OpenStreetMap contributors.',
+                    'Sources: NASA POWER (MERRA-2); Open-Meteo; geoBoundaries / '
+                        '© OpenStreetMap contributors.',
+                  ),
                 ),
                 const SizedBox(height: 32),
               ],
@@ -214,10 +293,10 @@ class _RegionScreenState extends State<RegionScreen> {
 
   Widget _rangeButtons() => SegmentedButton<int?>(
     showSelectedIcon: false,
-    segments: const [
-      ButtonSegment(value: 3, label: Text('3 yil')),
-      ButtonSegment(value: 10, label: Text('10 yil')),
-      ButtonSegment(value: null, label: Text('1981–')),
+    segments: [
+      ButtonSegment(value: 3, label: Text(t('3 yil', '3 года', '3 years'))),
+      ButtonSegment(value: 10, label: Text(t('10 yil', '10 лет', '10 years'))),
+      const ButtonSegment(value: null, label: Text('1981–')),
     ],
     selected: {_years},
     onSelectionChanged: (s) => setState(() => _years = s.first),
@@ -241,7 +320,11 @@ class _Hero extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Eyebrow(
-          'Hudud · ${monthYear(r.current.year, r.current.month)} holati',
+          t(
+            'Hudud · ${monthYear(r.current.year, r.current.month)} holati',
+            'Регион · на ${monthYear(r.current.year, r.current.month)}',
+            'Region · as of ${monthYear(r.current.year, r.current.month)}',
+          ),
           color: Palette.sky,
         ),
         const SizedBox(height: 8),
@@ -262,27 +345,35 @@ class _Hero extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             StatBlock(
-              label: 'STI-12 hozir',
+              label: t('STI-12 hozir', 'STI-12 сейчас', 'STI-12 now'),
               value: fmt(r.current.sti),
               note: levelLabel(r.level),
               onDark: true,
               width: 140,
             ),
             StatBlock(
-              label: '3 oydan keyin',
+              label: t('3 oydan keyin', 'Через 3 месяца', 'In 3 months'),
               value: fmt(r.forecast[2].sti),
-              note:
-                  '${monthYear(r.forecast[2].year, r.forecast[2].month)} prognozi',
+              note: t(
+                '${monthYear(r.forecast[2].year, r.forecast[2].month)} prognozi',
+                'прогноз на ${monthYear(r.forecast[2].year, r.forecast[2].month)}',
+                'forecast for ${monthYear(r.forecast[2].year, r.forecast[2].month)}',
+              ),
               onDark: true,
               width: 150,
             ),
             if (w != null)
               StatBlock(
-                label: 'Hozir havoda',
+                label: t('Hozir havoda', 'Погода сейчас', 'Weather now'),
                 value: '${fmt(w.temp, 0)}°',
-                note:
-                    '${weatherText(w.code)} · namlik ${fmt(w.humidity, 0)}% · '
-                    'shamol ${fmt(w.wind, 0)} km/soat',
+                note: t(
+                  '${weatherText(w.code)} · namlik ${fmt(w.humidity, 0)}% · '
+                      'shamol ${fmt(w.wind, 0)} km/soat',
+                  '${weatherText(w.code)} · влажность ${fmt(w.humidity, 0)}% · '
+                      'ветер ${fmt(w.wind, 0)} км/ч',
+                  '${weatherText(w.code)} · humidity ${fmt(w.humidity, 0)}% · '
+                      'wind ${fmt(w.wind, 0)} km/h',
+                ),
                 onDark: true,
                 width: 190,
               ),
@@ -323,7 +414,7 @@ class _Hero extends StatelessWidget {
                       foregroundColor: Colors.white70,
                     ),
                     icon: const DuoIcon(Ico.arrowLeft, size: 18),
-                    label: const Text('Orqaga'),
+                    label: Text(t('Orqaga', 'Назад', 'Back')),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -364,25 +455,39 @@ class _ForecastPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle(
+          SectionTitle(
             icon: Ico.trendDown,
-            eyebrow: 'Prognoz',
-            title: 'Keyingi 6 oy',
-            subtitle: "1–3 oy — ishonchli, 4–6 oy — taxminiy prognoz",
+            eyebrow: t('Prognoz', 'Прогноз', 'Forecast'),
+            title: t('Keyingi 6 oy', 'Следующие 6 месяцев', 'Next 6 months'),
+            subtitle: t(
+              "1–3 oy — ishonchli, 4–6 oy — taxminiy prognoz",
+              '1–3 мес. — надёжный, 4–6 мес. — ориентировочный прогноз',
+              '1–3 months — reliable, 4–6 months — indicative forecast',
+            ),
           ),
-          const Row(
+          Row(
             children: [
-              Expanded(flex: 4, child: Text('OY', style: head)),
               Expanded(
+                flex: 4,
+                child: Text(t('OY', 'МЕСЯЦ', 'MONTH'), style: head),
+              ),
+              const Expanded(
                 flex: 2,
                 child: Text('STI-12', style: head, textAlign: TextAlign.right),
               ),
               Expanded(
                 flex: 4,
-                child: Text('ORALIQ', style: head, textAlign: TextAlign.right),
+                child: Text(
+                  t('ORALIQ', 'ИНТЕРВАЛ', 'RANGE'),
+                  style: head,
+                  textAlign: TextAlign.right,
+                ),
               ),
-              SizedBox(width: 14),
-              Expanded(flex: 5, child: Text('HOLAT', style: head)),
+              const SizedBox(width: 14),
+              Expanded(
+                flex: 5,
+                child: Text(t('HOLAT', 'СТАТУС', 'STATUS'), style: head),
+              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -462,11 +567,23 @@ class _LiveDaily extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle(
+          SectionTitle(
             icon: Ico.rain,
-            eyebrow: 'Jonli · Open-Meteo',
-            title: "Kunlik yog'in va bug'lanish",
-            subtitle: "So'nggi 30 kun va 7 kunlik ob-havo prognozi, mm/kun",
+            eyebrow: t(
+              'Jonli · Open-Meteo',
+              'Онлайн · Open-Meteo',
+              'Live · Open-Meteo',
+            ),
+            title: t(
+              "Kunlik yog'in va bug'lanish",
+              'Суточные осадки и испаряемость',
+              'Daily precipitation and evapotranspiration',
+            ),
+            subtitle: t(
+              "So'nggi 30 kun va 7 kunlik ob-havo prognozi, mm/kun",
+              'Последние 30 дней и прогноз погоды на 7 дней, мм/сут',
+              'Last 30 days and 7-day weather forecast, mm/day',
+            ),
           ),
           if (w == null)
             Padding(
@@ -474,9 +591,13 @@ class _LiveDaily extends StatelessWidget {
               child: Center(
                 child: loading
                     ? const CircularProgressIndicator(strokeWidth: 2)
-                    : const Text(
-                        "Jonli ma'lumot mavjud emas (internet ulanishi yo'q)",
-                        style: TextStyle(color: Palette.muted),
+                    : Text(
+                        t(
+                          "Jonli ma'lumot mavjud emas (internet ulanishi yo'q)",
+                          'Онлайн-данные недоступны (нет подключения к интернету)',
+                          'Live data unavailable (no internet connection)',
+                        ),
+                        style: const TextStyle(color: Palette.muted),
                       ),
               ),
             )
@@ -486,23 +607,35 @@ class _LiveDaily extends StatelessWidget {
               runSpacing: 12,
               children: [
                 _mini(
-                  "Yog'in (30 kun)",
-                  '${fmt(w.precip30, 0)} mm',
+                  t(
+                    "Yog'in (30 kun)",
+                    'Осадки (30 дней)',
+                    'Precipitation (30 days)',
+                  ),
+                  '${fmt(w.precip30, 0)} ${t('mm', 'мм', 'mm')}',
                   Palette.precip,
                 ),
                 _mini(
-                  "Bug'lanish (30 kun)",
-                  '${fmt(w.et030, 0)} mm',
+                  t(
+                    "Bug'lanish (30 kun)",
+                    'Испаряемость (30 дней)',
+                    'Evapotranspiration (30 days)',
+                  ),
+                  '${fmt(w.et030, 0)} ${t('mm', 'мм', 'mm')}',
                   Palette.evap,
                 ),
                 _mini(
-                  'Balans',
-                  '${w.balance30 > 0 ? '+' : ''}${fmt(w.balance30, 0)} mm',
+                  t('Balans', 'Баланс', 'Balance'),
+                  '${w.balance30 > 0 ? '+' : ''}${fmt(w.balance30, 0)} ${t('mm', 'мм', 'mm')}',
                   w.balance30 < 0 ? Palette.terracotta : Palette.water,
                 ),
                 _mini(
-                  "Yog'in (keyingi 7 kun)",
-                  '${fmt(w.precipNext, 0)} mm',
+                  t(
+                    "Yog'in (keyingi 7 kun)",
+                    'Осадки (след. 7 дней)',
+                    'Precipitation (next 7 days)',
+                  ),
+                  '${fmt(w.precipNext, 0)} ${t('mm', 'мм', 'mm')}',
                   Palette.ink,
                 ),
               ],
@@ -510,11 +643,21 @@ class _LiveDaily extends StatelessWidget {
             const SizedBox(height: 16),
             _DailyChart(days: [...w.past, ...w.week], split: w.past.length),
             const SizedBox(height: 8),
-            const Wrap(
+            Wrap(
               spacing: 16,
               children: [
-                LegendItem(color: Palette.precip, label: "Yog'in"),
-                LegendItem(color: Palette.evap, label: "Bug'lanish (ET0)"),
+                LegendItem(
+                  color: Palette.precip,
+                  label: t("Yog'in", 'Осадки', 'Precipitation'),
+                ),
+                LegendItem(
+                  color: Palette.evap,
+                  label: t(
+                    "Bug'lanish (ET0)",
+                    'Испаряемость (ET0)',
+                    'Evapotranspiration (ET0)',
+                  ),
+                ),
               ],
             ),
           ],
@@ -571,7 +714,9 @@ class _DailyChart extends StatelessWidget {
                 reservedSize: 22,
                 getTitlesWidget: (v, _) {
                   final i = v.toInt();
-                  if (i == split) return axisLabel('Bugun');
+                  if (i == split) {
+                    return axisLabel(t('Bugun', 'Сегодня', 'Today'));
+                  }
                   if (i % 7 != 0 || (i - split).abs() < 4) {
                     return const SizedBox.shrink();
                   }
@@ -587,8 +732,9 @@ class _DailyChart extends StatelessWidget {
               getTooltipItem: (g, _, rod, i) {
                 final d = days[g.x].date;
                 return BarTooltipItem(
-                  '${d.day} ${monthNames[d.month - 1]}${g.x >= split ? ' (prognoz)' : ''}\n'
-                  '${i == 0 ? "Yog'in" : "Bug'lanish"}: ${fmt(rod.toY, 1)} mm',
+                  '${d.day} ${monthNames[d.month - 1]}${g.x >= split ? t(' (prognoz)', ' (прогноз)', ' (forecast)') : ''}\n'
+                  '${i == 0 ? t("Yog'in", 'Осадки', 'Precipitation') : t("Bug'lanish", 'Испаряемость', 'Evapotranspiration')}: '
+                  '${fmt(rod.toY, 1)} ${t('mm', 'мм', 'mm')}',
                   const TextStyle(color: Colors.white, fontSize: 12),
                 );
               },
@@ -683,32 +829,84 @@ class _KeyFacts extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle(
+          SectionTitle(
             icon: Ico.passport,
-            eyebrow: "Asosiy ko'rsatkichlar",
-            title: 'Hudud pasporti',
+            eyebrow: t(
+              "Asosiy ko'rsatkichlar",
+              'Основные показатели',
+              'Key indicators',
+            ),
+            title: t('Hudud pasporti', 'Паспорт региона', 'Region profile'),
           ),
-          fact("O'rtacha yillik yog'in", '${fmt(r.meanPrecip, 0)} mm'),
-          fact("O'rtacha bug'lanish", '${fmt(r.meanPet, 0)} mm'),
           fact(
-            "Bug'lanish / yog'in",
+            t(
+              "O'rtacha yillik yog'in",
+              'Среднегодовые осадки',
+              'Mean annual precipitation',
+            ),
+            '${fmt(r.meanPrecip, 0)} ${t('mm', 'мм', 'mm')}',
+          ),
+          fact(
+            t(
+              "O'rtacha bug'lanish",
+              'Средняя испаряемость',
+              'Mean evapotranspiration',
+            ),
+            '${fmt(r.meanPet, 0)} ${t('mm', 'мм', 'mm')}',
+          ),
+          fact(
+            t(
+              "Bug'lanish / yog'in",
+              'Испаряемость / осадки',
+              'Evapotranspiration / precipitation',
+            ),
             '${fmt(r.meanPet / r.meanPrecip, 1)} ×',
-            "Yog'indan necha baravar ko'p suv bug'lanishi mumkin",
+            t(
+              "Yog'indan necha baravar ko'p suv bug'lanishi mumkin",
+              'Во сколько раз возможное испарение превышает осадки',
+              'How many times potential evaporation exceeds precipitation',
+            ),
           ),
           fact(
-            'Eng quruq oy (1981-yildan)',
+            t(
+              'Eng quruq oy (1981-yildan)',
+              'Самый сухой месяц (с 1981 г.)',
+              'Driest month (since 1981)',
+            ),
             fmt(d.sti),
             monthYear(d.year, d.month),
           ),
-          fact('Tanqislik oylari, 1991–2000', '${fmt(a, 0)} %'),
           fact(
-            'Tanqislik oylari, 2016–2025',
+            t(
+              'Tanqislik oylari, 1991–2000',
+              'Месяцы дефицита, 1991–2000',
+              'Deficit months, 1991–2000',
+            ),
+            '${fmt(a, 0)} %',
+          ),
+          fact(
+            t(
+              'Tanqislik oylari, 2016–2025',
+              'Месяцы дефицита, 2016–2025',
+              'Deficit months, 2016–2025',
+            ),
             '${fmt(b, 0)} %',
             b > a
-                ? "O'sish: ${fmt(b - a, 0)} foiz punkt"
-                : "Kamayish: ${fmt(a - b, 0)} foiz punkt",
+                ? t(
+                    "O'sish: ${fmt(b - a, 0)} foiz punkt",
+                    'Рост: ${fmt(b - a, 0)} п.п.',
+                    'Increase: ${fmt(b - a, 0)} percentage points',
+                  )
+                : t(
+                    "Kamayish: ${fmt(a - b, 0)} foiz punkt",
+                    'Снижение: ${fmt(a - b, 0)} п.п.',
+                    'Decrease: ${fmt(a - b, 0)} percentage points',
+                  ),
           ),
-          fact('Hudud markazi', '${fmt(r.lat, 2)}° N, ${fmt(r.lon, 2)}° E'),
+          fact(
+            t('Hudud markazi', 'Центр региона', 'Region centre'),
+            '${fmt(r.lat, 2)}° N, ${fmt(r.lon, 2)}° E',
+          ),
         ],
       ),
     );

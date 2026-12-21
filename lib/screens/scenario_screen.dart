@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/brand.dart';
 import '../data/app_state.dart';
 import '../data/models.dart';
+import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../ui/format.dart';
@@ -24,11 +25,19 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
   double _dt = 1.5;
   int _dp = -10;
 
-  static const _presets = [
-    ('Hozirgi iqlim', 0.0, 0),
-    ("Mo'tadil isish", 1.0, 0),
-    ("Isish + kam yog'in", 2.0, -10),
-    ("Og'ir ssenariy", 3.0, -20),
+  static List<(String, double, int)> get _presets => [
+    (t('Hozirgi iqlim', 'Текущий климат', 'Current climate'), 0.0, 0),
+    (t("Mo'tadil isish", 'Умеренное потепление', 'Moderate warming'), 1.0, 0),
+    (
+      t(
+        "Isish + kam yog'in",
+        'Потепление + меньше осадков',
+        'Warming + less rain',
+      ),
+      2.0,
+      -10,
+    ),
+    (t("Og'ir ssenariy", 'Тяжёлый сценарий', 'Severe scenario'), 3.0, -20),
   ];
 
   Scenario _get(AppData data, double dt, int dp, [String? id]) {
@@ -59,17 +68,23 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
     final b = _get(data, 0, 0);
     final wide = isWide(context);
     final name = _region == null
-        ? "Butun O'zbekiston"
+        ? t("Butun O'zbekiston", 'Весь Узбекистан', 'All of Uzbekistan')
         : data.regions.firstWhere((r) => r.id == _region).name;
 
     final controls = Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Eyebrow('Ssenariy parametrlari'),
+          Eyebrow(
+            t(
+              'Ssenariy parametrlari',
+              'Параметры сценария',
+              'Scenario parameters',
+            ),
+          ),
           const SizedBox(height: 14),
           _SliderRow(
-            label: 'Harorat',
+            label: t('Harorat', 'Температура', 'Temperature'),
             value: '${fmtSigned(_dt, 1)} °C',
             slider: Slider(
               value: _dt,
@@ -80,7 +95,7 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
             ),
           ),
           _SliderRow(
-            label: "Yog'in",
+            label: t("Yog'in", 'Осадки', 'Precipitation'),
             value: '${_dp > 0 ? '+' : ''}$_dp %',
             slider: Slider(
               value: _dp.toDouble(),
@@ -111,11 +126,17 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: Eyebrow('Natija · $name')),
+              Expanded(
+                child: Eyebrow(
+                  t('Natija · $name', 'Результат · $name', 'Result · $name'),
+                ),
+              ),
               if (_region != null)
                 TextButton(
                   onPressed: () => setState(() => _region = null),
-                  child: const Text("Butun mamlakat"),
+                  child: Text(
+                    t("Butun mamlakat", 'Вся страна', 'Whole country'),
+                  ),
                 ),
             ],
           ),
@@ -125,40 +146,56 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
             runSpacing: 20,
             children: [
               _Result(
-                label: 'Tanqislik oylari',
+                label: t(
+                  'Tanqislik oylari',
+                  'Месяцы дефицита',
+                  'Deficit months',
+                ),
                 value: '${fmt(s.deficitShare, 0)} %',
                 delta: s.deficitShare - b.deficitShare,
-                unit: 'p.p.',
+                unit: t('p.p.', 'п.п.', 'p.p.'),
                 worseIfUp: true,
               ),
               _Result(
-                label: 'Kuchli tanqislik oylari',
+                label: t(
+                  'Kuchli tanqislik oylari',
+                  'Месяцы сильного дефицита',
+                  'Severe deficit months',
+                ),
                 value: '${fmt(s.severeShare, 0)} %',
                 delta: s.severeShare - b.severeShare,
-                unit: 'p.p.',
+                unit: t('p.p.', 'п.п.', 'p.p.'),
                 worseIfUp: true,
               ),
               _Result(
-                label: "O'rtacha STI-12",
+                label: t("O'rtacha STI-12", 'Средний STI-12', 'Mean STI-12'),
                 value: fmt(s.sti),
                 delta: s.sti - b.sti,
                 unit: '',
                 worseIfUp: false,
               ),
               _Result(
-                label: "Yillik suv defitsiti",
-                value: '${fmt(s.pet - s.precip, 0)} mm',
+                label: t(
+                  "Yillik suv defitsiti",
+                  'Годовой дефицит воды',
+                  'Annual water deficit',
+                ),
+                value: '${fmt(s.pet - s.precip, 0)} ${t('mm', 'мм', 'mm')}',
                 delta: (s.pet - s.precip) - (b.pet - b.precip),
-                unit: 'mm',
+                unit: t('mm', 'мм', 'mm'),
                 worseIfUp: true,
                 digits: 0,
               ),
             ],
           ),
           const SizedBox(height: 10),
-          const Text(
-            "Qavs ichida — hozirgi iqlimga nisbatan o'zgarish.",
-            style: TextStyle(fontSize: 11.5, color: Palette.muted),
+          Text(
+            t(
+              "Qavs ichida — hozirgi iqlimga nisbatan o'zgarish.",
+              'В скобках — изменение относительно текущего климата.',
+              'In brackets — change relative to the current climate.',
+            ),
+            style: const TextStyle(fontSize: 11.5, color: Palette.muted),
           ),
         ],
       ),
@@ -169,8 +206,14 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Eyebrow(
-            'Tanqislik oylari ulushi · ${fmtSigned(_dt, 1)} °C, '
-            "yog'in ${_dp > 0 ? '+' : ''}$_dp %",
+            t(
+              'Tanqislik oylari ulushi · ${fmtSigned(_dt, 1)} °C, '
+                  "yog'in ${_dp > 0 ? '+' : ''}$_dp %",
+              'Доля месяцев дефицита · ${fmtSigned(_dt, 1)} °C, '
+                  "осадки ${_dp > 0 ? '+' : ''}$_dp %",
+              'Share of deficit months · ${fmtSigned(_dt, 1)} °C, '
+                  "precipitation ${_dp > 0 ? '+' : ''}$_dp %",
+            ),
           ),
           const SizedBox(height: 10),
           SizedBox(
@@ -184,8 +227,14 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
                 final r = data.regions.firstWhere((x) => x.id == id);
                 final v = _get(data, _dt, _dp, id);
                 final v0 = _get(data, 0, 0, id);
-                return '${r.name}\nTanqislik oylari: ${fmt(v.deficitShare, 0)} % '
-                    '(hozir ${fmt(v0.deficitShare, 0)} %)';
+                return t(
+                  '${r.name}\nTanqislik oylari: ${fmt(v.deficitShare, 0)} % '
+                      '(hozir ${fmt(v0.deficitShare, 0)} %)',
+                  '${r.name}\nМесяцы дефицита: ${fmt(v.deficitShare, 0)} % '
+                      '(сейчас ${fmt(v0.deficitShare, 0)} %)',
+                  '${r.name}\nDeficit months: ${fmt(v.deficitShare, 0)} % '
+                      '(now ${fmt(v0.deficitShare, 0)} %)',
+                );
               },
               onTap: (id) =>
                   setState(() => _region = _region == id ? null : id),
@@ -209,13 +258,21 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
                   ),
                 ),
               ),
-              const Text(
-                '0 → 100 % oylar',
-                style: TextStyle(fontSize: 11, color: Palette.muted),
+              Text(
+                t(
+                  '0 → 100 % oylar',
+                  '0 → 100 % месяцев',
+                  '0 → 100 % of months',
+                ),
+                style: const TextStyle(fontSize: 11, color: Palette.muted),
               ),
-              const Text(
-                '· Hududni bosing — natijalar shu hudud uchun',
-                style: TextStyle(fontSize: 11, color: Palette.muted),
+              Text(
+                t(
+                  '· Hududni bosing — natijalar shu hudud uchun',
+                  '· Нажмите на регион — результаты для него',
+                  '· Click a region to see its results',
+                ),
+                style: const TextStyle(fontSize: 11, color: Palette.muted),
               ),
             ],
           ),
@@ -226,16 +283,29 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
     return ListView(
       padding: const EdgeInsets.only(top: 28, bottom: 32),
       children: [
-        const Centered(
+        Centered(
           child: PageBanner(
             image: 'assets/images/scenario.jpg',
-            alignment: Alignment(0.5, 0.1),
+            alignment: const Alignment(0.5, 0.1),
             icon: Ico.scenarios,
-            eyebrow: "Iqlim o'zgarishi ssenariylari",
-            title: "Agar harorat ko'tarilsa va yog'in kamaysa-chi?",
-            subtitle:
-                "2016–2025 yillardagi haqiqiy oylik ma'lumotlarga tanlangan o'zgarish "
-                "qo'shiladi, bug'lanish va suv balansi qayta hisoblanadi.",
+            eyebrow: t(
+              "Iqlim o'zgarishi ssenariylari",
+              'Сценарии изменения климата',
+              'Climate change scenarios',
+            ),
+            title: t(
+              "Agar harorat ko'tarilsa va yog'in kamaysa-chi?",
+              'А если потеплеет и осадков станет меньше?',
+              'What if it gets warmer and drier?',
+            ),
+            subtitle: t(
+              "2016–2025 yillardagi haqiqiy oylik ma'lumotlarga tanlangan o'zgarish "
+                  "qo'shiladi, bug'lanish va suv balansi qayta hisoblanadi.",
+              'К фактическим месячным данным 2016–2025 гг. добавляется выбранное '
+                  'изменение, испаряемость и водный баланс пересчитываются.',
+              'The chosen change is applied to actual monthly data for 2016–2025, '
+                  'and evapotranspiration and the water balance are recalculated.',
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -259,11 +329,24 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
               children: [
                 SectionTitle(
                   icon: Ico.matrix,
-                  eyebrow: 'Sezgirlik matritsasi · $name',
-                  title: 'Barcha ssenariylar',
-                  subtitle:
-                      "Har bir katakcha — tanqislik oylari ulushi (%). Katakchani bosib "
-                      "ssenariyni tanlang.",
+                  eyebrow: t(
+                    'Sezgirlik matritsasi · $name',
+                    'Матрица чувствительности · $name',
+                    'Sensitivity matrix · $name',
+                  ),
+                  title: t(
+                    'Barcha ssenariylar',
+                    'Все сценарии',
+                    'All scenarios',
+                  ),
+                  subtitle: t(
+                    "Har bir katakcha — tanqislik oylari ulushi (%). Katakchani bosib "
+                        "ssenariyni tanlang.",
+                    'Каждая клетка — доля месяцев дефицита (%). Нажмите на клетку, '
+                        'чтобы выбрать сценарий.',
+                    'Each cell is the share of deficit months (%). Click a cell to '
+                        'select the scenario.',
+                  ),
                 ),
                 _Matrix(
                   meta: meta,
@@ -280,20 +363,36 @@ class _ScenarioScreenState extends State<ScenarioScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        const Centered(
+        Centered(
           child: Panel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Eyebrow('Usul haqida'),
-                SizedBox(height: 8),
+                Eyebrow(t('Usul haqida', 'О методе', 'About the method')),
+                const SizedBox(height: 8),
                 Text(
-                  "Ssenariylar mashinali o'qitish modeli emas, fizik suv balansi formulasi bilan "
-                  "hisoblanadi: potensial bug'lanish Tornthveyt formulasi bo'yicha haroratdan "
-                  "topiladi, yog'in berilgan foizga o'zgartiriladi, so'ngra STI-12 1981–2010 me'yori "
-                  "bo'yicha qayta hisoblanadi. Tornthveyt formulasi haroratga sezgir bo'lgani uchun "
-                  "isishning ta'siri biroz oshirib ko'rsatilishi mumkin — natijalarni yo'nalish va "
-                  "nisbiy taqqoslash sifatida talqin qilish tavsiya etiladi.",
+                  t(
+                    "Ssenariylar mashinali o'qitish modeli emas, fizik suv balansi formulasi bilan "
+                        "hisoblanadi: potensial bug'lanish Tornthveyt formulasi bo'yicha haroratdan "
+                        "topiladi, yog'in berilgan foizga o'zgartiriladi, so'ngra STI-12 1981–2010 me'yori "
+                        "bo'yicha qayta hisoblanadi. Tornthveyt formulasi haroratga sezgir bo'lgani uchun "
+                        "isishning ta'siri biroz oshirib ko'rsatilishi mumkin — natijalarni yo'nalish va "
+                        "nisbiy taqqoslash sifatida talqin qilish tavsiya etiladi.",
+                    'Сценарии рассчитываются не моделью машинного обучения, а по физической '
+                        'формуле водного баланса: потенциальная испаряемость находится по температуре '
+                        'по формуле Торнтвейта, осадки изменяются на заданный процент, затем STI-12 '
+                        'пересчитывается относительно базового периода 1981–2010. Формула Торнтвейта '
+                        'чувствительна к температуре, поэтому влияние потепления может быть несколько '
+                        'завышено — результаты рекомендуется трактовать как направление и '
+                        'относительное сравнение.',
+                    'Scenarios are computed not by a machine-learning model but with a physical '
+                        'water balance formula: potential evapotranspiration is derived from temperature '
+                        'using the Thornthwaite formula, precipitation is changed by the given percentage, '
+                        'and STI-12 is then recalculated against the 1981–2010 baseline. Because the '
+                        'Thornthwaite formula is sensitive to temperature, the effect of warming may be '
+                        'somewhat overstated — the results are best read as direction and relative '
+                        'comparison.',
+                  ),
                 ),
               ],
             ),
@@ -434,7 +533,12 @@ class _Matrix extends StatelessWidget {
         children: [
           Row(
             children: [
-              cell(const Text("ΔT \\ yog'in", style: head)),
+              cell(
+                Text(
+                  t("ΔT \\ yog'in", 'ΔT \\ осадки', 'ΔT \\ precip.'),
+                  style: head,
+                ),
+              ),
               for (final p in meta.scenarioDp)
                 cell(Text('${p > 0 ? '+' : ''}$p %', style: head)),
             ],

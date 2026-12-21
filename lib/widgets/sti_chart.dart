@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../i18n/i18n.dart';
 import '../theme/app_theme.dart';
 import '../theme/palette.dart';
 import '../ui/format.dart';
@@ -170,7 +171,7 @@ class StiChart extends StatelessWidget {
                 for (final s in spots)
                   s.barIndex <= 1
                       ? LineTooltipItem(
-                          '${_monthOfX(s.x)}\n${s.barIndex == 1 ? 'Prognoz' : 'STI-12'}: '
+                          '${_monthOfX(s.x)}\n${s.barIndex == 1 ? t('Prognoz', 'Прогноз', 'Forecast') : 'STI-12'}: '
                           '${fmt(s.y)}',
                           const TextStyle(
                             color: Colors.white,
@@ -285,7 +286,7 @@ class RetroChart extends StatelessWidget {
                 for (final s in spots)
                   s.barIndex <= 1
                       ? LineTooltipItem(
-                          '${s.barIndex == 0 ? 'Prognoz' : 'Haqiqiy'}: ${fmt(s.y)}',
+                          '${s.barIndex == 0 ? t('Prognoz', 'Прогноз', 'Forecast') : t('Haqiqiy', 'Факт', 'Observed')}: ${fmt(s.y)}',
                           const TextStyle(color: Colors.white, fontSize: 12),
                         )
                       : null,
@@ -362,7 +363,8 @@ class AnnualChart extends StatelessWidget {
             touchTooltipData: BarTouchTooltipData(
               getTooltipColor: (_) => Palette.ink,
               getTooltipItem: (g, _, rod, i) => BarTooltipItem(
-                '${a[g.x].year}\n${i == 0 ? "Yog'in" : "Bug'lanish"}: ${rod.toY.round()} mm',
+                '${a[g.x].year}\n${i == 0 ? t("Yog'in", 'Осадки', 'Precipitation') : t("Bug'lanish", 'Испарение', 'Evapotranspiration')}: '
+                '${rod.toY.round()} ${t('mm', 'мм', 'mm')}',
                 const TextStyle(color: Colors.white, fontSize: 12),
               ),
             ),
@@ -461,7 +463,7 @@ class CompareChart extends StatelessWidget {
               (spots) => [
                 for (final s in spots)
                   LineTooltipItem(
-                    '${shortName(regions[s.barIndex].name)}: ${fmt(s.y)}',
+                    '${regions[s.barIndex].shortName}: ${fmt(s.y)}',
                     TextStyle(
                       color: s.barIndex == 0
                           ? Colors.white
