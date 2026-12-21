@@ -184,15 +184,7 @@ class StatBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label.toUpperCase(),
-            style: TextStyle(
-              fontSize: 10.5,
-              letterSpacing: 1.1,
-              fontWeight: FontWeight.w700,
-              color: sub,
-            ),
-          ),
+          _StatLabel(label.toUpperCase(), color: sub),
           const SizedBox(height: 6),
           Text.rich(
             TextSpan(
@@ -589,6 +581,36 @@ class SiteFooter extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Karta sarlavhasi. Bitta uzun so'z (masalan, "TANQISLIKDA") tor kartada
+/// harflarga bo'linib ketmasligi uchun kichraytiriladi; bir necha so'z
+/// esa odatdagidek keyingi qatorga o'tadi.
+class _StatLabel extends StatelessWidget {
+  const _StatLabel(this.text, {required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = Text(
+      text,
+      maxLines: text.contains(' ') ? null : 1,
+      style: TextStyle(
+        fontSize: 10.5,
+        letterSpacing: 1.1,
+        fontWeight: FontWeight.w700,
+        color: color,
+      ),
+    );
+    if (text.contains(' ')) return label;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: label,
     );
   }
 }

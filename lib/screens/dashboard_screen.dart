@@ -270,15 +270,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Row(
           children: [
             const StiLegend(onDark: true, width: 240),
-            const Spacer(),
+            const SizedBox(width: 16),
             if (wide)
-              Text(
-                t(
-                  'Hududni bosing — batafsil',
-                  'Нажмите на регион — подробнее',
-                  'Click a region for details',
+              // Uzun tarjimalar (ruscha) shkalaga yopishmasligi uchun o'ngga tekislanib, kerak bo'lsa qatorga bo'linadi
+              Expanded(
+                child: Text(
+                  t(
+                    'Hududni bosing — batafsil',
+                    'Нажмите на регион — подробнее',
+                    'Click a region for details',
+                  ),
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(color: Colors.white54, fontSize: 11.5),
                 ),
-                style: const TextStyle(color: Colors.white54, fontSize: 11.5),
               ),
           ],
         ),
